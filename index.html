@@ -208,6 +208,8 @@
   .hv-inner.arrive{transform:translateX(70px);opacity:0;transition:none}
   .hv-item{position:absolute;inset:0;overflow:hidden}
   .hv-item > img{width:100%;height:100%;object-fit:cover;display:block}
+  .hv-tag{position:absolute;top:10px;left:10px;z-index:5;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:-.02em;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -4px rgba(0,0,0,.4);pointer-events:none}
+  .hv-calpage .hvc-title{padding-left:58px!important}
   .hv-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(15,23,42,.78));color:#fff;font-weight:700;font-size:.95rem;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hv-cap small{display:block;font-weight:600;opacity:1;font-size:.8rem}
   .hv-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
@@ -2347,6 +2349,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const el = document.createElement('div');
     el.className = 'hv';
     el.appendChild(buildItem(entry.kind, entry.r));
+    // 창이 무슨 창인지 왼쪽 위에 동그란 표시를 달아 줍니다
+    var TAG = { photo: ['사진', '#0d9488'], cal: ['행사', '#1e3a5f'], notice: ['공지', '#be123c'], service: ['행사', '#7c3aed'], music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
+    if (TAG[entry.kind]) {
+      const tg = document.createElement('div');
+      tg.className = 'hv-tag';
+      tg.textContent = TAG[entry.kind][0];
+      tg.style.background = TAG[entry.kind][1];
+      el.appendChild(tg);
+    }
     heroEl.appendChild(el);
     return el;
   }
