@@ -1372,10 +1372,107 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
-    <h2 class="reveal">행정자료실</h2>
+    <div class="reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0">행정자료실</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+        <span style="font-weight:700;color:#1c2433">담당 정남희 간사 · 054-461-9191</span>
+        <button class="btn" id="btn-church-info" type="button" style="margin:0">교회정보보기</button>
+        <button class="btn ghost" id="btn-church-fix" type="button" style="margin:0">교회정보수정</button>
+      </div>
+    </div>
     <div class="card reveal d1">
       <div id="articles-list"><p class="muted">불러오는 중입니다...</p></div>
     </div>
+    <div id="church-info" class="card reveal" style="display:none;margin-top:14px">
+      <h3 style="margin-top:0">교회 정보</h3>
+      <input id="church-q" placeholder="교회명, 교단, 임원 이름으로 검색" style="width:100%;margin:6px 0 10px">
+      <p class="muted" id="church-count" style="margin:0 0 6px"></p>
+      <div id="church-list"></div>
+      <p class="muted" style="margin-top:10px">주소와 전화번호는 개인정보 보호를 위해 싣지 않았습니다. 변경 사항은 '교회정보수정'에 남겨 주세요.</p>
+    </div>
+    <div id="church-fix" class="card reveal" style="display:none;margin-top:14px">
+      <h3 style="margin-top:0">교회정보 수정 요청</h3>
+      <p id="churchfix-guest" class="muted" style="display:none">회원으로 로그인하시면 남기고 볼 수 있습니다.</p>
+      <div id="churchfix-body">
+        <div id="churchfix-list"></div>
+        <form id="form-churchfix" class="write" style="margin-top:12px">
+          <input class="f-title" maxlength="120" placeholder="교회명 · 수정 내용 (예: 구미OO교회 주소 변경)" required>
+          <textarea class="f-body" maxlength="5000" placeholder="수정할 내용을 적어 주세요"></textarea>
+          <div><button class="btn" type="submit">남기기</button></div>
+          <div class="msg"></div>
+        </form>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var CHURCHES = [{"name": "구미시민", "denom": "통합", "staff": "정영화 목사, 조민상 목사, 박상배 장로, 이동형 장로, 이기우 장로"}, {"name": "구미상모", "denom": "합동", "staff": "김승동 목사, 김성희 권사, 조준환 목사"}, {"name": "구미서부", "denom": "합동", "staff": "이기택 목사, 구병모 목사"}, {"name": "구미침례", "denom": "침례", "staff": "장익태 목사"}, {"name": "구미제일", "denom": "합동", "staff": "함종수 목사, 이상영 장로, 김경택 목사, 최성도 장로, 김선태 장로"}, {"name": "황상", "denom": "합신", "staff": "우종휴 목사"}, {"name": "양무리", "denom": "통합", "staff": "진상권 목사, 김완섭 장로"}, {"name": "구미장로", "denom": "기장", "staff": "주용진 목사, 차순렬 장로"}, {"name": "주사랑", "denom": "합동", "staff": "손권식 목사, 이장명 목사"}, {"name": "구미사랑의", "denom": "합동", "staff": "안재호 목사, 노정옥 권사, 김동환 장로"}, {"name": "구미남", "denom": "고신", "staff": "천석길 목사"}, {"name": "구미동부", "denom": "합동", "staff": "정희수 목사, 박명일 장로, 최효진 목사"}, {"name": "순복음구미", "denom": "기하성", "staff": "김영식 목사, 장병기 장로"}, {"name": "구미신시동", "denom": "합동", "staff": "정기용 목사"}, {"name": "구미등대", "denom": "통합", "staff": "강재식 목사, 권순교 장로, 장석기 장로"}, {"name": "새에덴", "denom": "백석", "staff": "이진호 목사"}, {"name": "구미서현", "denom": "합동", "staff": "서귀석 목사, 최요한 목사, 윤창용 장로"}, {"name": "함께가는", "denom": "통합", "staff": "안정현 목사"}, {"name": "선산중앙", "denom": "기장", "staff": "한상일 목사"}, {"name": "구미성은", "denom": "합동", "staff": "문종수 목사"}, {"name": "구미서일", "denom": "통합", "staff": "조은수 목사"}, {"name": "선산제일", "denom": "합동", "staff": "박태경 목사, 최일영 장로, 박병윤 장로"}, {"name": "행복이넘치는", "denom": "기장", "staff": "마영건 목사"}, {"name": "남구미", "denom": "통합", "staff": "손주식 장로, 주대성 목사"}, {"name": "구미제일감리", "denom": "감리", "staff": "윤형구 장로, 정규진 장로"}, {"name": "구미영락", "denom": "통합", "staff": "이병섭 장로, 조윤호 목사"}, {"name": "구미갈릴리", "denom": "통합", "staff": "한인선 목사"}, {"name": "구미푸른", "denom": "합동", "staff": "강경구 목사"}, {"name": "금오", "denom": "고신", "staff": "김성호 목사"}, {"name": "구미하은", "denom": "통합", "staff": "정만익 목사"}, {"name": "기쁨의", "denom": "통합", "staff": "서정필 목사"}, {"name": "구미정다운", "denom": "합동", "staff": "배성국 목사"}, {"name": "무을", "denom": "기장", "staff": "최희돈 목사"}, {"name": "구미은혜로", "denom": "합동", "staff": "백성현 목사"}, {"name": "선산읍", "denom": "통합", "staff": "이연희 장로, 김상로 목사, 김병철 장로"}, {"name": "신촌", "denom": "고신", "staff": "최형진 목사"}, {"name": "봉곡제일", "denom": "합동", "staff": "김도은 목사"}, {"name": "구미옥계", "denom": "합동", "staff": "서동훈 목사"}, {"name": "인동", "denom": "합동", "staff": "최지웅 목사, 장재철 장로"}, {"name": "구미강동", "denom": "합동", "staff": "국광승 목사, 박경일 장로, 지영목 장로, 지태일 장로"}, {"name": "구미주향", "denom": "통합", "staff": "김경현 목사"}, {"name": "구미북부", "denom": "합동", "staff": "이일호 목사"}, {"name": "구미동광", "denom": "고신", "staff": "여동현 목사"}, {"name": "구미신평", "denom": "합동", "staff": "이상진 목사"}, {"name": "교동", "denom": "통합", "staff": "편재호 목사"}, {"name": "흰돌", "denom": "통합", "staff": "천창호 목사"}, {"name": "영광", "denom": "통합", "staff": "곽금배 목사"}, {"name": "구미평안", "denom": "통합", "staff": "김동국 목사"}, {"name": "한마음", "denom": "통합", "staff": "김상기 목사"}, {"name": "구미새로남", "denom": "합동", "staff": "김용은 목사, 이준욱 장로"}, {"name": "괴평", "denom": "합동", "staff": "노형욱 목사"}, {"name": "구미중앙", "denom": "성결", "staff": "박훈 목사"}, {"name": "송림", "denom": "합동", "staff": "박상길 목사"}, {"name": "선산순복음", "denom": "기하성", "staff": "박태원 목사"}, {"name": "복된", "denom": "백석", "staff": "박한규 목사"}, {"name": "구미명성", "denom": "통합", "staff": "원명국 목사"}, {"name": "문성", "denom": "합동", "staff": "이명우 목사"}, {"name": "글로벌비전", "denom": "합동", "staff": "이병도 목사"}, {"name": "새구미", "denom": "통합", "staff": "이봉호 목사"}, {"name": "구미새빛", "denom": "기성", "staff": "이종형 목사"}, {"name": "풍성한", "denom": "기성", "staff": "이주형 목사"}, {"name": "문량", "denom": "고신", "staff": "장종환 목사"}, {"name": "구미송정", "denom": "합동", "staff": "최문선 목사, 이근태 장로"}, {"name": "선산서부", "denom": "기장", "staff": "박혁진 목사"}, {"name": "구미온누리", "denom": "고신", "staff": "김찬일 목사"}, {"name": "한빛", "denom": "기장", "staff": "임종환 목사"}, {"name": "섬기는", "denom": "합동", "staff": "안순범 목사"}, {"name": "관심", "denom": "기장", "staff": "진상목 목사"}, {"name": "에덴충만", "denom": "고신", "staff": "하근석 목사"}, {"name": "성민", "denom": "합동", "staff": "형준석 목사"}, {"name": "북부사랑의", "denom": "백석", "staff": "백문순 목사"}, {"name": "선산습례", "denom": "기장", "staff": "김석삼 장로"}, {"name": "송도", "denom": "합동", "staff": "최수길 장로"}, {"name": "초곡", "denom": "합동", "staff": "엄재희 장로"}, {"name": "항곡", "denom": "통합", "staff": "윤병화 장로"}];
+      function $(id){ return document.getElementById(id); }
+      function sess(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
+      function toggle(id, on){ $(id).style.display = on ? '' : 'none'; }
+      function renderChurch(){
+        var q = $('church-q').value.trim().replace(/\s+/g, '');
+        var list = $('church-list'); list.innerHTML = '';
+        var hits = CHURCHES.filter(function(c){ return !q || (c.name + c.denom + c.staff).replace(/\s+/g, '').indexOf(q) > -1; });
+        $('church-count').textContent = '총 ' + hits.length + '개 교회';
+        hits.forEach(function(c){
+          var box = document.createElement('div');
+          box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
+          var t = document.createElement('strong'); t.textContent = c.name + ' 교회';
+          var d = document.createElement('span'); d.className = 'muted'; d.textContent = '  ·  ' + c.denom;
+          var s = document.createElement('div'); s.style.cssText = 'margin-top:4px;color:#2d3748;font-size:.92rem'; s.textContent = '임원: ' + c.staff;
+          box.appendChild(t); box.appendChild(d); box.appendChild(s); list.appendChild(box);
+        });
+        if (!hits.length) { var e = document.createElement('p'); e.className = 'muted'; e.textContent = '검색 결과가 없습니다.'; list.appendChild(e); }
+      }
+      function loadFix(){
+        var ss = sess(), list = $('churchfix-list');
+        $('churchfix-guest').style.display = ss ? 'none' : '';
+        $('churchfix-body').style.display = ss ? '' : 'none';
+        if (!ss) return;
+        list.textContent = '불러오는 중입니다...';
+        fetch(API_URL + '?board=churchfix&token=' + encodeURIComponent(ss.token)).then(function(r){ return r.json(); }).then(function(rows){
+          list.innerHTML = '';
+          if (!Array.isArray(rows)) throw new Error(rows.error || '');
+          if (!rows.length) { list.textContent = '아직 남겨진 수정 요청이 없습니다.'; return; }
+          rows.forEach(function(r){
+            var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
+            var t = document.createElement('strong'); t.textContent = r.title;
+            var m = document.createElement('div'); m.className = 'muted'; m.style.fontSize = '.85rem';
+            m.textContent = (r.author || '') + ' · ' + new Date(Number(r.createdAt)).toLocaleDateString('ko-KR');
+            var b = document.createElement('div'); b.style.cssText = 'white-space:pre-line;margin-top:4px'; b.textContent = r.body || '';
+            box.appendChild(t); box.appendChild(m); box.appendChild(b); list.appendChild(box);
+          });
+        }).catch(function(){ list.textContent = '불러오지 못했습니다.'; });
+      }
+      $('btn-church-info').addEventListener('click', function(){
+        var on = $('church-info').style.display === 'none';
+        toggle('church-info', on); toggle('church-fix', false);
+        if (on) renderChurch();
+      });
+      $('btn-church-fix').addEventListener('click', function(){
+        var on = $('church-fix').style.display === 'none';
+        toggle('church-fix', on); toggle('church-info', false);
+        if (on) loadFix();
+      });
+      $('church-q').addEventListener('input', renderChurch);
+      $('form-churchfix').addEventListener('submit', function(e){
+        e.preventDefault();
+        var form = e.target, msg = form.querySelector('.msg'), ss = sess();
+        if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
+        msg.style.color = 'var(--muted)'; msg.textContent = '남기는 중입니다...';
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'create', board: 'churchfix', token: ss.token,
+            title: form.querySelector('.f-title').value.trim(), body: form.querySelector('.f-body').value })
+        }).then(function(r){ return r.json(); }).then(function(out){
+          if (!out.ok) throw new Error(out.error || '남기지 못했습니다');
+          msg.style.color = 'var(--green)'; msg.textContent = '남겨졌습니다.';
+          form.reset(); loadFix();
+        }).catch(function(err){ msg.style.color = '#c0392b'; msg.textContent = err.message; });
+      });
+    })();
+    </script>
     <h3 class="sub reveal">글 올리기</h3>
     <form class="write reveal d1" id="form-articles" data-board="articles">
       <input class="f-title" maxlength="120" placeholder="제목" required>
