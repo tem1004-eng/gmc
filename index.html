@@ -870,6 +870,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
     <div id="term-36" class="term-panel">
     <h3 class="sub reveal">기독교 행사 안내 · 홍보</h3>
     <div class="reveal d1" id="svc-posts"><p class="muted">불러오는 중입니다...</p></div>
+    <div class="gcal reveal" style="margin:28px 0 8px">
+      <h3>구기총 행사 달력 <span class="muted">(구글 캘린더 기준)</span></h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0">
+        <button class="btn ghost" id="gcal-prev" type="button">‹ 이전 달</button>
+        <strong id="gcal-title" style="font-size:1.1rem"></strong>
+        <button class="btn ghost" id="gcal-next" type="button">다음 달 ›</button>
+      </div>
+      <div id="gcal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
+      <h4 style="margin:16px 0 6px">이번 달 행사</h4>
+      <ul id="gcal-list" style="margin:0;padding-left:18px"></ul>
+      <p class="muted">구글 캘린더에서 제목에 '구기총'이 들어간 일정과, 아래에서 임원·단체장이 등록한 행사가 함께 나옵니다.</p>
+    </div>
+    <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
+    <p class="muted reveal" style="margin:0 0 8px">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
     <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
       <input class="f-title" maxlength="120" placeholder="행사 제목" required>
       <div class="row">
@@ -884,23 +898,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
       <div><button class="btn" type="submit">행사 안내 올리기</button></div>
       <div class="msg"></div>
     </form>
-    <div class="gcal reveal" style="margin:28px 0 8px">
-      <h3>구기총 행사 달력 <span class="muted">(구글 캘린더 기준)</span></h3>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0">
-        <button class="btn ghost" id="gcal-prev" type="button">‹ 이전 달</button>
-        <strong id="gcal-title" style="font-size:1.1rem"></strong>
-        <button class="btn ghost" id="gcal-next" type="button">다음 달 ›</button>
-      </div>
-      <div id="gcal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
-      <h4 style="margin:16px 0 6px">이번 달 행사</h4>
-      <ul id="gcal-list" style="margin:0;padding-left:18px"></ul>
-      <p class="muted">행사는 구글 캘린더(구기총)에 등록된 일정을 기준으로 옮겼습니다. 새 일정은 이 파일의 EVENTS 목록에 추가해야 반영됩니다.</p>
-    </div>
     <script>
     (function(){
-      var EVENTS = [{"d": "2025-01-15", "t": "07:30", "title": "양평해장국 구기총", "memo": ""}, {"d": "2025-02-26", "t": "07:00", "title": "구기총 실무임원모임", "memo": ""}, {"d": "2025-03-25", "t": "12:00", "title": "구기총 포스타 기총사무실로", "memo": ""}, {"d": "2025-04-04", "t": "11:30", "title": "구기총 노회장단 모임식사", "memo": ""}, {"d": "2025-04-11", "t": "07:30", "title": "구기총 전체 모임", "memo": ""}, {"d": "2025-04-11", "t": "15:00", "title": "구기총 인터뷰", "memo": ""}, {"d": "2025-04-16", "t": "07:30", "title": "구기총 형곡동", "memo": ""}, {"d": "2025-04-23", "t": "13:00", "title": "구기총 교회 광고비 연락 기총 밴드참고", "memo": ""}, {"d": "2025-08-08", "t": "07:30", "title": "구기총", "memo": ""}, {"d": "2026-07-10", "t": "07:00", "title": "구기총 임원", "memo": ""}, {"d": "2026-09-03", "t": "07:00", "title": "구기총모임 형곡", "memo": ""}, {"d": "2026-12-03", "t": "07:00", "title": "양평해장국 구기총", "memo": "신임원 조각, 내년 부활절 장소와 강사"}, {"d": "2026-12-08", "t": "11:00", "title": "구기총총회 푸른교회", "memo": "제33회 정기총회"}];
+      var EVENTS = [];   // 구글 캘린더의 '구기총' 일정은 아래에서 불러옵니다
       var cur = new Date(2026, 11, 1);
-      function calEvents(){ return EVENTS.concat(window.SERVICE_EVENTS||[]); }
+      function calEvents(){ return EVENTS.concat(window.GCAL_EVENTS||[], window.SERVICE_EVENTS||[]); }
       var DOW = ['일','월','화','수','목','금','토'];
       function pad(n){return (n<10?'0':'')+n;}
       function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
@@ -925,7 +927,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
           cell.appendChild(num);
           calEvents().filter(function(e){return e.d===k;}).forEach(function(e){
             var chip=document.createElement('div'); chip.textContent=e.title;
-            chip.style.cssText='font-size:.75rem;background:#1e3a5f;color:#fff;border-radius:4px;padding:2px 4px;margin-top:2px;line-height:1.3';
+            chip.style.cssText='font-size:.75rem;background:'+(e.status==='plan'?'#9ca3af':'#1e3a5f')+';color:#fff;border-radius:4px;padding:2px 4px;margin-top:2px;line-height:1.3';
             cell.appendChild(chip);
           });
           grid.appendChild(cell);
@@ -944,6 +946,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
       window.calEvents = calEvents;
       window.renderGcal = render;
       render();
+      fetch(API_URL + '?board=gcal').then(function(r){ return r.json(); }).then(function(rows){
+        if (!Array.isArray(rows)) return;
+        window.GCAL_EVENTS = rows;
+        render();
+        if (window.refreshCalPages) window.refreshCalPages();
+      }).catch(function(){});
     })();
     </script>
     </div>
@@ -2270,14 +2278,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   async function loadService() {
     const box = document.getElementById('svc-posts');
     const form = document.getElementById('form-service');
-    if (form) form.style.display = isAdmin() ? '' : 'none';
+    if (form) form.style.display = canWriteBoard('service') ? '' : 'none';
     if (!box) return;
     try {
       const rows = await fetchPosts('service');
       window.SERVICE_ROWS = rows;
       window.SERVICE_EVENTS = rows
         .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.eventDate || '')))
-        .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: r.title, memo: '' }));
+        .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: (r.eventStatus === 'plan' ? '(예정) ' : '') + r.title, memo: '', status: r.eventStatus === 'plan' ? 'plan' : 'done' }));
       if (window.renderGcal) window.renderGcal();
       if (window.refreshCalPages) window.refreshCalPages();
       if (window.refreshHero) window.refreshHero();
@@ -2300,7 +2308,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
         const d = document.createElement('p');
         d.className = 'muted';
         d.style.fontSize = '.85rem';
-        d.textContent = new Date(Number(r.createdAt)).toLocaleDateString('ko-KR');
+        d.textContent = (r.eventDate ? '행사 ' + r.eventDate + (r.eventTime ? ' ' + r.eventTime : '') + (r.eventStatus === 'plan' ? ' (예정)' : '') : new Date(Number(r.createdAt)).toLocaleDateString('ko-KR')) + (r.dept ? ' · ' + r.dept : '');
         card.appendChild(d);
         serviceImages(r).forEach(src => {
           const img = document.createElement('img');
@@ -2325,7 +2333,33 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
           a.textContent = '자세히 보기';
           card.appendChild(a);
         }
-        if (isAdmin()) {
+        if (canWriteBoard('service')) {
+          const edit = document.createElement('button');
+          edit.type = 'button';
+          edit.className = 'tool-btn';
+          edit.textContent = '수정';
+          edit.addEventListener('click', async () => {
+            const title = prompt('행사명', r.title);
+            if (title === null) return;
+            const date = prompt('날짜 (예: 2027-01-17, 비우면 날짜 없음)', String(r.eventDate || ''));
+            if (date === null) return;
+            const time = prompt('시간 (예: 11:00, 비워도 됩니다)', String(r.eventTime || ''));
+            if (time === null) return;
+            const st = prompt('상태: 완료 또는 예정', r.eventStatus === 'plan' ? '예정' : '완료');
+            if (st === null) return;
+            const out = await api({
+              action: 'update', board: 'service', id: r.id,
+              title: title.trim() || r.title,
+              body: r.body || '',
+              dept: r.dept || '',
+              eventDate: date.trim(),
+              eventTime: time.trim(),
+              eventStatus: st.trim() === '예정' ? 'plan' : 'done'
+            });
+            if (!out.ok) { alert(out.error || '수정하지 못했습니다'); return; }
+            loadService();
+          });
+          card.appendChild(edit);
           const del = document.createElement('button');
           del.type = 'button';
           del.className = 'tool-btn';
@@ -2412,7 +2446,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   function canWriteBoard(board) {
     if (!session) return false;
     if (isAdmin()) return true;
-    if (board === 'notice') return true;
+    if (board === 'notice' || board === 'service') return true;
     return session.role === 'member' && ['music', 'photo', 'articles'].includes(board);
   }
   function canEditPost(r) {
