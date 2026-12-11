@@ -257,6 +257,7 @@
   body.pane-view #menu{display:none}
   body.pane-view .hero-title{display:none}
   body.pane-view .hero-viewers{display:none}
+  body:not(.logged-in) .need-login{display:none!important}
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
   body.pane-view .list-row{display:none}
@@ -394,8 +395,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <li><a href="#worship">주요사업 · 행사</a></li>
         <li><a href="#org">산하단체 소개</a></li>
         <li><a href="#gallery">사진 게시판</a></li>
-        <li><a href="#articles">행정자료실</a></li>
-        <li><a href="#church">교회정보보기</a></li>
+        <li class="need-login"><a href="#articles">행정자료실</a></li>
+        <li class="need-login"><a href="#church">교회정보보기</a></li>
       </ul>
     </nav>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars"><i></i><i></i><i></i></span>메뉴</button>
@@ -656,8 +657,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <button class="tile" data-open="worship" style="--c:var(--amber)"><span class="t-title">주요사업 · 행사</span><span class="t-sub">행사 일정과 장소</span></button>
       <button class="tile" data-open="org" style="--c:var(--rose)"><span class="t-title">산하단체 소개</span><span class="t-sub">산하 11개 단체와 협력단체</span></button>
       <button class="tile" data-open="gallery" style="--c:var(--amber)"><span class="t-title">사진 게시판</span><span class="t-sub">교회의 순간들</span></button>
-      <button class="tile" data-open="articles" style="--c:var(--green)"><span class="t-title">행정자료실</span><span class="t-sub">함께 나누는 글</span></button>
-      <button class="tile" data-open="church" style="--c:#0284c7"><span class="t-title">교회정보보기</span><span class="t-sub">교단별 · 지역별 교회 목록</span></button>
+      <button class="tile need-login" data-open="articles" style="--c:var(--green)"><span class="t-title">행정자료실</span><span class="t-sub">함께 나누는 글</span></button>
+      <button class="tile need-login" data-open="church" style="--c:#0284c7"><span class="t-title">교회정보보기</span><span class="t-sub">교단별 · 지역별 교회 목록</span></button>
     </div>
   </div>
 </section>
@@ -3349,6 +3350,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   // 머리글의 로그인 상태와, 글쓰기 화면의 열기·잠금을 맞춥니다
   function refreshAuth() {
+    document.body.classList.toggle('logged-in', !!session);
     const box = document.getElementById('auth-box');
     box.textContent = '';
     if (!session) {
