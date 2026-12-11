@@ -456,6 +456,23 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         b.style.cssText = 'color:#2d3748;font-size:.95rem;margin-top:4px;white-space:pre-wrap';
         b.textContent = n.body || '';
         li.append(t, m, b);
+        var ns = getSession();
+        var canEditN = !!ns && (ns.role === 'super' || ns.role === 'church' || (ns.role === 'member' && n.author === ns.name));
+        if (canEditN) {
+          var tools = document.createElement('div'); tools.style.cssText = 'margin-top:6px;display:flex;gap:6px';
+          var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'tool-btn'; eb.textContent = '수정';
+          eb.addEventListener('click', function(){
+            var title = prompt('제목을 고쳐 주세요', n.title); if (title === null) return;
+            var body = prompt('내용을 고쳐 주세요', n.body || ''); if (body === null) return;
+            postNotice({ action: 'update', board: 'notice', id: n.id, title: title, body: body }, function(){ window.loadNotices(); });
+          });
+          var db = document.createElement('button'); db.type = 'button'; db.className = 'tool-btn danger'; db.textContent = '삭제';
+          db.addEventListener('click', function(){
+            if (!confirm('이 공지를 삭제할까요?')) return;
+            postNotice({ action: 'delete', board: 'notice', id: n.id }, function(){ window.loadNotices(); });
+          });
+          tools.append(eb, db); li.appendChild(tools);
+        }
         list.appendChild(li);
       });
       pager.textContent = '';
@@ -473,6 +490,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         for (var i = 1; i <= total; i++) pager.appendChild(btn(String(i), i, false, i === page));
         pager.appendChild(btn('다음 ›', page + 1, page >= total, false));
       }
+    }
+    function postNotice(body, done){
+      var ss = getSession();
+      if (!ss) { alert('로그인해 주세요.'); return; }
+      body.token = ss.token;
+      fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+        .then(function(r){ return r.json(); })
+        .then(function(out){ if (!out.ok) { alert(out.error || '처리하지 못했습니다'); return; } done(); })
+        .catch(function(){ alert('처리하지 못했습니다'); });
     }
     window.loadNotices = async function(){
       var ss = getSession();
