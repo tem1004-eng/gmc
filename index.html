@@ -408,40 +408,126 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   <section class="notice-board" style="position:relative;z-index:1;max-width:980px;margin:24px auto 0;padding:0 18px">
     <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:16px 18px;box-shadow:0 10px 24px -18px rgba(28,36,51,.35)">
       <h2 style="margin:0 0 10px;font-size:1.3rem;color:#1c2433">공지게시판</h2>
+      <p id="notice-guest" class="muted" style="display:none;margin:4px 0">회원으로 로그인하시면 공지를 볼 수 있습니다.</p>
       <ul id="notice-list" style="list-style:none;margin:0;padding:0"></ul>
       <div id="notice-pager" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap"></div>
+      <div id="notice-write" style="display:none;margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px">
+        <h3 style="margin:0 0 8px;font-size:1rem;color:#1c2433">공지 올리기 <span class="muted" style="font-size:.85rem">(회장·사무총장·총무·서기)</span></h3>
+        <form class="write" id="form-notice" data-board="notice">
+          <input class="f-title" maxlength="120" placeholder="공지 제목" required>
+          <textarea class="f-body" maxlength="5000" placeholder="공지 내용"></textarea>
+          <div><button class="btn" type="submit">공지 올리기</button></div>
+          <div class="msg"></div>
+        </form>
+      </div>
     </div>
   </section>
   <script>
   (function(){
-    var NOTICES = [{"title": "제33회 정기총회 안내", "body": "2026.12.8(화) 오전 11시, 구미푸른교회에서 열렸습니다."}, {"title": "2027년 구미시교회 주소록 발행", "body": "2027년 신년교례회 때 발행합니다. 교회 주소·전화 변동 사항은 연합회관 간사(054-461-9191)에게 알려 주세요."}, {"title": "2027년 임원명단 안내", "body": "2027년 임원 명단은 \"조직과 임원\" 메뉴에서 확인할 수 있습니다."}, {"title": "연합회관 안내", "body": "구미시 형곡대로 242, 2층 (구미시기독교연합회관)"}];
-    window.NOTICES = NOTICES;
-    var PAGE = 7, page = 1;
-    function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-    function render(){
-      var total = Math.max(1, Math.ceil(NOTICES.length / PAGE));
-      if (page > total) page = total;
+    var PAGE = 7, page = 1, rows = [];
+    function getSession(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
+    function fmt(ms){ var d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleDateString('ko-KR'); }
+    function draw(){
       var list = document.getElementById('notice-list');
-      var start = (page-1)*PAGE, items = NOTICES.slice(start, start+PAGE);
-      list.innerHTML = items.map(function(n, i){
-        return '<li style="border-top:1px solid #e2e8f0;padding:10px 4px">'+
-          '<div style="font-weight:700;color:#1c2433">'+esc(n.title)+'</div>'+
-          '<div style="color:#2d3748;font-size:.95rem;margin-top:2px">'+esc(n.body)+'</div></li>';
-      }).join('') || '<li style="padding:10px 4px;color:#2d3748">등록된 공지가 없습니다.</li>';
       var pager = document.getElementById('notice-pager');
-      var btn = function(label, to, disabled, active){
-        return '<button type="button" data-go="'+to+'" '+(disabled?'disabled':'')+' style="min-width:36px;padding:6px 10px;border-radius:10px;border:1px solid #c7d2fe;background:'+(active?'#1e3a5f':'#fff')+';color:'+(active?'#fff':'#1e3a5f')+';font-weight:700;cursor:'+(disabled?'default':'pointer')+';opacity:'+(disabled?'.45':'1')+'">'+label+'</button>';
-      };
-      var html = btn('‹ 이전', page-1, page<=1, false);
-      for (var i=1;i<=total;i++) html += btn(String(i), i, false, i===page);
-      html += btn('다음 ›', page+1, page>=total, false);
-      pager.innerHTML = html;
+      var total = Math.max(1, Math.ceil(rows.length / PAGE));
+      if (page > total) page = total;
+      list.textContent = '';
+      var part = rows.slice((page - 1) * PAGE, page * PAGE);
+      if (!part.length) {
+        var none = document.createElement('li');
+        none.style.cssText = 'padding:10px 4px;color:#2d3748';
+        none.textContent = '등록된 공지가 없습니다.';
+        list.appendChild(none);
+      }
+      part.forEach(function(n){
+        var li = document.createElement('li');
+        li.style.cssText = 'border-top:1px solid #e2e8f0;padding:10px 4px';
+        var t = document.createElement('div');
+        t.style.cssText = 'font-weight:700;color:#1c2433';
+        t.textContent = n.title;
+        var m = document.createElement('div');
+        m.style.cssText = 'color:#5b6578;font-size:.85rem;margin-top:2px';
+        m.textContent = (n.author ? n.author + ' · ' : '') + fmt(n.createdAt);
+        var b = document.createElement('div');
+        b.style.cssText = 'color:#2d3748;font-size:.95rem;margin-top:4px;white-space:pre-wrap';
+        b.textContent = n.body || '';
+        li.append(t, m, b);
+        list.appendChild(li);
+      });
+      pager.textContent = '';
+      if (total > 1) {
+        function btn(label, to, disabled, active){
+          var x = document.createElement('button');
+          x.type = 'button';
+          x.textContent = label;
+          x.disabled = !!disabled;
+          x.style.cssText = 'min-width:36px;padding:6px 10px;border-radius:10px;border:1px solid #c7d2fe;background:' + (active ? '#1e3a5f' : '#fff') + ';color:' + (active ? '#fff' : '#1e3a5f') + ';font-weight:700;cursor:' + (disabled ? 'default' : 'pointer');
+          x.addEventListener('click', function(){ page = to; draw(); });
+          return x;
+        }
+        pager.appendChild(btn('‹ 이전', page - 1, page <= 1, false));
+        for (var i = 1; i <= total; i++) pager.appendChild(btn(String(i), i, false, i === page));
+        pager.appendChild(btn('다음 ›', page + 1, page >= total, false));
+      }
     }
-    document.getElementById('notice-pager').addEventListener('click', function(e){
-      var b = e.target.closest('button[data-go]'); if(!b || b.disabled) return;
-      page = parseInt(b.getAttribute('data-go'),10); render();
+    window.loadNotices = async function(){
+      var ss = getSession();
+      var guest = document.getElementById('notice-guest');
+      var write = document.getElementById('notice-write');
+      write.style.display = ss ? '' : 'none';
+      try {
+        var url = API_URL + '?board=notice' + (ss ? '&token=' + encodeURIComponent(ss.token) : '');
+        var res = await fetch(url);
+        var data = await res.json();
+        if (!Array.isArray(data)) throw new Error(data.error || '');
+        rows = data;
+        guest.style.display = 'none';
+        window.NOTICE_ROWS = rows;
+      } catch (err) {
+        rows = [];
+        window.NOTICE_ROWS = [];
+        guest.style.display = ss ? 'none' : '';
+        document.getElementById('notice-list').textContent = '';
+        document.getElementById('notice-pager').textContent = '';
+        if (ss) {
+          var li = document.createElement('li');
+          li.style.cssText = 'padding:10px 4px;color:#2d3748';
+          li.textContent = '공지를 불러오지 못했습니다.';
+          document.getElementById('notice-list').appendChild(li);
+        }
+      }
+      draw();
+      if (window.refreshHero) window.refreshHero();
+    };
+    document.getElementById('form-notice').addEventListener('submit', function(e){
+      e.preventDefault();
+      var form = e.target;
+      var msg = form.querySelector('.msg');
+      var ss = getSession();
+      msg.style.color = 'var(--muted)';
+      if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
+      msg.textContent = '등록 중입니다...';
+      fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'create', board: 'notice', token: ss.token,
+          title: form.querySelector('.f-title').value.trim(),
+          body: form.querySelector('.f-body').value
+        })
+      }).then(function(r){ return r.json(); }).then(function(out){
+        if (!out.ok) throw new Error(out.error || '등록하지 못했습니다');
+        msg.style.color = 'var(--green)';
+        msg.textContent = '등록되었습니다.';
+        form.reset();
+        window.loadNotices();
+      }).catch(function(err){
+        msg.style.color = '#c0392b';
+        msg.textContent = err.message || '등록하지 못했습니다';
+      });
     });
-    render();
+    window.loadNotices();
   })();
   </script>
 <section id="menu">
@@ -1843,7 +1929,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   function itemsOf(kind) {
     if (kind === 'photo') return photos;
     if (kind === 'service') return window.SERVICE_ROWS || [];
-    if (kind === 'notice') return (window.NOTICES || []).map(n => ({ title: n.title, body: n.body }));
+    if (kind === 'notice') return window.NOTICE_ROWS || [];
     if (kind === 'music') return musicRows.filter(r => ytId(r.link));
     return articleRows;
   }
@@ -2329,6 +2415,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   function canWriteBoard(board) {
     if (!session) return false;
     if (isAdmin()) return true;
+    if (board === 'notice') return true;
     return session.role === 'member' && ['music', 'photo', 'articles'].includes(board);
   }
   function canEditPost(r) {
@@ -2365,6 +2452,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
     if (window.loadArticles) loadArticles();
     if (window.loadMusic) loadMusic();
     if (window.loadService) loadService();
+    if (window.loadNotices) window.loadNotices();
   }
 
   const loginModal = document.getElementById('login-modal');
