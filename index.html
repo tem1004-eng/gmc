@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1e3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="구기총">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>구미시기독교총연합회 | 연합회 소개 · 주요 행사 · 오시는 길</title>
 <meta name="description" content="구미시기독교총연합회 홈페이지입니다. 구미시 교회들의 연합 활동, 임원과 산하 연합회, 주요 행사, 연합회관(구미시 형곡대로 242, 2층) 오시는 길을 안내합니다. 전화 054-461-9191">
 <meta name="keywords" content="구미시기독교총연합회, 구미 기독교 연합회, 구미시 교회 연합, 구미 교회 연합회, 형곡동 연합회관, 구미 기독교 행사">
@@ -345,6 +352,11 @@
   #visit .card a.btn.ghost{background:#fff!important;color:#312e81!important;border:1px solid #6366f1!important}
   #about .card p,#about .card strong,#about .card span{color:#1c2433!important}
 </style>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
 </head>
 <body>
 <div id="top"></div>
