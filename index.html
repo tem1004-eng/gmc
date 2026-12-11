@@ -415,6 +415,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   <script>
   (function(){
     var NOTICES = [{"title": "제33회 정기총회 안내", "body": "2026.12.8(화) 오전 11시, 구미푸른교회에서 열렸습니다."}, {"title": "2027년 구미시교회 주소록 발행", "body": "2027년 신년교례회 때 발행합니다. 교회 주소·전화 변동 사항은 연합회관 간사(054-461-9191)에게 알려 주세요."}, {"title": "2027년 임원명단 안내", "body": "2027년 임원 명단은 \"조직과 임원\" 메뉴에서 확인할 수 있습니다."}, {"title": "연합회관 안내", "body": "구미시 형곡대로 242, 2층 (구미시기독교연합회관)"}];
+    window.NOTICES = NOTICES;
     var PAGE = 7, page = 1;
     function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
     function render(){
@@ -1841,6 +1842,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
 
   function itemsOf(kind) {
     if (kind === 'photo') return photos;
+    if (kind === 'service') return window.SERVICE_ROWS || [];
+    if (kind === 'notice') return (window.NOTICES || []).map(n => ({ title: n.title, body: n.body }));
     if (kind === 'music') return musicRows.filter(r => ytId(r.link));
     return articleRows;
   }
@@ -1903,6 +1906,43 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
 
   function buildItem(kind, r) {
     if (kind === 'cal') return calPageEl();
+    if (kind === 'service') {
+      let img = '';
+      try { const arr = JSON.parse(r.photos || '[]'); if (arr.length) img = arr[0].fileUrl || ''; } catch (e) {}
+      if (!img) img = r.fileUrl || '';
+      if (img) {
+        const w = document.createElement('div');
+        w.className = 'hv-item';
+        const im = document.createElement('img');
+        im.src = img; im.alt = r.title;
+        const cap = document.createElement('div');
+        cap.className = 'hv-cap';
+        cap.textContent = r.title;
+        if (r.eventDate) { const sm = document.createElement('small'); sm.textContent = r.eventDate + (r.eventTime ? ' ' + r.eventTime : ''); cap.appendChild(sm); }
+        w.append(im, cap);
+        return w;
+      }
+      const w = document.createElement('div');
+      w.className = 'hv-item';
+      const art = document.createElement('div');
+      art.className = 'hv-art';
+      const h4 = document.createElement('h4'); h4.textContent = r.title;
+      const p = document.createElement('p'); p.textContent = r.body || (r.eventDate ? r.eventDate : '');
+      art.append(h4, p);
+      w.appendChild(art);
+      return w;
+    }
+    if (kind === 'notice') {
+      const w = document.createElement('div');
+      w.className = 'hv-item';
+      const art = document.createElement('div');
+      art.className = 'hv-art';
+      const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + r.title;
+      const p = document.createElement('p'); p.textContent = r.body || '';
+      art.append(h4, p);
+      w.appendChild(art);
+      return w;
+    }
     const wrap = document.createElement('div');
     wrap.className = 'hv-item';
     if (kind === 'photo') {
@@ -1943,13 +1983,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   function buildQueue() {
     // 세 창에는 사진 게시판, 좋은 찬양, 좋은 글(행정자료실) 게시판의 첫 번째 글(가장 최근 글)만 나옵니다
     const cap = 1;
-    const lists = ['photo', 'music', 'article'].map(k => itemsOf(k).slice(0, cap).map(r => ({ kind: k, r })));
+    const lists = ['photo', 'service', 'notice'].map(k => itemsOf(k).slice(0, cap).map(r => ({ kind: k, r })));
     const q = [];
     const n = Math.max(...lists.map(l => l.length), 0);
     for (let i = 0; i < n; i++) lists.forEach(l => { if (l[i]) q.push(l[i]); });
-    const base = q.length ? q : [{ kind: 'none' }];
-    queue = [];
-    base.forEach(e => { queue.push({ kind: 'cal' }); queue.push(e); });
+    queue = q.length ? q : [{ kind: 'none' }];
     if (qIdx >= queue.length) qIdx = 0;
   }
 
@@ -2153,11 +2191,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
     if (!box) return;
     try {
       const rows = await fetchPosts('service');
+      window.SERVICE_ROWS = rows;
       window.SERVICE_EVENTS = rows
         .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.eventDate || '')))
         .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: r.title, memo: '' }));
       if (window.renderGcal) window.renderGcal();
       if (window.refreshCalPages) window.refreshCalPages();
+      if (window.refreshHero) window.refreshHero();
       box.innerHTML = '';
       if (!rows.length) {
         const p = document.createElement('p');
