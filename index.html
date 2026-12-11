@@ -386,7 +386,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <li><a href="#gallery">사진 게시판</a></li>
         <li><a href="#articles">행정자료실</a></li>
         <li><a href="#church">교회정보보기</a></li>
-        <li><a href="#visit">오시는 길</a></li>
       </ul>
     </nav>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars"><i></i><i></i><i></i></span>메뉴</button>
@@ -574,7 +573,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <button class="tile" data-open="gallery" style="--c:var(--amber)"><span class="t-title">사진 게시판</span><span class="t-sub">교회의 순간들</span></button>
       <button class="tile" data-open="articles" style="--c:var(--green)"><span class="t-title">행정자료실</span><span class="t-sub">함께 나누는 글</span></button>
       <button class="tile" data-open="church" style="--c:#0284c7"><span class="t-title">교회정보보기</span><span class="t-sub">교단별 · 지역별 교회 목록</span></button>
-      <button class="tile" data-open="visit" style="--c:var(--violet)"><span class="t-title">오시는 길</span><span class="t-sub">주소와 지도</span></button>
     </div>
   </div>
 </section>
@@ -887,7 +885,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 감사합니다.</p>
       <p style="text-align:right;font-weight:700;margin-top:14px">강경구 드림</p>
     </div>
+  
+    <h3 class="sub reveal" id="visit-info">오시는 길</h3>
+    <div class="card reveal d1">
+      <p><strong>주소</strong> <span id="addr"></span></p>
+      <p><strong>전화</strong> <span id="tel"></span></p>
+      <p><a class="btn ghost" id="map-link" href="#" target="_blank" rel="noopener">지도 앱에서 보기</a></p>
     </div>
+    <iframe class="map reveal d2" id="map" title="교회 위치" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  </div>
 </div>
 </div>
 
@@ -1592,21 +1598,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       });
     })();
     </script>
-  </div>
-</div>
-</div>
-
-<div class="pane" id="visit">
-<div class="panel">
-<button class="back" data-home type="button">← 처음 화면으로</button>
-  <div class="wrap">
-    <h2 class="reveal">오시는 길</h2>
-    <div class="card reveal d1">
-      <p><strong>주소</strong> <span id="addr"></span></p>
-      <p><strong>전화</strong> <span id="tel"></span></p>
-      <p><a class="btn ghost" id="map-link" href="#" target="_blank" rel="noopener">지도 앱에서 보기</a></p>
-    </div>
-    <iframe class="map reveal d2" id="map" title="교회 위치" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
 </div>
 </div>
