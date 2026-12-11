@@ -300,7 +300,8 @@
     .menu-toggle .bars{display:inline-flex;flex-direction:column;gap:3px}
     .menu-toggle .bars i{display:block;width:16px;height:2px;border-radius:2px;background:#312e81}
     .auth-box{order:3}
-    #gcal-grid{display:none!important}
+    #gcal-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;font-size:.7rem!important}
+    #gcal-grid > div{min-width:0!important;overflow:hidden;padding:3px 2px!important;word-break:keep-all}
     #gcal-prev,#gcal-next{margin:0!important;padding:8px 10px!important;font-size:.85rem!important;color:#312e81!important;background:#fff!important}
     .hero-title h1{font-size:1.45rem;line-height:1.35}
     .hero-title p{font-size:.92rem}
