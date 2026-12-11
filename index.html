@@ -1644,7 +1644,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <input id="church-q" placeholder="교회명, 교단, 지역, 목사 이름으로 검색" style="width:100%;margin:0 0 10px">
       <p class="muted" id="church-count" style="margin:0 0 6px"></p>
       <div id="church-list"></div>
-      <p class="muted" style="margin-top:10px">교회 주소와 전화번호는 2026 구미시 교회 주소록을 옮긴 것입니다. 틀린 곳이 있으면 간사에게 알려 주세요.</p>
+      <p class="muted" style="margin-top:10px">교회 주소와 전화번호는 2026 구미시 교회 주소록을 옮긴 것입니다. 담임 목사 휴대폰은 간사와 관리자만 볼 수 있습니다.</p>
     </div>
     <div id="church-admin" class="card reveal" style="display:none;margin-top:14px">
       <h3 style="margin-top:0">교회 등록 · 수정 <span class="muted">(간사·관리자)</span></h3>
@@ -1658,6 +1658,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <input id="cf-pastor" maxlength="40" placeholder="담임 목사 (예: 김경택 목사)">
         <input id="cf-addr" maxlength="120" placeholder="교회 주소 (예: 구미시 인동2길 12)">
         <input id="cf-tel" maxlength="40" placeholder="교회 전화 (예: 054-472-7060)">
+        <input id="cf-mobile" maxlength="40" placeholder="담임 목사 휴대폰 (간사·관리자만 보임)">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit">저장</button>
           <button class="btn ghost" id="cf-reset" type="button">새로 입력</button>
@@ -1684,11 +1685,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       function fillForm(c){
         $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
-        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || '';
+        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || '';
         $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       function resetForm(){
-        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = '';
+        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = '';
       }
       function card(c){
         var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
@@ -1696,9 +1697,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var s = document.createElement('div'); s.className = 'muted'; s.style.fontSize = '.9rem';
         s.textContent = [c.denom, c.region, c.pastor].filter(Boolean).join(' · ');
         box.appendChild(t); box.appendChild(s);
-        if (c.addr || c.tel) {
+        if (c.addr || c.tel || (c.mobile && isAdminS())) {
           var ct = document.createElement('div'); ct.style.cssText = 'font-size:.9rem;color:#1c2433;margin-top:2px';
-          ct.textContent = [c.addr, c.tel].filter(Boolean).join(' · ');
+          ct.textContent = [c.addr, c.tel, isAdminS() ? c.mobile : ''].filter(Boolean).join(' · ');
           box.appendChild(ct);
         }
         if (isAdminS()) {
@@ -1771,7 +1772,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       function loadChurches(){
         $('church-count').textContent = '불러오는 중입니다...';
-        fetch(API_URL + '?board=churches').then(function(r){ return r.json(); }).then(function(rows){
+        var ssT = sess();
+        fetch(API_URL + '?board=churches' + (ssT ? '&token=' + encodeURIComponent(ssT.token) : '')).then(function(r){ return r.json(); }).then(function(rows){
           if (!Array.isArray(rows)) throw new Error(rows.error || '');
           DATA = rows; render();
         }).catch(function(){ $('church-count').textContent = '교회 목록을 불러오지 못했습니다.'; });
@@ -1789,7 +1791,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         msg.style.color = 'var(--muted)'; msg.textContent = '저장하는 중입니다...';
         post({ action: 'church_save', token: ss.token, id: $('cf-id').value,
           name: $('cf-name').value.trim(), denom: $('cf-denom').value.trim(),
-          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim() })
+          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() })
         .then(function(out){
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
