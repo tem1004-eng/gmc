@@ -2482,7 +2482,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
 
   // 모든 창이 왼쪽으로 한 칸씩 이동하고, 오른쪽 바깥에서 새 창이 들어옴 (메뉴를 보는 중에는 멈춤)
+  // 마우스가 뷰어창 위에 있으면 움직이지 않고 멈춰 있습니다
+  let heroHover = false;
+  heroEl.addEventListener('mouseenter', () => { heroHover = true; });
+  heroEl.addEventListener('mouseleave', () => { heroHover = false; });
   function step() {
+    if (heroHover) return heroSchedule();
     if (document.body.classList.contains('pane-view') || document.body.classList.contains('music-view')) return heroSchedule();
     items.forEach(it => { it.pos -= 1; place(it.el, it.pos); });
     items.filter(it => it.pos < 0).forEach(it => setTimeout(() => it.el.remove(), 1350));
