@@ -117,6 +117,7 @@
   .btn:hover{transform:translateY(-3px);box-shadow:0 16px 28px -12px rgba(79,70,229,.8)}
   .btn:active{transform:translateY(0) scale(.98)}
   .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+  .term-btn.ghost{color:#9ca3af!important;border-color:#d1d5db!important}
   .hero .btn{background:#fff;color:var(--indigo);box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}
   .hero .btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(4px)}
 
@@ -579,7 +580,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
     <h2 class="reveal">조직과 임원</h2>
-    <p class="muted reveal">2027년 구미시기독교총연합회 임원명단입니다. 연락처와 주소는 개인정보 보호를 위해 싣지 않았습니다.</p>
+    <p class="muted reveal" style="color:#000">2027년 구미시기독교총연합회 임원명단입니다. 연락처와 주소는 개인정보 보호를 위해 싣지 않았습니다.</p>
     <p><button class="btn" type="button" onclick="var h=document.getElementById('history-view');h.hidden=!h.hidden;this.textContent=h.hidden?'역대임원 보기':'역대임원 닫기';">역대임원 보기</button></p>
     <div id="history-view" hidden>
       <h3>역대임원 (1회 1995 ~ 32회 2026)</h3>
@@ -908,10 +909,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <div id="gcal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
       <h4 style="margin:16px 0 6px">이번 달 행사</h4>
       <ul id="gcal-list" style="margin:0;padding-left:18px"></ul>
-      <p class="muted">구글 캘린더에서 제목에 '구기총'이 들어간 일정과, 아래에서 임원·단체장이 등록한 행사가 함께 나옵니다.</p>
+      <p class="muted" style="color:#1d4ed8">구글 캘린더에서 제목에 '구기총'이 들어간 일정과, 아래에서 임원·단체장이 등록한 행사가 함께 나옵니다.</p>
     </div>
     <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
-    <p class="muted reveal" style="margin:0 0 8px">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
+    <p class="muted reveal" style="margin:0 0 8px;color:#1d4ed8">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
     <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
       <input class="f-title" maxlength="120" placeholder="행사 제목" required>
       <div class="row">
@@ -1110,6 +1111,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
 </div>
 
+<style>#org, #org h2, #org h3, #org p, #org li, #org b, #org span, #org div{color:#1c2433}</style>
 <div class="pane" id="org">
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
