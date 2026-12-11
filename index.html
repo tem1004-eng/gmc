@@ -209,7 +209,10 @@
   .hv-item{position:absolute;inset:0;overflow:hidden}
   .hv-item > img{width:100%;height:100%;object-fit:cover;display:block}
   .hv-tag{position:absolute;top:10px;left:10px;z-index:5;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:-.02em;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -4px rgba(0,0,0,.4);pointer-events:none}
-  .hv-calpage .hvc-title{padding-left:58px!important}
+  .hv-bar{position:absolute;top:0;left:0;right:0;height:40px;z-index:5;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:800;font-size:.98rem;letter-spacing:-.01em;background:linear-gradient(90deg,#1e3a5f,#4f46e5);box-shadow:0 4px 12px -6px rgba(0,0,0,.45);pointer-events:none}
+  .hv.has-bar .hv-calpage{padding-top:54px!important}
+  .hv.has-bar .hv-art{padding-top:58px}
+  .hv.has-bar .hv-calpage .hvc-title{padding-left:0!important}
   @keyframes soonBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(250,204,21,.9)}50%{opacity:.4;box-shadow:0 0 14px 4px rgba(250,204,21,.95)}}
   .soon-bar{display:block;height:8px;border-radius:999px;background:#facc15;margin-top:6px;animation:soonBlink 1.2s ease-in-out infinite}
   .hvc-row.soon{background:#fef9c3;border-radius:6px;padding-left:6px;padding-right:6px}
@@ -2433,9 +2436,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const el = document.createElement('div');
     el.className = 'hv';
     el.appendChild(buildItem(entry.kind, entry.r));
-    // 창이 무슨 창인지 왼쪽 위에 동그란 표시를 달아 줍니다
-    var TAG = { photo: ['사진', '#0d9488'], cal: ['행사', '#1e3a5f'], notice: ['공지', '#be123c'], service: ['행사', '#7c3aed'], music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
-    if (TAG[entry.kind]) {
+    // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
+    var BARS = { photo: '사진', cal: '주요사업 행사', notice: '공지', service: '주요사업 행사' };
+    var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
+    if (BARS[entry.kind]) {
+      el.classList.add('has-bar');
+      const bar = document.createElement('div');
+      bar.className = 'hv-bar';
+      bar.textContent = BARS[entry.kind];
+      el.appendChild(bar);
+    } else if (TAG[entry.kind]) {
       const tg = document.createElement('div');
       tg.className = 'hv-tag';
       tg.textContent = TAG[entry.kind][0];
