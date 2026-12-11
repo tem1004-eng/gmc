@@ -502,6 +502,22 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           });
           tools.append(eb, db); li.appendChild(tools);
         }
+        // 임원·단체장이면 이 공지를 구기총 행사달력에도 등록할 수 있습니다 (서로 연결됩니다)
+        var calss = getSession();
+        var canCal = !!calss && (calss.role === 'super' || calss.role === 'church' || (calss.role === 'member' && ['회장', '사무총장', '총무', '서기', '단체장'].indexOf(calss.title) > -1));
+        if (canCal) {
+          var cr = document.createElement('div'); cr.style.cssText = 'margin-top:6px';
+          if (String(n.link || '').indexOf('svc:') === 0) {
+            var done = document.createElement('span'); done.className = 'muted';
+            done.textContent = '구기총 행사달력에 등록되어 있습니다 (수정하면 함께 바뀝니다)';
+            cr.appendChild(done);
+          } else {
+            var cb = document.createElement('button'); cb.type = 'button'; cb.className = 'tool-btn'; cb.textContent = '구기총 행사달력에 등록하기';
+            cb.addEventListener('click', function(){ openCalForm(n, li); });
+            cr.appendChild(cb);
+          }
+          li.appendChild(cr);
+        }
         list.appendChild(li);
       });
       pager.textContent = '';
@@ -519,6 +535,49 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         for (var i = 1; i <= total; i++) pager.appendChild(btn(String(i), i, false, i === page));
         pager.appendChild(btn('다음 ›', page + 1, page >= total, false));
       }
+    }
+    var DEPT_LIST = ['구미시기독교총연합회 (본회)','구미시기독교교역자연합회','구미시장로총연합회','구미시기독교평신도연합회','구미시기독교여성연합회','구미시기독교연합회관 운영이사회','구미시기독교청년·청소년연합회','구미시기독복지위원회','구미시기독교 문화역사관건립추진위원회','구미시기독교 이단사이비대책위원회','구미시군선교위원회','구미시 성시화운동본부'];
+    function postJson(body){
+      var ss = getSession();
+      if (!ss) return Promise.resolve({ ok: false, error: '로그인해 주세요.' });
+      body.token = ss.token;
+      return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+        .then(function(r){ return r.json(); })
+        .catch(function(){ return { ok: false, error: '서버에 연결하지 못했습니다' }; });
+    }
+    // 공지를 구기총 행사달력에 옮겨 적고, 두 글을 서로 연결합니다
+    function openCalForm(n, li){
+      if (li.querySelector('.cal-form')) return;
+      var box = document.createElement('div'); box.className = 'cal-form';
+      box.style.cssText = 'margin-top:10px;display:flex;flex-direction:column;gap:8px;border:1px dashed #1e3a5f;border-radius:12px;padding:10px';
+      var field = 'width:100%;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.92rem;box-sizing:border-box;color:#1c2433;background:#fff';
+      var dt = document.createElement('input'); dt.type = 'date'; dt.style.cssText = field;
+      var tm = document.createElement('input'); tm.type = 'time'; tm.style.cssText = field;
+      var sel = document.createElement('select'); sel.style.cssText = field;
+      DEPT_LIST.forEach(function(name){ var o = document.createElement('option'); o.value = name; o.textContent = name; sel.appendChild(o); });
+      var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+      var save = document.createElement('button'); save.type = 'button'; save.className = 'btn'; save.style.margin = '0'; save.textContent = '행사달력에 등록';
+      var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn ghost'; cancel.style.margin = '0'; cancel.textContent = '취소';
+      save.addEventListener('click', function(){
+        if (!dt.value) { alert('날짜를 골라 주세요.'); return; }
+        var title = String(n.title || '').replace(/^\[행사\]\s*/, '');
+        postJson({ action: 'create', board: 'service', title: title, body: n.body || '', eventDate: dt.value, eventTime: tm.value, dept: sel.value })
+          .then(function(out){
+            if (!out.ok) throw new Error(out.error || '등록하지 못했습니다');
+            return postJson({ action: 'update', board: 'notice', id: n.id, title: n.title, body: n.body || '', link: 'svc:' + out.id });
+          })
+          .then(function(out){
+            if (!out.ok) throw new Error(out.error || '연결하지 못했습니다');
+            alert('구기총 행사달력에 등록되었습니다.');
+            if (window.loadService) window.loadService();
+            window.loadNotices();
+          })
+          .catch(function(err){ alert(err.message); });
+      });
+      cancel.addEventListener('click', function(){ box.remove(); });
+      row.append(save, cancel);
+      box.append(dt, tm, sel, row);
+      li.appendChild(box);
     }
     function postNotice(body, done){
       var ss = getSession();
@@ -2765,6 +2824,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const sel = f.querySelector('.f-dept'), etc = f.querySelector('.f-dept-etc');
     sel.addEventListener('change', () => { etc.style.display = sel.value === '__etc' ? '' : 'none'; });
   })();
+  window.loadService = loadService;
   bindForm(document.getElementById('form-service'), 'service');
   loadService();
   initHero();
