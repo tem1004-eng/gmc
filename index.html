@@ -2614,34 +2614,55 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const now = new Date();
     const y = now.getFullYear(), m = now.getMonth() + 1;
     const ym = y + '-' + String(m).padStart(2, '0');
-    const evs = (window.calEvents ? window.calEvents() : [])
+    const byDay = {};
+    (window.calEvents ? window.calEvents() : [])
       .filter(e => e.d.slice(0, 7) === ym)
-      .sort((a, b) => ((a.d + a.t) < (b.d + b.t) ? -1 : 1));
+      .sort((a, b) => ((a.d + a.t) < (b.d + b.t) ? -1 : 1))
+      .forEach(e => { const k = Number(e.d.slice(8, 10)); (byDay[k] = byDay[k] || []).push(e); });
     wrap.textContent = '';
+    wrap.style.display = 'flex';
+    wrap.style.flexDirection = 'column';
+    wrap.style.paddingBottom = '8px';
+    wrap.style.paddingLeft = '8px';
+    wrap.style.paddingRight = '8px';
     const t = document.createElement('div');
     t.className = 'hvc-title';
-    t.textContent = y + '년 ' + m + '월 구기총 행사';
-    const list = document.createElement('div');
-    list.className = 'hvc-list';
-    if (!evs.length) {
-      const row = document.createElement('div');
-      row.className = 'hvc-row';
-      row.textContent = '이번 달 등록된 행사가 없습니다.';
-      list.appendChild(row);
-    }
-    evs.slice(0, 4).forEach(e => {
-      const row = document.createElement('div');
-      row.className = 'hvc-row';
-      const when = document.createElement('b');
-      when.textContent = Number(e.d.slice(8, 10)) + '일 ' + (e.t ? e.t + ' ' : '');
-      row.append(when, document.createTextNode(e.title));
-      if (isSoon(e.d)) { row.classList.add('soon'); row.appendChild(soonBar()); }
-      list.appendChild(row);
+    t.textContent = y + '년 ' + m + '월 구기총 행사 달력';
+    const grid = document.createElement('div');
+    grid.style.cssText = 'flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto repeat(6,minmax(0,1fr));gap:2px;font-size:.6rem';
+    ['일', '월', '화', '수', '목', '금', '토'].forEach((w, i) => {
+      const h = document.createElement('div');
+      h.style.cssText = 'text-align:center;font-weight:800;color:' + (i === 0 ? '#dc2626' : i === 6 ? '#1d4ed8' : '#1c2433');
+      h.textContent = w;
+      grid.appendChild(h);
     });
-    const more = document.createElement('div');
-    more.className = 'hvc-more';
-    more.textContent = (evs.length > 4 ? '외 ' + (evs.length - 4) + '건 · ' : '') + '눌러서 전체 달력 보기';
-    wrap.append(t, list, more);
+    const first = new Date(y, m - 1, 1).getDay();
+    const days = new Date(y, m, 0).getDate();
+    for (let i = 0; i < first; i++) grid.appendChild(document.createElement('div'));
+    for (let d = 1; d <= days; d++) {
+      const cell = document.createElement('div');
+      cell.style.cssText = 'border:1px solid #e2e8f0;border-radius:4px;padding:2px;overflow:hidden;min-width:0;min-height:0;background:#fff';
+      const num = document.createElement('div');
+      num.style.cssText = 'font-weight:800;color:#1c2433;line-height:1.2';
+      num.textContent = d;
+      cell.appendChild(num);
+      const list = byDay[d] || [];
+      list.slice(0, 2).forEach(e => {
+        const chip = document.createElement('div');
+        chip.title = e.title;
+        chip.style.cssText = 'margin-top:1px;padding:1px 2px;border-radius:3px;color:#fff;font-weight:700;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:' + (isSoon(e.d) ? '#ca8a04' : '#1e3a5f');
+        chip.textContent = e.title;
+        cell.appendChild(chip);
+      });
+      if (list.length > 2) {
+        const more = document.createElement('div');
+        more.style.cssText = 'color:#312e81;font-weight:700;line-height:1.2';
+        more.textContent = '외 ' + (list.length - 2) + '건';
+        cell.appendChild(more);
+      }
+      grid.appendChild(cell);
+    }
+    wrap.append(t, grid);
   }
   function calPageEl() {
     const wrap = document.createElement('div');
