@@ -2302,13 +2302,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const now = new Date();
     const y = now.getFullYear(), m = now.getMonth() + 1;
     const ym = y + '-' + String(m).padStart(2, '0');
-    // 일주일 안의 행사는 달이 바뀌어도 맨 앞에 먼저 보이고, 그다음은 이번 달의 남은 행사입니다
-    const all = (window.calEvents ? window.calEvents() : []).slice()
-      .sort((a, b) => ((a.d + (a.t || '')) < (b.d + (b.t || '')) ? -1 : 1));
-    const soonEvs = all.filter(e => isSoon(e.d));
-    const upcoming = all.filter(e => e.d.slice(0, 7) === ym && daysUntil(e.d) >= 0 && !isSoon(e.d));
-    const evs = soonEvs.concat(upcoming);
-    const shownCount = Math.max(4, soonEvs.length);
+    const evs = (window.calEvents ? window.calEvents() : [])
+      .filter(e => e.d.slice(0, 7) === ym)
+      .sort((a, b) => ((a.d + a.t) < (b.d + b.t) ? -1 : 1));
     wrap.textContent = '';
     const t = document.createElement('div');
     t.className = 'hvc-title';
@@ -2321,7 +2317,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       row.textContent = '이번 달 등록된 행사가 없습니다.';
       list.appendChild(row);
     }
-    evs.slice(0, shownCount).forEach(e => {
+    evs.slice(0, 4).forEach(e => {
       const row = document.createElement('div');
       row.className = 'hvc-row';
       const when = document.createElement('b');
@@ -2332,7 +2328,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     });
     const more = document.createElement('div');
     more.className = 'hvc-more';
-    more.textContent = (evs.length > shownCount ? '외 ' + (evs.length - shownCount) + '건 · ' : '') + '눌러서 전체 달력 보기';
+    more.textContent = (evs.length > 4 ? '외 ' + (evs.length - 4) + '건 · ' : '') + '눌러서 전체 달력 보기';
     wrap.append(t, list, more);
   }
   function calPageEl() {
