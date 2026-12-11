@@ -39,6 +39,8 @@
   /* ---------- 머리글 ---------- */
   header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .3s var(--ease)}
   header.site.scrolled{box-shadow:0 10px 30px -18px rgba(28,36,51,.35)}
+  .menu-toggle{display:none}
+  #gcal-prev,#gcal-next{color:#312e81!important;background:#fff!important}
   header.site .wrap{max-width:none;padding-left:14px;padding-right:14px;display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
   .brand{display:inline-flex;flex:none;align-items:center;gap:8px;font-weight:800;font-size:1.1rem;color:#fff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 6px 16px -6px rgba(79,70,229,.55);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
   .brand:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 24px -8px rgba(79,70,229,.6)}
@@ -269,10 +271,16 @@
     header.site .wrap{min-height:0;padding-top:6px;padding-bottom:6px;gap:8px;padding-left:10px;padding-right:10px}
     .brand{font-size:.98rem;padding:7px 12px 7px 9px;border-radius:12px;flex:none}
     .brand svg{width:15px;height:15px}
-    nav{flex:1 1 0;min-width:0;margin-left:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-    nav::-webkit-scrollbar{display:none}
-    nav ul{flex-wrap:nowrap;gap:6px;padding-bottom:2px}
-    nav a{white-space:nowrap;padding:7px 11px;font-size:.84rem}
+    nav{display:none;flex:0 0 100%;width:100%;min-width:0;margin-left:0!important;order:4;padding-bottom:4px}
+    header.site.menu-open nav{display:block}
+    nav ul{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+    nav a{display:block;text-align:center;white-space:nowrap;padding:12px 8px;font-size:.95rem}
+    .menu-toggle{display:inline-flex;order:2;align-items:center;gap:6px;flex:none;padding:8px 14px;border-radius:12px;border:1px solid #c7d2fe;background:#fff;color:#312e81;font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+    .menu-toggle .bars{display:inline-flex;flex-direction:column;gap:3px}
+    .menu-toggle .bars i{display:block;width:16px;height:2px;border-radius:2px;background:#312e81}
+    .auth-box{order:3}
+    #gcal-grid{display:none!important}
+    #gcal-prev,#gcal-next{margin:0!important;padding:8px 10px!important;font-size:.85rem!important;color:#312e81!important;background:#fff!important}
     .hero-title h1{font-size:1.45rem;line-height:1.35}
     .hero-title p{font-size:.92rem}
     .hv-cap{font-size:.78rem;padding:18px 8px 8px}
@@ -356,7 +364,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
       <span><script>document.write(CHURCH.name)</script></span>
     </a>
-    <nav>
+    <nav id="site-menu">
       <ul>
         <li><a href="#about">연합회 소개</a></li>
         <li><a href="#officers">조직과 임원</a></li>
@@ -367,6 +375,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
         <li><a href="#visit">오시는 길</a></li>
       </ul>
     </nav>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars"><i></i><i></i><i></i></span>메뉴</button>
     <div class="auth-box" id="auth-box"></div>
   </div>
 </header>
@@ -1240,6 +1249,23 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzLghfK3ioklyMyKvqZKxKU
   const titleText = CHURCH.name + '에 오신 것을 환영합니다';
   titleEl.innerHTML = [...titleText].map((ch, i) =>
     ch === ' ' ? ' ' : `<span class="wv" style="--w:${(0.12 * i).toFixed(2)}s">${ch}</span>`).join('');
+
+  // 스마트폰: 메뉴 버튼으로 메뉴 패널을 열고 닫습니다. 항목을 누르면 자동으로 닫힙니다.
+  (function(){
+    const hdr = document.querySelector('header.site');
+    const tg = document.getElementById('menu-toggle');
+    if (!hdr || !tg) return;
+    tg.addEventListener('click', function(){
+      const open = hdr.classList.toggle('menu-open');
+      tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.querySelectorAll('header.site nav a').forEach(function(a){
+      a.addEventListener('click', function(){
+        hdr.classList.remove('menu-open');
+        tg.setAttribute('aria-expanded', 'false');
+      });
+    });
+  })();
 
   // 메뉴 첫 글자(교회소개)의 왼쪽 끝을 인사말 첫 글자 위치에 맞춥니다. 홈 버튼과는 겹치지 않게 합니다.
   const navEl = document.querySelector('header.site nav');
