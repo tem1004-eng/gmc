@@ -2751,7 +2751,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     el.className = 'hv';
     el.appendChild(buildItem(entry.kind, entry.r));
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
-    var BARS = { photo: '사진', cal: '주요사업 행사', notice: '공지', service: '주요사업 행사' };
+    var BARS = { photo: '사진', cal: '구기총 행사달력', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
     if (BARS[entry.kind]) {
       el.classList.add('has-bar');
@@ -2985,14 +2985,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       rows.forEach(r => {
         const card = document.createElement('div');
         card.className = 'card';
-        card.style.cssText = 'margin-bottom:16px;background:#fef9c3;border:2px solid #facc15;border-radius:20px;box-shadow:0 8px 18px -10px rgba(202,138,4,.55)';
+        card.style.cssText = 'margin-bottom:16px;background:#fef9c3;border:2px solid #facc15;border-radius:20px;box-shadow:0 8px 18px -10px rgba(202,138,4,.55);color:#000';
         const h = document.createElement('h3');
         h.style.marginTop = '0';
+        h.style.color = '#000';
         h.textContent = r.title;
         card.appendChild(h);
         const d = document.createElement('p');
         d.className = 'muted';
         d.style.fontSize = '.85rem';
+        d.style.color = '#000';
         d.textContent = (r.eventDate ? '행사 ' + r.eventDate + (r.eventTime ? ' ' + r.eventTime : '') + (r.eventStatus === 'plan' ? ' (예정)' : '') : new Date(Number(r.createdAt)).toLocaleDateString('ko-KR')) + (r.dept ? ' · ' + r.dept : '');
         card.appendChild(d);
         serviceImages(r).forEach(src => {
@@ -3006,6 +3008,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         if (r.body) {
           const b = document.createElement('p');
           b.style.whiteSpace = 'pre-wrap';
+          b.style.color = '#000';
           b.textContent = r.body;
           card.appendChild(b);
         }
