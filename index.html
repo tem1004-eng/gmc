@@ -487,7 +487,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
             save.addEventListener('click', function(){
               var t = ti.value.trim();
               if (!t) { alert('제목을 적어 주세요.'); return; }
-              postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value }, function(){ window.loadNotices(); });
+              postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
             });
             cancel.addEventListener('click', function(){ box.remove(); });
             row.append(save, cancel);
@@ -1644,7 +1644,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <input id="church-q" placeholder="교회명, 교단, 지역, 목사 이름으로 검색" style="width:100%;margin:0 0 10px">
       <p class="muted" id="church-count" style="margin:0 0 6px"></p>
       <div id="church-list"></div>
-      <p class="muted" style="margin-top:10px">주소와 전화번호는 개인정보 보호를 위해 싣지 않았습니다. 변경 사항은 '교회정보수정'에 남겨 주세요.</p>
+      <p class="muted" style="margin-top:10px">교회 주소와 전화번호는 2026 구미시 교회 주소록을 옮긴 것입니다. 틀린 곳이 있으면 간사에게 알려 주세요.</p>
     </div>
     <div id="church-admin" class="card reveal" style="display:none;margin-top:14px">
       <h3 style="margin-top:0">교회 등록 · 수정 <span class="muted">(간사·관리자)</span></h3>
@@ -1656,6 +1656,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           <input id="cf-region" maxlength="40" placeholder="지역 (예: 형곡동)">
         </div>
         <input id="cf-pastor" maxlength="40" placeholder="담임 목사 (예: 김경택 목사)">
+        <input id="cf-addr" maxlength="120" placeholder="교회 주소 (예: 구미시 인동2길 12)">
+        <input id="cf-tel" maxlength="40" placeholder="교회 전화 (예: 054-472-7060)">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit">저장</button>
           <button class="btn ghost" id="cf-reset" type="button">새로 입력</button>
@@ -1682,11 +1684,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       function fillForm(c){
         $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
-        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor;
+        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || '';
         $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       function resetForm(){
-        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = '';
+        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = '';
       }
       function card(c){
         var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
@@ -1694,6 +1696,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var s = document.createElement('div'); s.className = 'muted'; s.style.fontSize = '.9rem';
         s.textContent = [c.denom, c.region, c.pastor].filter(Boolean).join(' · ');
         box.appendChild(t); box.appendChild(s);
+        if (c.addr || c.tel) {
+          var ct = document.createElement('div'); ct.style.cssText = 'font-size:.9rem;color:#1c2433;margin-top:2px';
+          ct.textContent = [c.addr, c.tel].filter(Boolean).join(' · ');
+          box.appendChild(ct);
+        }
         if (isAdminS()) {
           var e = btn('수정'); e.addEventListener('click', function(){ fillForm(c); });
           var d = btn('삭제');
@@ -1782,7 +1789,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         msg.style.color = 'var(--muted)'; msg.textContent = '저장하는 중입니다...';
         post({ action: 'church_save', token: ss.token, id: $('cf-id').value,
           name: $('cf-name').value.trim(), denom: $('cf-denom').value.trim(),
-          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim() })
+          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim() })
         .then(function(out){
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
@@ -2803,7 +2810,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       rows.forEach(r => {
         const card = document.createElement('div');
         card.className = 'card';
-        card.style.marginBottom = '16px';
+        card.style.cssText = 'margin-bottom:16px;background:#fef9c3;border:2px solid #facc15;border-radius:20px;box-shadow:0 8px 18px -10px rgba(202,138,4,.55)';
         const h = document.createElement('h3');
         h.style.marginTop = '0';
         h.textContent = r.title;
