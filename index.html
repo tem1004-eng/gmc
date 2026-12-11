@@ -210,6 +210,9 @@
   .hv-item > img{width:100%;height:100%;object-fit:cover;display:block}
   .hv-tag{position:absolute;top:10px;left:10px;z-index:5;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:-.02em;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -4px rgba(0,0,0,.4);pointer-events:none}
   .hv-calpage .hvc-title{padding-left:58px!important}
+  @keyframes soonBlink{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(250,204,21,.9)}50%{opacity:.4;box-shadow:0 0 14px 4px rgba(250,204,21,.95)}}
+  .soon-bar{display:block;height:8px;border-radius:999px;background:#facc15;margin-top:6px;animation:soonBlink 1.2s ease-in-out infinite}
+  .hvc-row.soon{background:#fef9c3;border-radius:6px;padding-left:6px;padding-right:6px}
   .hv-cap{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 12px;background:linear-gradient(transparent,rgba(15,23,42,.78));color:#fff;font-weight:700;font-size:.95rem;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hv-cap small{display:block;font-weight:600;opacity:1;font-size:.8rem}
   .hv-play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);color:#dc2626;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 8px 20px -6px rgba(0,0,0,.5)}
@@ -1888,11 +1891,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (sel.value === '__etc') return (form.querySelector('.f-dept-etc').value || '').trim();
     return sel.value;
   }
-  // 공지로 올릴 때의 본문: 날짜·시간·주최를 앞에 적습니다
-  function noticeText(p) {
-    const head = [p.eventDate, p.eventTime, p.dept].filter(Boolean).join(' · ');
-    return (head ? head + '\n' : '') + (p.body || '');
-  }
   function bindForm(form, boardArg) {
     const boardOf = typeof boardArg === 'function' ? boardArg : () => boardArg;
     const msg = form.querySelector('.msg');
@@ -1930,6 +1928,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         };
         const deptSel = form.querySelector('.f-dept');
         if (deptSel) payload.dept = deptOf(form);
+        const noticeBox0 = form.querySelector('.f-notice');
+        if (board === 'service' && noticeBox0 && noticeBox0.checked) payload.alsoNotice = true;
         if (files.length) {
           payload.files = await Promise.all(files.map(async f => ({
             fileData: await fileToBase64(f),
@@ -1939,11 +1939,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         }
         const out = await api(Object.assign({ action: 'create' }, payload));
         if (!out.ok) throw new Error(out.error || '등록 실패');
-        const noticeBox = form.querySelector('.f-notice');
-        if (board === 'service' && noticeBox && noticeBox.checked) {
-          const nt = await api({ action: 'create', board: 'notice', title: '[행사] ' + payload.title, body: noticeText(payload) });
-          if (!nt.ok) throw new Error('행사는 올렸지만 공지 등록은 실패했습니다: ' + (nt.error || ''));
-        }
+        if (payload.alsoNotice && window.loadNotices) window.loadNotices();
         msg.style.color = 'var(--green)';
         msg.textContent = '등록되었습니다.';
         form.reset();
@@ -2286,6 +2282,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     return d;
   }
 
+  // 행사까지 남은 날 수 (오늘 0, 일주일 뒤 7)
+  function daysUntil(dateStr) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''))) return -1;
+    const t = new Date(); t.setHours(0, 0, 0, 0);
+    const p = String(dateStr).split('-');
+    const e = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Math.round((e - t) / 86400000);
+  }
+  // 일주일 안에 있는 행사는 개나리색 바를 깜박이며 보여 줍니다
+  function isSoon(dateStr) { const n = daysUntil(dateStr); return n >= 0 && n <= 7; }
+  function soonBar() { const b = document.createElement('span'); b.className = 'soon-bar'; return b; }
+
   // 구기총 행사 달력 페이지: 이번 달 행사를 보여 주고, 누르면 주요사업·행사 화면으로 들어갑니다
   function fillCalPage(wrap) {
     const now = new Date();
@@ -2312,6 +2320,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const when = document.createElement('b');
       when.textContent = Number(e.d.slice(8, 10)) + '일 ' + (e.t ? e.t + ' ' : '');
       row.append(when, document.createTextNode(e.title));
+      if (isSoon(e.d)) { row.classList.add('soon'); row.appendChild(soonBar()); }
       list.appendChild(row);
     });
     const more = document.createElement('div');
@@ -2350,6 +2359,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         cap.className = 'hv-cap';
         cap.textContent = r.title;
         if (r.eventDate) { const sm = document.createElement('small'); sm.textContent = r.eventDate + (r.eventTime ? ' ' + r.eventTime : ''); cap.appendChild(sm); }
+        if (isSoon(r.eventDate)) cap.appendChild(soonBar());
         w.append(im, cap);
         return w;
       }
@@ -2360,6 +2370,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const h4 = document.createElement('h4'); h4.textContent = r.title;
       const p = document.createElement('p'); p.textContent = r.body || (r.eventDate ? r.eventDate : '');
       art.append(h4, p);
+      if (isSoon(r.eventDate)) art.appendChild(soonBar());
       w.appendChild(art);
       return w;
     }
