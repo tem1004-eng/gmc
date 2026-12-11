@@ -504,7 +504,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       var ss = getSession();
       var guest = document.getElementById('notice-guest');
       var write = document.getElementById('notice-write');
-      write.style.display = ss ? '' : 'none';
+      var canPost = !!ss && (ss.role === 'super' || ss.role === 'church' || (ss.role === 'member' && ['회장', '사무총장', '총무', '서기'].indexOf(ss.title) > -1));
+      write.style.display = canPost ? '' : 'none';
       try {
         var url = API_URL + '?board=notice' + (ss ? '&token=' + encodeURIComponent(ss.token) : '');
         var res = await fetch(url);
@@ -935,6 +936,553 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       var DOW = ['일','월','화','수','목','금','토'];
       function pad(n){return (n<10?'0':'')+n;}
       function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+      function render(){
+        var y=cur.getFullYear(), m=cur.getMonth();
+        document.getElementById('gcal-title').textContent = y+'년 '+(m+1)+'월';
+        var grid=document.getElementById('gcal-grid'); grid.innerHTML='';
+        DOW.forEach(function(w,i){
+          var h=document.createElement('div'); h.textContent=w;
+          h.style.cssText='text-align:center;font-weight:700;padding:4px;color:'+(i===0?'#b91c1c':(i===6?'#1d4ed8':'#1c2433'));
+          grid.appendChild(h);
+        });
+        var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+        for(var i=0;i<first;i++){ grid.appendChild(document.createElement('div')); }
+        var list=document.getElementById('gcal-list'); list.innerHTML='';
+        var monthEvents=calEvents().filter(function(e){return e.d.slice(0,7)===y+'-'+pad(m+1);}).sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:1;});
+        for(var d=1; d<=days; d++){
+          var k=key(y,m,d);
+          var cell=document.createElement('div');
+          cell.style.cssText='min-height:64px;border:1px solid #e2e8f0;border-radius:8px;padding:4px;background:#fff;overflow:hidden';
+          var num=document.createElement('div'); num.textContent=d; num.style.cssText='font-weight:700;color:#1c2433';
+          cell.appendChild(num);
+          calEvents().filter(function(e){return e.d===k;}).forEach(function(e){
+            var chip=document.createElement('div'); chip.textContent=e.title;
+            chip.style.cssText='font-size:.75rem;background:'+(e.status==='plan'?'#9ca3af':'#1e3a5f')+';color:#fff;border-radius:4px;padding:2px 4px;margin-top:2px;line-height:1.3';
+            cell.appendChild(chip);
+          });
+          grid.appendChild(cell);
+        }
+        if(!monthEvents.length){ var li=document.createElement('li'); li.textContent='이번 달에 등록된 행사가 없습니다.'; list.appendChild(li); }
+        monthEvents.forEach(function(e){
+          var li=document.createElement('li');
+          var sp=document.createElement('strong'); sp.textContent=e.d.slice(5).replace('-','/')+' '+e.t;
+          li.appendChild(sp); li.appendChild(document.createTextNode(' · '+e.title));
+          if(e.memo){ var mm=document.createElement('span'); mm.className='muted'; mm.textContent=' ('+e.memo+')'; li.appendChild(mm); }
+          list.appendChild(li);
+        });
+        if(window.renderCal27) window.renderCal27();
+      }
+      document.getElementById('gcal-prev').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render();});
+      document.getElementById('gcal-next').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render();});
+      window.calEvents = calEvents;
+      window.renderGcal = render;
+      render();
+      fetch(API_URL + '?board=gcal').then(function(r){ return r.json(); }).then(function(rows){
+        if (!Array.isArray(rows)) return;
+        window.GCAL_EVENTS = rows;
+        render();
+        if (window.refreshCalPages) window.refreshCalPages();
+      }).catch(function(){});
+    })();
+    </script>
+    </div>
+    <div id="term-37" class="term-panel" style="display:none">
+      <div class="gcal reveal" style="margin:8px 0 8px">
+        <h3>2027년 구기총 행사 달력 <span class="muted">(예정 행사는 회색으로 표시됩니다)</span></h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0">
+          <button class="btn ghost" id="cal27-prev" type="button">‹ 이전 달</button>
+          <strong id="cal27-title" style="font-size:1.1rem"></strong>
+          <button class="btn ghost" id="cal27-next" type="button">다음 달 ›</button>
+        </div>
+        <div id="cal27-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
+        <h4 style="margin:16px 0 6px">이번 달 행사</h4>
+        <ul id="cal27-list" style="margin:0;padding-left:18px"></ul>
+        <p class="muted">2027년 날짜는 2026년 행사와 같은 날짜로 적어 둔 예정입니다. 날짜가 바뀌면 알려 주세요.</p>
+      </div>
+      <script>
+      (function(){
+        var cur = new Date(2027, 0, 1);
+        var DOW = ['일','월','화','수','목','금','토'];
+        function pad(n){return (n<10?'0':'')+n;}
+        function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
+        function ev(){ return window.calEvents ? window.calEvents() : []; }
+        function render27(){
+          var y=cur.getFullYear(), m=cur.getMonth();
+          document.getElementById('cal27-title').textContent = y+'년 '+(m+1)+'월';
+          var grid=document.getElementById('cal27-grid'); grid.innerHTML='';
+          DOW.forEach(function(w,i){
+            var h=document.createElement('div'); h.textContent=w;
+            h.style.cssText='text-align:center;font-weight:700;padding:4px;color:'+(i===0?'#b91c1c':(i===6?'#1d4ed8':'#1c2433'));
+            grid.appendChild(h);
+          });
+          var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate();
+          for(var i=0;i<first;i++){ grid.appendChild(document.createElement('div')); }
+          var all=ev();
+          var list=document.getElementById('cal27-list'); list.innerHTML='';
+          var monthEvents=all.filter(function(e){return e.d.slice(0,7)===y+'-'+pad(m+1);}).sort(function(a,b){return (a.d+a.t)<(b.d+b.t)?-1:1;});
+          for(var d=1; d<=days; d++){
+            var k=key(y,m,d);
+            var cell=document.createElement('div');
+            cell.style.cssText='min-height:64px;border:1px solid #e2e8f0;border-radius:8px;padding:4px;background:#fff;overflow:hidden';
+            var num=document.createElement('div'); num.textContent=d; num.style.cssText='font-weight:700;color:#1c2433';
+            cell.appendChild(num);
+            all.filter(function(e){return e.d===k;}).forEach(function(e){
+              var chip=document.createElement('div'); chip.textContent=e.title;
+              chip.style.cssText='font-size:.75rem;background:'+(e.status==='plan'?'#9ca3af':'#1e3a5f')+';color:#fff;border-radius:4px;padding:2px 4px;margin-top:2px;line-height:1.3';
+              cell.appendChild(chip);
+            });
+            grid.appendChild(cell);
+          }
+          if(!monthEvents.length){ var li=document.createElement('li'); li.textContent='이번 달에 등록된 행사가 없습니다.'; list.appendChild(li); }
+          monthEvents.forEach(function(e){
+            var li=document.createElement('li');
+            var sp=document.createElement('strong'); sp.textContent=e.d.slice(5).replace('-','/')+' '+e.t;
+            li.appendChild(sp); li.appendChild(document.createTextNode(' · '+e.title));
+            if(e.memo){ var mm=document.createElement('span'); mm.className='muted'; mm.textContent=' ('+e.memo+')'; li.appendChild(mm); }
+            list.appendChild(li);
+          });
+        }
+        document.getElementById('cal27-prev').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render27();});
+        document.getElementById('cal27-next').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render27();});
+        window.renderCal27 = render27;
+        render27();
+      })();
+      </script>
+    </div>
+    <script>
+    (function(){
+      document.querySelectorAll('.term-btn').forEach(function(b){
+        b.addEventListener('click',function(){
+          var t=b.getAttribute('data-term');
+          document.getElementById('term-36').style.display = t==='36' ? '' : 'none';
+          document.getElementById('term-37').style.display = t==='37' ? '' : 'none';
+          document.querySelectorAll('.term-btn').forEach(function(x){
+            var on = x.getAttribute('data-term')===t;
+            x.classList.toggle('ghost', !on);
+          });
+        });
+      });
+    })();
+    </script>
+  </div>
+</div>
+</div>
+
+<div class="pane" id="today" style="display:none">
+<div class="panel">
+<button class="back" data-home type="button">← 처음 화면으로</button>
+  <div class="wrap">
+    <h2 class="reveal">오늘의 예배</h2>
+    <div class="grid">
+      <div class="card reveal d1">
+        <h3 style="margin-top:0">실시간 예배</h3>
+        <p class="muted">예배 시간에 실시간으로 함께 드릴 수 있습니다.</p>
+        <p><a class="btn" id="live-link" href="#" target="_blank" rel="noopener">실시간 예배 보기</a></p>
+      </div>
+      <div class="card reveal d2">
+        <h3 style="margin-top:0">주보</h3>
+        <p class="muted">이번 주 주보를 확인하실 수 있습니다.</p>
+        <p><a class="btn ghost" id="bulletin-link" href="#" target="_blank" rel="noopener">주보 보기</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 사진 게시판 (파란 뷰어 + 사진 목록 + 올리기) -->
+<div class="pane" id="music" style="display:none">
+<div class="panel">
+<button class="back" data-home type="button">← 처음 화면으로</button>
+<h2 class="reveal">좋은 찬양</h2>
+<p class="muted reveal">올라온 찬양 목록과 새 찬양 올리기 화면입니다. 유튜브 주소를 올리면 가운데 창에서 순서대로 재생됩니다.</p>
+<div class="card reveal d1"><div id="music-list"><p class="muted">불러오는 중입니다...</p></div></div>
+<h3 class="sub reveal">찬양 올리기</h3>
+<form class="write reveal d1" id="form-music" data-board="music" data-youtube="1">
+  <input class="f-title" maxlength="120" placeholder="곡명" required>
+  <div class="row">
+    <input class="f-author" maxlength="40" placeholder="가수 / 팀 (선택)">
+  </div>
+  <input class="f-link" maxlength="500" placeholder="유튜브 주소 (예: https://youtu.be/...)" required>
+  <textarea class="f-body" maxlength="5000" placeholder="한 줄 메모 (선택)"></textarea>
+  <div><button class="btn" type="submit">찬양 올리기</button></div>
+  <div class="msg"></div>
+</form>
+</div>
+</div>
+
+<div class="pane" id="org">
+<div class="panel">
+<button class="back" data-home type="button">← 처음 화면으로</button>
+  <div class="wrap">
+    <h2 class="reveal">산하단체 소개</h2>
+    <p class="muted">구미시기독교총연합회 회칙 제11조·제12조와 임원 명단 순서에 따라 정리했습니다. 각 단체의 "자세히 보기"에서 조직표와 책자 쪽수를 볼 수 있습니다.</p>
+
+    <div class="card reveal">
+      <h3>1. 구미시기독교총연합회 (본회)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>2027년 회장</strong> 강경구 목사 · <strong>직전회장</strong> 한인선 목사</p>
+      <ul>
+        <li>연합회관: 구미시 형곡대로 242, 2층 · 전화 054-461-9191</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 강경구 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전회장 · 선임부회장</b><br><span style="font-size:.9em">한인선 목사 · 김경택 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김성호 · 정만익 · 서정필 · 배성국 · 최희돈 · 박상배 장로 · 김성희 권사 · 노정옥 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장</b><br><span style="font-size:.9em">백성현 목사 · 이연희 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최형진 목사 (총무) · 김경현 목사 (서기) · 이일호 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계 · 부회계</b><br><span style="font-size:.9em">구병모 목사 · 이기우 장로 (회계) · 김동환 장로 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">조준환 · 조윤호 · 최요한 · 김도은 · 서동훈 · 최지웅 · 국광승 · 이동형 · 최일영 · 박명일 · 권순교</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">이상진 · 편재호 · 김완섭 · 정규진</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">손주식 · 윤형구 · 이상영 · 이병섭</span></div></div>
+</div>
+<p class="muted">2027 임원 명단은 &quot;조직과 임원&quot; 화면을 참고하세요.</p>
+<p class="muted">책자 보기: 2026 임원 23쪽 · 사업보고 8쪽 · 회칙 18쪽 · 정기총회 회순 3쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>2. 구미시기독교교역자연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>제37회기 회장</strong> 김경택 목사 · <strong>직전회장</strong> 강경구 목사</p>
+      <ul>
+        <li>제36회 정기총회: 2026.11.21(금), 구미푸른교회</li>
+        <li>임원회 3회, 교역자 수련회(영덕·영주·포항, 4.27~28)</li>
+        <li>제37회 정기총회: 구미제일교회</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김경택 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>선임부회장 · 직전회장</b><br><span style="font-size:.9em">김성호 목사 · 강경구 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">정만익 · 배성국 · 박영구 · 최문선 · 서정필 · 조윤호 · 최희돈</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">백성현 목사 (총무) · 김경현 목사 (서기) · 최세헌 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계</b><br><span style="font-size:.9em">이상진 목사 (회계) · 박상길 목사 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">김도은 · 최형진 · 편재호</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">구병모 · 하근석 · 황치오 · 조준환 · 최효진 · 전용남 · 김상로 · 김영규 · 이병도 · 박주하 · 서상훈 · 최요한 · 류은구 · 서기원 · 여동현</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">진상권 · 주용진 · 손권식 · 서기선 · 천석길 · 안재호 · 정희수 · 김경수 · 김영식 · 정기용</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 25쪽 · 사업보고 9쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>3. 구미시장로총연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>제42회기(2027)</strong> 명예회장 최수길 · 회장 박상배 장로 · 총무 박명일 장로</p>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 박상배 장로</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">최수길 장로 · 김동환 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">이연희 · 김완섭 · 형준호 · 이교수 · 이동형 · 최상곤 · 신동환</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기</b><br><span style="font-size:.9em">박명일 장로 (총무) · 최일영 장로 (서기) · 김성식 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회의록서기 · 회계</b><br><span style="font-size:.9em">김창구 (회의록서기) · 박승환 (부회의록서기) · 권순교 장로 (회계) · 김선태 장로 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">류병률 · 김동혁 · 지영목 · 김용현</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">이완형 · 이준 · 김상철 · 김기열 · 홍주현 · 전복녀 · 김병철 · 김복동 · 김성덕 · 김종동 · 강남규 · 권성중 · 김태직</span></div></div>
+</div>
+<p class="muted">사업 항목은 책자에서 소속이 명확하지 않아 본문에서 뺐습니다. 해당 쪽을 직접 확인해 주세요.</p>
+<p class="muted">책자 보기: 임원 27쪽 · 사업보고 9쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>4. 구미시기독교평신도연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>제35회기(2027)</strong> 명예회장 김선태 장로 · 회장 김성희 권사 · 총무 이정오 집사</p>
+      <ul>
+        <li>족구대회: 낙동강체육공원, 8개 교회 106명 참가</li>
+        <li>체육대회 평가회, 월례회, 실무임원회</li>
+        <li>찬양합창제 준비 및 지휘자 모임</li>
+        <li>구미시민합창제: 2026.10.31 구미제일교회, 450여 명 참석</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김성희 권사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">김선태 장로 · 이완형 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김진균 · 윤대성 · 최명식 · 최일영</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">이정오 (총무) · 김창구 (서기) · 박승식 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계</b><br><span style="font-size:.9em">이교수 (회록서기) · 강철 (부회록서기) · 김미영 (회계) · 이희정 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">여환걸 · 박명일 · 이준 · 이장원</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">배영식 · 권영삼 · 윤명숙 · 박승환 · 이성규 · 김우기 · 이동윤 · 김진만 · 유정운 · 김신기 · 오명화 · 강남규 · 임정희 · 서성동 · 임상조 · 김낙현 · 권용석 · 황태성 · 김동현 · 최낙주 · 김환철 · 박헤연 · 조철용 · 김유림 외</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 28쪽 · 사업보고 10쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>5. 구미시기독교여성연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>2027</strong> 회장 노정옥 권사 · 총무 송정순 권사</p>
+      <ul>
+        <li>12월 새터민 김장나눔, 1월 신년교례회, 3월 세계평화기도예배</li>
+        <li>4월 구미성시화조찬기도회 및 부활절연합예배, 6월 구국기도회</li>
+        <li>8월 이단세미나, 9월 구미성시화조찬기도회, 10월 힐링콘서트</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 노정옥 권사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장 · 총무</b><br><span style="font-size:.9em">안지혜 권사 · 송정순 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">황은하 권사 (서기) · 김미영 권사 (회계) · 황영희 권사 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협동총무</b><br><span style="font-size:.9em">김경옥 · 백정애 · 장옥희 · 장경숙 · 윤영희 · 조미화 · 강경옥 · 장미정 · 김영실 · 한태성 · 김미경</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>증경회장</b><br><span style="font-size:.9em">양영희 장로 · 정춘자 권사 · 김성혜 권사 · 이명재 권사 · 강수경 권사</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 31쪽 · 월행사 11쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>6. 구미시기독교연합회관 운영이사회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>이사장</strong> 한인선 목사 · <strong>부이사장</strong> 강경구 목사 · <strong>총무</strong> 이준욱 장로</p>
+      <ul>
+        <li>2025.12.1~2026.11.30 결산: 총수입 13,756,272원, 총지출 13,755,640원, 현잔액 1,951,291원</li>
+        <li>간사 정남희 (054-461-9191)</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>이사장</b> 한인선 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부이사장</b><br><span style="font-size:.9em">강경구 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">이준욱 장로 (총무) · 최수길 장로 (서기) · 노정옥 권사 (회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">마영건 목사 · 안지혜 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>운영위원</b><br><span style="font-size:.9em">조민상 · 김경택 · 천석길 · 조준환 · 조윤호 · 박태경 · 최세헌 · 최효진 · 김영식 · 진상권 · 박훈 · 한상일 · 서정필 · 하재휘 · 문종수 · 서동훈 · 이재욱 · 서기원</span></div></div>
+</div>
+<p class="muted">책자 31쪽에 이사회 고문·회장·부회장 구성이 따로 있습니다. 해당 쪽도 함께 확인해 주세요.</p>
+<p class="muted">책자 보기: 임원 30쪽 · 결산 14쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>7. 구미시기독교청년·청소년연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <ul>
+        <li>학원사역: 지역 학교 기독동아리를 목회자와 교사가 함께 지도</li>
+        <li>대상 학교: 경북외고, 구미여고, 전자공고, 구미중, 금오공고, 상모고, 사곡고, 현일고, 경구고, 정보고, 금오고, 선산고</li>
+      </ul>
+<div class="org-detail" hidden>
+<p class="muted">책자에 임원 직책이 표로 되어 있어 조직표는 만들지 않았습니다.</p>
+<p class="muted">책자 보기: 임원·학원사역 31쪽 · 학원사역 32쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>8. 구미시기독복지위원회 (제13회기 2026~2027)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>위원장</strong> 김재호 목사 · <strong>부위원장</strong> 정기용 목사 · <strong>총무</strong> 김지문 목사</p>
+      <ul>
+        <li>원데이 기독역사탐방: 진해, 39명 (2026.10.9)</li>
+        <li>사랑의 밥차: 매주 토요일 황상동 주공APT, 20회 운영, 연 4,200명 대상</li>
+        <li>복지단체 지원금 5개 기관 1,500,000원 전달</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 김재호 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">정기용 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 감사</b><br><span style="font-size:.9em">김지문 목사 (총무) · 문종수 목사 · 한상일 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>분과장</b><br><span style="font-size:.9em">노인 남정희 · 청소년 김선태 · 장애인 윤용규 · 외국인 전희식 · 호스피스 이기우 · 의료봉사단장 최영곤 · 아동 조은수</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 32쪽 · 사업보고 11쪽 · 밥차 계획 13쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>9. 구미시기독교 문화역사관건립추진위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <ul>
+        <li>2025년 정기총회에서 구미노회의 구미시 역사문화관 건립 계획 반려 건과 건립 중단안을 가결</li>
+      </ul>
+<div class="org-detail" hidden>
+<p class="muted">이 위원회의 임원 명단은 책자에 따로 없습니다.</p>
+<p class="muted">책자 보기: 정기총회 회의록 5쪽 · 회칙 21쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>10. 구미시기독교 이단사이비대책위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>위원장</strong> 이병도 목사 · <strong>협력위원장</strong> 강경구 목사 · <strong>상임부위원장</strong> 최문선 목사</p>
+      <ul>
+        <li>이단사이비대책세미나: 2026.9.6(주일) 오후 3시, 구미송정교회 (강사 진용식 목사, 윤학렬 감독)</li>
+        <li>이단에 빠진 가족 상담 전화: 054-444-0140</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 이병도 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협력위원장 · 상임부위원장</b><br><span style="font-size:.9em">강경구 목사 · 최문선 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">김희찬 목사 (총무) · 김도은 목사 (서기) · 장택상 장로 (회계) · 나윤만 집사 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">최요한 · 하재휘 · 권순교 · 박명일</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">정희수 · 진상권 · 천석길 · 조민상 · 전희식 · 이근태</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 33쪽 · 사업보고 14쪽</p>
+</div>
+    </div>
+
+    <div class="card reveal">
+      <h3>11. 구미시군선교위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>위원장</strong> 박태경 목사 · <strong>상임위원장</strong> 김경택 목사 · <strong>총무</strong> 최효진 목사</p>
+      <ul>
+        <li>군 방문: 1차 낙동강부대(3.28, 햄버거 180개, 지원금 100만 원), 2차(7.11)</li>
+        <li>진격군인교회 지원: 교회 후원금 20,768,000원(22개 교회), 사례비 15,600,000원, 평균 주일 출석 26명</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 박태경 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전위원장 · 상임위원장</b><br><span style="font-size:.9em">조민상 목사 · 김경택 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">조준환 · 전용남 · 최문선 · 김상로 · 박도식 장로 · 유인종 장로 · 김복준 장로 · 정규진 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최효진 목사 (총무) · 하재휘 목사 (서기) · 김성희 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계 · 감사</b><br><span style="font-size:.9em">이동형 장로 (회계) · 김동혁 장로 (부회계) · 김인규 장로 · 서정경 장로 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">서기원 · 국광승 · 서동훈 · 박훈 · 최지웅 · 최세현 · 이재욱</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">천석길 · 정기용 · 박신득 · 김영식 · 박병윤 · 이준욱 · 이기우 · 소병삼</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 34쪽 · 사업보고 15쪽 · 결산 16쪽</p>
+</div>
+    </div>
+
+    <h3>협력단체</h3>
+
+    <div class="card reveal">
+      <h3>구미시 성시화운동본부 (제13회기 2027~2029)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
+      <p><strong>대표본부장</strong> 조민상 목사 · <strong>상임본부장</strong> 최문선 목사 · <strong>사무총장</strong> 최요한 목사</p>
+      <ul>
+        <li>3대 중점 추진 방향: 기도, 전도, 직장선교</li>
+        <li>2026년 구국기도회(6.21, 구미시민교회), 6.25 참전용사 위로회, 구미 마마클럽 연합기도회(매월 화요일)</li>
+      </ul>
+<div class="org-detail" hidden>
+<div class="orgchart" style="margin:8px 0">
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>대표본부장</b> 조민상 목사</div></div>
+<div style="text-align:center;color:#5b6578">▼</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>상임본부장 · 실무본부장</b><br><span style="font-size:.9em">최문선 목사 · 국광승 목사 · 박상배 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장 · 총무</b><br><span style="font-size:.9em">최요한 목사 (사무총장) · 하재휘 목사 (진행총무) · 김동환 장로 (행정총무) · 김선태 장로 (섭외총무)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">구병모 목사 (서기) · 나윤만 집사 (회계) · 김경택 목사 (감사) · 소병삼 장로 (감사) · 장택상 장로 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>공동본부장</b><br><span style="font-size:.9em">한상일 · 조은수 · 정기용 · 정순봉 · 문종수 · 김성호 · 조준환 · 이기우 · 박병윤 · 정규진</span></div></div>
+</div>
+<p class="muted">책자 보기: 임원 35쪽 · 사업보고 17쪽</p>
+</div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<div class="pane" id="gallery">
+<div class="panel">
+<button class="back" data-home type="button">← 처음 화면으로</button>
+  <div class="wrap">
+    <h2 class="reveal">사진 게시판</h2>
+    <div class="viewer reveal" id="viewer">
+      <div class="stage" id="stage">
+        <div class="slot"><img alt=""></div>
+        <div class="slot"><img alt=""></div>
+        <div class="slot"><img alt=""></div>
+      </div>
+      <div class="viewer-caption" id="viewer-caption"></div>
+      <div class="dots" id="viewer-dots"></div>
+    </div>
+
+    <h3 class="sub reveal">사진 모음</h3>
+    <div class="reveal" id="photo-list"><p class="muted">불러오는 중입니다...</p></div>
+
+    <h3 class="sub reveal">사진 올리기</h3>
+    <form class="write reveal d1" id="form-photo" data-board="photo">
+      <input class="f-title" maxlength="120" placeholder="사진 제목" required>
+      <div class="row">
+        <input class="f-author" maxlength="40" placeholder="이름">
+      </div>
+      <input class="f-file" type="file" accept="image/*" multiple required>
+      <textarea class="f-body" maxlength="5000" placeholder="설명 (선택)"></textarea>
+      <div><button class="btn" type="submit">사진 올리기</button></div>
+      <div class="msg"></div>
+    </form>
+  </div>
+</div>
+</div>
+
+<!-- 좋은 글 게시판 -->
+<div class="pane" id="articles">
+<div class="panel">
+<button class="back" data-home type="button">← 처음 화면으로</button>
+  <div class="wrap">
+    <div class="reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+      <h2 style="margin:0">행정자료실</h2>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+        <span style="font-weight:700;color:#1c2433">담당 정남희 간사 · 054-461-9191</span>
+        <button class="btn" id="btn-church-info" type="button" style="margin:0">교회정보보기</button>
+      </div>
+    </div>
+    <div class="card reveal d1">
+      <div id="articles-list"><p class="muted">불러오는 중입니다...</p></div>
+    </div>
+    <div id="church-info" class="card reveal" style="display:none;margin-top:14px">
+      <h3 style="margin-top:0">교회 정보</h3>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <button class="btn" id="cv-denom" type="button" style="margin:0">교단별 보기</button>
+        <button class="btn ghost" id="cv-region" type="button" style="margin:0">지역별 보기</button>
+      </div>
+      <input id="church-q" placeholder="교회명, 교단, 지역, 목사 이름으로 검색" style="width:100%;margin:0 0 10px">
+      <p class="muted" id="church-count" style="margin:0 0 6px"></p>
+      <div id="church-list"></div>
+      <p class="muted" style="margin-top:10px">주소와 전화번호는 개인정보 보호를 위해 싣지 않았습니다. 변경 사항은 '교회정보수정'에 남겨 주세요.</p>
+    </div>
+    <div id="church-admin" class="card reveal" style="display:none;margin-top:14px">
+      <h3 style="margin-top:0">교회 등록 · 수정 <span class="muted">(간사·관리자)</span></h3>
+      <form id="form-church" class="write">
+        <input type="hidden" id="cf-id">
+        <input id="cf-name" maxlength="40" placeholder="교회명 (예: 구미푸른)" required>
+        <div class="row">
+          <input id="cf-denom" maxlength="60" placeholder="교단 (예: 대한예수교장로회(합동))">
+          <input id="cf-region" maxlength="40" placeholder="지역 (예: 형곡동)">
+        </div>
+        <input id="cf-pastor" maxlength="40" placeholder="담임 목사 (예: 김경택 목사)">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="submit">저장</button>
+          <button class="btn ghost" id="cf-reset" type="button">새로 입력</button>
+        </div>
+        <div class="msg"></div>
+      </form>
+      <p class="muted" style="margin-top:8px">교회 정보 보기에서 교회를 찾아 '수정'을 누르면 이 칸에 내용이 채워집니다.</p>
+    </div>
+    <script>
+    (function(){
+      var DATA = [];
+      var mode = 'denom';
+      var sel = null;
+      function $(id){ return document.getElementById(id); }
+      function sess(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
+      function isAdminS(){ var s = sess(); return !!s && (s.role === 'church' || s.role === 'super'); }
+      function post(body){
+        return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+          .then(function(r){ return r.json(); });
+      }
+      function btn(label){
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost';
+        b.style.cssText = 'margin:6px 6px 0 0;padding:4px 10px;font-size:.85rem'; b.textContent = label; return b;
+      }
+      function fillForm(c){
+        $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
+        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor;
+        $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      function resetForm(){
+        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = '';
+      }
+      function card(c){
+        var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
+        var t = document.createElement('strong'); t.textContent = c.name + ' 교회';
+        var s = document.createElement('div'); s.className = 'muted'; s.style.fontSize = '.9rem';
+        s.textContent = [c.denom, c.region, c.pastor].filter(Boolean).join(' · ');
+        box.appendChild(t); box.appendChild(s);
+        if (isAdminS()) {
+          var e = btn('수정'); e.addEventListener('click', function(){ fillForm(c); });
+          var d = btn('삭제');
+          d.addEventListener('click', function(){
+            if (!confirm(c.name + ' 교회 정보를 지울까요?')) return;
+            var ss = sess();
+            post({ action: 'church_delete', token: ss.token, id: c.id }).then(function(out){
+              if (!out.ok) { alert(out.error || '지우지 못했습니다'); return; }
+              loadChurches();
+            });
+          });
+          box.appendChild(e); box.appendChild(d);
+        }
+        return box;
+      }
       function gbtn(label, fn, primary){
         var b = document.createElement('button'); b.type = 'button';
         b.className = primary ? 'btn' : 'btn ghost';
@@ -983,7 +1531,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           groups[g].forEach(function(c){ list.appendChild(card(c)); });
         });
         if (!hits.length) { var e = document.createElement('p'); e.className = 'muted'; e.textContent = '검색 결과가 없습니다.'; list.appendChild(e); }
-        if (cur !== '__all__' && !groups[cur] && !q) { list.appendChild(document.createTextNode('해당 항목이 없습니다.')); }
         if (cur === '__all__' && !q) {
           var back2 = gbtn('← ' + label + ' 목록으로', function(){ sel = null; render(); });
           back2.style.marginTop = '14px'; list.appendChild(back2);
@@ -1000,17 +1547,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       $('btn-church-info').addEventListener('click', function(){
         var on = $('church-info').style.display === 'none';
         $('church-info').style.display = on ? '' : 'none';
-        $('church-fix').style.display = 'none';
         $('church-admin').style.display = 'none';
         sel = null;
         if (on) { showAdmin(); loadChurches(); }
-      });
-      $('btn-church-fix').addEventListener('click', function(){
-        var on = $('church-fix').style.display === 'none';
-        $('church-fix').style.display = on ? '' : 'none';
-        $('church-info').style.display = 'none';
-        $('church-admin').style.display = 'none';
-        if (on) loadFix();
       });
       $('cv-denom').addEventListener('click', function(){ mode = 'denom'; sel = null; render(); });
       $('cv-region').addEventListener('click', function(){ mode = 'region'; sel = null; render(); });
@@ -1028,40 +1567,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
           resetForm(); loadChurches();
-        }).catch(function(err){ msg.style.color = '#c0392b'; msg.textContent = err.message; });
-      });
-      // 교회정보수정 요청 게시판
-      function loadFix(){
-        var ss = sess(), list = $('churchfix-list');
-        $('churchfix-guest').style.display = ss ? 'none' : '';
-        $('churchfix-body').style.display = ss ? '' : 'none';
-        if (!ss) return;
-        list.textContent = '불러오는 중입니다...';
-        fetch(API_URL + '?board=churchfix&token=' + encodeURIComponent(ss.token)).then(function(r){ return r.json(); }).then(function(rows){
-          list.innerHTML = '';
-          if (!Array.isArray(rows)) throw new Error(rows.error || '');
-          if (!rows.length) { list.textContent = '아직 남겨진 수정 요청이 없습니다.'; return; }
-          rows.forEach(function(r){
-            var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
-            var t = document.createElement('strong'); t.textContent = r.title;
-            var m = document.createElement('div'); m.className = 'muted'; m.style.fontSize = '.85rem';
-            m.textContent = (r.author || '') + ' · ' + new Date(Number(r.createdAt)).toLocaleDateString('ko-KR');
-            var b = document.createElement('div'); b.style.cssText = 'white-space:pre-line;margin-top:4px'; b.textContent = r.body || '';
-            box.appendChild(t); box.appendChild(m); box.appendChild(b); list.appendChild(box);
-          });
-        }).catch(function(){ list.textContent = '불러오지 못했습니다.'; });
-      }
-      $('form-churchfix').addEventListener('submit', function(e){
-        e.preventDefault();
-        var form = e.target, msg = form.querySelector('.msg'), ss = sess();
-        if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
-        msg.style.color = 'var(--muted)'; msg.textContent = '남기는 중입니다...';
-        post({ action: 'create', board: 'churchfix', token: ss.token,
-          title: form.querySelector('.f-title').value.trim(), body: form.querySelector('.f-body').value })
-        .then(function(out){
-          if (!out.ok) throw new Error(out.error || '남기지 못했습니다');
-          msg.style.color = 'var(--green)'; msg.textContent = '남겨졌습니다.';
-          form.reset(); loadFix();
         }).catch(function(err){ msg.style.color = '#c0392b'; msg.textContent = err.message; });
       });
     })();
