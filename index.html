@@ -209,6 +209,10 @@
   .hv-item{position:absolute;inset:0;overflow:hidden}
   .hv-item > img{width:100%;height:100%;object-fit:cover;display:block}
   .hv-tag{position:absolute;top:10px;left:10px;z-index:5;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:-.02em;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -4px rgba(0,0,0,.4);pointer-events:none}
+  .hv-art.notice-art{background:#fff;color:#1c2433;height:100%;box-sizing:border-box;padding:58px 16px 16px;display:flex}
+  .notice-box{flex:1;min-width:0;background:#fef08a;border:2px solid #facc15;border-radius:24px;padding:16px 18px;box-shadow:0 8px 18px -8px rgba(202,138,4,.6);box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .notice-box h4{margin:0 0 8px;font-size:1.02rem;color:#713f12}
+  .notice-box p{margin:0;color:#1c2433;font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;white-space:pre-wrap}
   .hv-bar{position:absolute;top:0;left:0;right:0;height:40px;z-index:5;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:800;font-size:.98rem;letter-spacing:-.01em;background:linear-gradient(90deg,#1e3a5f,#4f46e5);box-shadow:0 4px 12px -6px rgba(0,0,0,.45);pointer-events:none}
   .hv.has-bar .hv-calpage{padding-top:54px!important}
   .hv.has-bar .hv-art{padding-top:58px}
@@ -2381,10 +2385,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const w = document.createElement('div');
       w.className = 'hv-item';
       const art = document.createElement('div');
-      art.className = 'hv-art';
+      art.className = 'hv-art notice-art';
+      const box = document.createElement('div');
+      box.className = 'notice-box';
       const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + r.title;
       const p = document.createElement('p'); p.textContent = r.body || '';
-      art.append(h4, p);
+      box.append(h4, p);
+      art.appendChild(box);
       w.appendChild(art);
       return w;
     }
