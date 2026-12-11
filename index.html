@@ -1075,6 +1075,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           cell.appendChild(num);
           calEvents().filter(function(e){return e.d===k;}).forEach(function(e){
             var chip=document.createElement('div'); chip.textContent=e.title;
+            if (e.id) {
+              chip.style.cursor='pointer';
+              chip.title='눌러서 행사 수정 · 삭제';
+              chip.addEventListener('click', function(ev){ ev.stopPropagation(); openEventEditor(e); });
+            }
             chip.style.cssText='font-size:.75rem;background:'+(e.status==='plan'?'#9ca3af':'#1e3a5f')+';color:#fff;border-radius:4px;padding:2px 4px;margin-top:2px;line-height:1.3';
             cell.appendChild(chip);
           });
@@ -1092,6 +1097,67 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       document.getElementById('gcal-prev').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render();});
       document.getElementById('gcal-next').addEventListener('click',function(){cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render();});
+      // 행사 수정·삭제 칸: 달력의 행사를 누르면 아래에 열립니다
+      function openEventEditor(e){
+        var ss = null; try { ss = JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (err) {}
+        var list = document.getElementById('gcal-list');
+        var old = document.getElementById('cal-edit');
+        if (old) old.remove();
+        if (!ss) { alert('임원·단체장으로 로그인한 뒤 수정할 수 있습니다.'); return; }
+        var field = 'width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem;box-sizing:border-box;color:#1c2433;background:#fff';
+        var panel = document.createElement('div'); panel.id = 'cal-edit';
+        panel.style.cssText = 'margin-top:14px;border:2px solid #1e3a5f;border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px';
+        var head = document.createElement('div'); head.style.cssText = 'font-weight:800;color:#1e3a5f';
+        head.textContent = '행사 수정 · 삭제';
+        var ti = document.createElement('input'); ti.type = 'text'; ti.maxLength = 120; ti.value = e.rawTitle; ti.style.cssText = field; ti.placeholder = '행사 제목';
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+        var dt = document.createElement('input'); dt.type = 'date'; dt.value = e.d; dt.style.cssText = field + ';width:auto;flex:1;min-width:150px';
+        var tm = document.createElement('input'); tm.type = 'time'; tm.value = e.t || ''; tm.style.cssText = field + ';width:auto;flex:1;min-width:120px';
+        row.append(dt, tm);
+        var sel = document.createElement('select'); sel.style.cssText = field;
+        var src = document.querySelector('#form-service .f-dept');
+        if (src) sel.innerHTML = src.innerHTML;
+        if (e.dept && !Array.prototype.some.call(sel.options, function(o){ return o.value === e.dept; })) {
+          var extra = document.createElement('option'); extra.value = e.dept; extra.textContent = e.dept; sel.insertBefore(extra, sel.firstChild);
+        }
+        sel.value = e.dept || sel.options[0].value;
+        var bd = document.createElement('textarea'); bd.rows = 5; bd.maxLength = 5000; bd.value = e.body; bd.placeholder = '행사 내용 · 장소'; bd.style.cssText = field + ';resize:vertical';
+        var btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+        var save = document.createElement('button'); save.type = 'button'; save.className = 'btn'; save.style.margin = '0'; save.textContent = '수정 저장';
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'btn ghost'; del.style.cssText = 'margin:0;color:#b91c1c!important;border-color:#b91c1c!important'; del.textContent = '이 행사 삭제';
+        var close = document.createElement('button'); close.type = 'button'; close.className = 'btn ghost'; close.style.margin = '0'; close.textContent = '닫기';
+        var msg = document.createElement('div'); msg.className = 'muted';
+        function call(body){
+          body.token = ss.token;
+          return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+            .then(function(r){ return r.json(); })
+            .catch(function(){ return { ok: false, error: '서버에 연결하지 못했습니다' }; });
+        }
+        save.addEventListener('click', function(){
+          if (!ti.value.trim()) { msg.textContent = '제목을 적어 주세요.'; return; }
+          if (!dt.value) { msg.textContent = '날짜를 골라 주세요.'; return; }
+          msg.textContent = '저장하는 중입니다...';
+          call({ action: 'update', board: 'service', id: e.id, title: ti.value.trim(), body: bd.value, eventDate: dt.value, eventTime: tm.value, dept: sel.value, eventStatus: e.rawStatus })
+            .then(function(out){
+              if (!out.ok) { msg.style.color = '#c0392b'; msg.textContent = out.error || '저장하지 못했습니다'; return; }
+              if (window.loadService) window.loadService();
+              panel.remove();
+            });
+        });
+        del.addEventListener('click', function(){
+          if (!confirm('이 행사를 달력에서 지울까요? 첨부 사진도 함께 지워집니다.')) return;
+          call({ action: 'delete', board: 'service', id: e.id }).then(function(out){
+            if (!out.ok) { msg.style.color = '#c0392b'; msg.textContent = out.error || '지우지 못했습니다'; return; }
+            if (window.loadService) window.loadService();
+            panel.remove();
+          });
+        });
+        close.addEventListener('click', function(){ panel.remove(); });
+        btns.append(save, del, close);
+        panel.append(head, ti, row, sel, bd, btns, msg);
+        list.parentNode.insertBefore(panel, list.nextSibling);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       function pickDay(day){
         var ss = null; try { ss = JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) {}
         if (!ss) { alert('임원·단체장으로 로그인한 뒤 행사를 적을 수 있습니다.'); return; }
@@ -2722,7 +2788,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       window.SERVICE_ROWS = rows;
       window.SERVICE_EVENTS = rows
         .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.eventDate || '')))
-        .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: (r.eventStatus === 'plan' ? '(예정) ' : '') + (r.dept ? '[' + r.dept + '] ' : '') + r.title, memo: '', status: r.eventStatus === 'plan' ? 'plan' : 'done' }));
+        .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: (r.eventStatus === 'plan' ? '(예정) ' : '') + (r.dept ? '[' + r.dept + '] ' : '') + r.title, memo: '', status: r.eventStatus === 'plan' ? 'plan' : 'done', id: String(r.id || ''), rawTitle: r.title || '', dept: r.dept || '', body: r.body || '', rawStatus: r.eventStatus || '' }));
       if (window.renderGcal) window.renderGcal();
       if (window.refreshCalPages) window.refreshCalPages();
       if (window.refreshHero) window.refreshHero();
