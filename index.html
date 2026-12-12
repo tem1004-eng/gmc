@@ -52,7 +52,7 @@
   header.site{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:box-shadow .3s var(--ease)}
   header.site.scrolled{box-shadow:0 10px 30px -18px rgba(28,36,51,.35)}
   .menu-toggle{display:none}
-  #gcal-prev,#gcal-next{color:#312e81!important;background:#fff!important}
+  #gcal-prev,#gcal-next,#cal27-prev,#cal27-next{color:#312e81!important;background:#fff!important}
   header.site .wrap{max-width:none;padding-left:14px;padding-right:14px;display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:64px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
   .brand{display:inline-flex;flex:none;align-items:center;gap:8px;font-weight:800;font-size:1.1rem;color:#fff;text-decoration:none;padding:9px 16px 9px 12px;border-radius:14px;background:linear-gradient(135deg,var(--indigo),var(--violet));box-shadow:0 6px 16px -6px rgba(79,70,229,.55);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
   .brand:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 12px 24px -8px rgba(79,70,229,.6)}
@@ -1006,25 +1006,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
     <h2 class="reveal">주요사업 · 행사</h2>
-    <div class="term-tabs reveal d1" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px">
-      <button class="btn term-btn" data-term="36" type="button" style="margin:0;font-weight:800">2026년</button>
-      <button class="btn term-btn ghost" data-term="37" type="button" style="margin:0;font-weight:800">2027년</button>
-    </div>
-    <div id="term-36" class="term-panel">
-    <h3 class="sub reveal">기독교 행사 안내 · 홍보</h3>
-    <div class="reveal d1" id="svc-posts"><p class="muted">불러오는 중입니다...</p></div>
-    <div class="gcal reveal" style="margin:28px 0 8px">
-      <h3>구기총 행사 달력</h3>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0">
-        <button class="btn ghost" id="gcal-prev" type="button">‹ 이전 달</button>
-        <strong id="gcal-title" style="font-size:1.1rem"></strong>
-        <button class="btn ghost" id="gcal-next" type="button">다음 달 ›</button>
-      </div>
-      <div id="gcal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
-      <h4 style="margin:16px 0 6px">이번 달 행사</h4>
-      <ul id="gcal-list" style="margin:0;padding-left:18px"></ul>
-      <p class="muted" style="color:#1d4ed8">구글 캘린더에서 제목에 '구기총'이 들어간 일정과, 아래에서 임원·단체장이 등록한 행사가 함께 나옵니다.</p>
-    </div>
     <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
     <p class="muted reveal" style="margin:0 0 8px;color:#1d4ed8">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
     <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
@@ -1061,6 +1042,25 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <div><button class="btn" type="submit">행사 안내 올리기</button></div>
       <div class="msg"></div>
     </form>
+    <div class="term-tabs reveal d1" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px">
+      <button class="btn term-btn" data-term="36" type="button" style="margin:0;font-weight:800">2026년</button>
+      <button class="btn term-btn ghost" data-term="37" type="button" style="margin:0;font-weight:800">2027년</button>
+    </div>
+    <div id="term-36" class="term-panel">
+    <h3 class="sub reveal">기독교 행사 안내 · 홍보</h3>
+    <div class="reveal d1" id="svc-posts"><p class="muted">불러오는 중입니다...</p></div>
+    <div class="gcal reveal" style="margin:28px 0 8px">
+      <h3>구기총 행사 달력</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0">
+        <button class="btn ghost" id="gcal-prev" type="button">‹ 이전 달</button>
+        <strong id="gcal-title" style="font-size:1.1rem"></strong>
+        <button class="btn ghost" id="gcal-next" type="button">다음 달 ›</button>
+      </div>
+      <div id="gcal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:.9rem"></div>
+      <h4 style="margin:16px 0 6px">이번 달 행사</h4>
+      <ul id="gcal-list" style="margin:0;padding-left:18px"></ul>
+      <p class="muted" style="color:#1d4ed8">구글 캘린더에서 제목에 '구기총'이 들어간 일정과, 아래에서 임원·단체장이 등록한 행사가 함께 나옵니다.</p>
+    </div>
     <script>
     (function(){
       // 직접 옮겨 적은 과거 구기총 일정 (구글 캘린더 일정과 함께 표시됩니다)
@@ -1285,6 +1285,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           });
         });
       });
+      var first27 = document.querySelector('.term-btn[data-term="37"]');
+      if (first27) first27.click();
     })();
     </script>
   </div>
