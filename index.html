@@ -2640,8 +2640,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   // 구기총 행사 달력 페이지: 이번 달 행사를 보여 주고, 누르면 주요사업·행사 화면으로 들어갑니다
   function fillCalPage(wrap) {
-    const now = new Date();
-    const y = now.getFullYear(), m = now.getMonth() + 1;
+    const base = window.heroCalCur || new Date();
+    const y = base.getFullYear(), m = base.getMonth() + 1;
     const ym = y + '-' + String(m).padStart(2, '0');
     const byDay = {};
     (window.calEvents ? window.calEvents() : [])
@@ -2691,7 +2691,22 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       grid.appendChild(cell);
     }
-    wrap.append(t, grid);
+    const nav = document.createElement('div');
+    nav.style.cssText = 'display:flex;align-items:center;gap:6px;margin-top:6px';
+    const mk = (label, fn, main) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.style.cssText = 'border:1px solid #1e3a5f;border-radius:8px;padding:4px 8px;font-size:.78rem;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;background:' + (main ? '#1e3a5f' : '#fff') + ';color:' + (main ? '#fff' : '#312e81') + ';flex:' + (main ? '1 1 auto' : '0 0 auto');
+      b.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
+      return b;
+    };
+    nav.append(
+      mk('‹ 이전달', () => heroCalMove(-1), false),
+      mk('전체행사달력보기', () => { showPane('worship'); history.replaceState(null, '', '#worship'); }, true),
+      mk('다음달 ›', () => heroCalMove(1), false)
+    );
+    wrap.append(t, grid, nav);
   }
   function calPageEl() {
     const wrap = document.createElement('div');
@@ -2706,6 +2721,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
   function refreshCalPages() {
     heroEl.querySelectorAll('.hv-calpage').forEach(w => fillCalPage(w));
+  }
+  function heroCalMove(delta) {
+    const base = window.heroCalCur || new Date();
+    window.heroCalCur = new Date(base.getFullYear(), base.getMonth() + delta, 1);
+    refreshCalPages();
   }
   window.refreshCalPages = refreshCalPages;
 
