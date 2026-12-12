@@ -2760,16 +2760,29 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       return w;
     }
     if (kind === 'notice') {
+      const list = Array.isArray(r) ? r : [r];
       const w = document.createElement('div');
       w.className = 'hv-item';
       const art = document.createElement('div');
       art.className = 'hv-art notice-art';
-      const box = document.createElement('div');
-      box.className = 'notice-box';
-      const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + r.title;
-      const p = document.createElement('p'); p.textContent = r.body || '';
-      box.append(h4, p);
-      art.appendChild(box);
+      art.style.flexDirection = 'column';
+      art.style.gap = '8px';
+      list.forEach(function(n){
+        const box = document.createElement('div');
+        box.className = 'notice-box';
+        box.style.flex = '1 1 0';
+        box.style.padding = '8px 12px';
+        box.style.minHeight = '0';
+        const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + n.title;
+        h4.style.margin = '0 0 4px';
+        h4.style.fontSize = '.9rem';
+        const p = document.createElement('p'); p.textContent = n.body || '';
+        p.style.margin = '0';
+        p.style.fontSize = '.8rem';
+        p.style.overflow = 'hidden';
+        box.append(h4, p);
+        art.appendChild(box);
+      });
       w.appendChild(art);
       return w;
     }
@@ -2813,7 +2826,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function buildQueue() {
     // 메인 가운데 세 창: 사진 최근 글 · 구기총 행사 달력 · 공지 최근 글
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
-    queue = [pick('photo'), { kind: 'cal' }, pick('notice')];
+    const notices = itemsOf('notice').slice(0, 3);
+    queue = [pick('photo'), { kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: 'none' }];
     if (qIdx >= queue.length) qIdx = 0;
   }
 
@@ -3039,8 +3053,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     try {
       const rows = await fetchPosts('service');
       window.SERVICE_ROWS = rows;
+      const toDay = (v) => {
+        v = String(v == null ? '' : v).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+        if (/^\d{4}-\d{2}-\d{2}T/.test(v)) {
+          const dt = new Date(v);
+          if (!isNaN(dt)) return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+        }
+        return '';
+      };
       window.SERVICE_EVENTS = rows
-        .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.eventDate || '')))
+        .map(r => Object.assign({}, r, { eventDate: toDay(r.eventDate) }))
+        .filter(r => r.eventDate)
         .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: (r.eventStatus === 'plan' ? '(예정) ' : '') + (r.dept ? '[' + r.dept + '] ' : '') + r.title, memo: '', status: r.eventStatus === 'plan' ? 'plan' : 'done', id: String(r.id || ''), rawTitle: r.title || '', dept: r.dept || '', body: r.body || '', rawStatus: r.eventStatus || '' }));
       if (window.renderGcal) window.renderGcal();
       if (window.renderCal27) window.renderCal27();
