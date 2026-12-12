@@ -3043,6 +3043,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         .filter(r => /^\d{4}-\d{2}-\d{2}$/.test(String(r.eventDate || '')))
         .map(r => ({ d: String(r.eventDate), t: /^\d{2}:\d{2}$/.test(String(r.eventTime || '')) ? String(r.eventTime) : '', title: (r.eventStatus === 'plan' ? '(예정) ' : '') + (r.dept ? '[' + r.dept + '] ' : '') + r.title, memo: '', status: r.eventStatus === 'plan' ? 'plan' : 'done', id: String(r.id || ''), rawTitle: r.title || '', dept: r.dept || '', body: r.body || '', rawStatus: r.eventStatus || '' }));
       if (window.renderGcal) window.renderGcal();
+      if (window.renderCal27) window.renderCal27();
       if (window.refreshCalPages) window.refreshCalPages();
       if (window.refreshHero) window.refreshHero();
       box.innerHTML = '';
