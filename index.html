@@ -523,6 +523,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   <script>
   (function(){
     var PAGE = 1000, page = 1, rows = [];
+    window.drawNotices = function(){ draw(); };
     function getSession(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
     function fmt(ms){ var d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleDateString('ko-KR'); }
     function noticePhotos(n, cls){
@@ -553,10 +554,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       var ns0 = getSession();
       var list = document.getElementById('notice-list');
       var pager = document.getElementById('notice-pager');
-      var total = Math.max(1, Math.ceil(rows.length / PAGE));
+      // 기록한 날짜가 아니라 행사 시행 일시 순서로 보여 줍니다 (날짜 없는 글은 뒤에)
+      var ordered = (window.sortNoticesByDay ? window.sortNoticesByDay(rows) : rows);
+      var total = Math.max(1, Math.ceil(ordered.length / PAGE));
       if (page > total) page = total;
       list.textContent = '';
-      var part = rows.slice((page - 1) * PAGE, page * PAGE);
+      var part = ordered.slice((page - 1) * PAGE, page * PAGE);
       if (!part.length) {
         var none = document.createElement('li');
         none.style.cssText = 'padding:10px 4px;color:#2d3748';
@@ -3254,6 +3257,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     return day;
   }
   // 행사 날짜가 있는 공지는 날짜 순서대로(지난 행사도 포함), 날짜가 없는 글은 맨 뒤에 올린 순서대로 둡니다
+  window.sortNoticesByDay = function(list){ return sortNoticesByDay(list); };
   function sortNoticesByDay(list) {
     const dated = [], rest = [];
     list.forEach(n => { const d = noticeDay(n); if (d) dated.push({ n, d }); else rest.push(n); });
@@ -3535,6 +3539,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     try {
       const rows = await fetchPosts('service');
       window.SERVICE_ROWS = rows;
+      if (window.drawNotices) window.drawNotices();
       const toDay = (v) => {
         v = String(v == null ? '' : v).trim();
         if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
