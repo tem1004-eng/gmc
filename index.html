@@ -2489,7 +2489,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const msg = form.querySelector('.msg');
     form.addEventListener('submit', async e => {
       e.preventDefault();
-      if (!canWriteBoard(boardOf())) {
+      if (!window.canWriteBoard(boardOf())) {
         msg.style.color = '#c0392b';
         msg.textContent = '로그인한 회원님과 관리자만 글을 올릴 수 있습니다.';
         return;
@@ -3257,7 +3257,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     return day;
   }
   // 행사 날짜가 있는 공지는 날짜 순서대로(지난 행사도 포함), 날짜가 없는 글은 맨 뒤에 올린 순서대로 둡니다
-  window.sortNoticesByDay = function(list){ return sortNoticesByDay(list); };
+  window.sortNoticesByDay = sortNoticesByDay;
   function sortNoticesByDay(list) {
     const dated = [], rest = [];
     list.forEach(n => { const d = noticeDay(n); if (d) dated.push({ n, d }); else rest.push(n); });
@@ -3534,7 +3534,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   async function loadService() {
     const box = document.getElementById('svc-posts');
     const form = document.getElementById('form-service');
-    if (form) form.style.display = canWriteBoard('service') ? '' : 'none';
+    if (form) form.style.display = (typeof window.canWriteBoard === 'function' && window.canWriteBoard('service')) ? '' : 'none';
     if (!box) return;
     try {
       const rows = await fetchPosts('service');
@@ -3604,7 +3604,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           a.textContent = '자세히 보기';
           card.appendChild(a);
         }
-        if (canWriteBoard('service')) {
+        if (window.canWriteBoard('service')) {
           const edit = document.createElement('button');
           edit.type = 'button';
           edit.className = 'tool-btn';
@@ -3726,6 +3726,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (board === 'notice' || board === 'service') return true;
     return session.role === 'member' && ['music', 'photo', 'articles'].includes(board);
   }
+  window.canWriteBoard = canWriteBoard;
   function canEditPost(r) {
     if (!session) return false;
     if (isAdmin()) return true;
@@ -3963,7 +3964,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
     document.querySelectorAll('form.write[data-board]').forEach(form => {
       const board = form.dataset.board;
-      const ok = canWriteBoard(board);
+      const ok = window.canWriteBoard(board);
       form.hidden = !ok;
       let gate = form.previousElementSibling;
       if (!gate || !gate.classList.contains('gate')) {
