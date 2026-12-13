@@ -3002,7 +3002,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       art.className = 'hv-art notice-art';
       art.style.flexDirection = 'column';
       art.style.gap = '8px';
-      list.forEach(function(n){
+      const isPhone = window.matchMedia('(max-width:700px)').matches;
+      const boxFor = function(n){
         const box = document.createElement('div');
         box.className = 'notice-box';
         box.style.flex = '1 1 0';
@@ -3014,7 +3015,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         const hp = window.noticePhotos ? window.noticePhotos(n, 'nb-photo') : null;
         const p = document.createElement('p'); p.textContent = n.body || '';
         p.style.margin = '0';
-        p.style.fontSize = '.8rem';
+        p.style.fontSize = isPhone ? '1rem' : '.8rem';
+        p.style.lineHeight = '1.45';
+        if (isPhone) { h4.style.fontSize = '1.1rem'; h4.style.marginBottom = '8px'; }
         p.style.overflow = 'hidden';
         if (hp) {
           const row = document.createElement('div'); row.className = 'nb-row';
@@ -3025,8 +3028,34 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         } else {
           box.append(h4, p);
         }
-        art.appendChild(box);
-      });
+        return box;
+      };
+      if (isPhone) {
+        // 스마트폰: 공지를 한 장씩 3초마다 넘겨 크게 보여 줍니다
+        const all = (window.NOTICE_SORTED && window.NOTICE_SORTED.length) ? window.NOTICE_SORTED : list;
+        let k = 0;
+        const first = boxFor(all[0]);
+        first.style.flex = '1 1 auto';
+        art.appendChild(first);
+        if (all.length > 1) {
+          const timer = setInterval(function(){
+            if (!art.isConnected) { clearInterval(timer); return; }
+            const cur = art.firstElementChild;
+            if (cur) { cur.style.transition = 'opacity .4s'; cur.style.opacity = '0'; }
+            setTimeout(function(){
+              k = (k + 1) % all.length;
+              const nb = boxFor(all[k]);
+              nb.style.flex = '1 1 auto';
+              nb.style.opacity = '0';
+              nb.style.transition = 'opacity .4s';
+              art.replaceChildren(nb);
+              requestAnimationFrame(function(){ nb.style.opacity = '1'; });
+            }, 400);
+          }, 3000);
+        }
+      } else {
+        list.forEach(function(n){ art.appendChild(boxFor(n)); });
+      }
       w.appendChild(art);
       return w;
     }
@@ -3117,7 +3146,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function buildQueue() {
     // 메인 가운데 세 창: 사진 최근 글 · 구기총 행사 달력 · 공지 최근 글
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
-    const notices = sortNoticesByDay(itemsOf('notice')).slice(0, 3);
+    const sortedNotices = sortNoticesByDay(itemsOf('notice'));
+    window.NOTICE_SORTED = sortedNotices;
+    const notices = sortedNotices.slice(0, 3);
     queue = [pick('photo'), { kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: 'none' }];
     if (qIdx >= queue.length) qIdx = 0;
   }
