@@ -624,15 +624,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       } catch (err) {
         rows = [];
         window.NOTICE_ROWS = [];
-        guest.style.display = ss ? 'none' : '';
+        guest.style.display = 'none';
         document.getElementById('notice-list').textContent = '';
         document.getElementById('notice-pager').textContent = '';
-        if (ss) {
-          var li = document.createElement('li');
-          li.style.cssText = 'padding:10px 4px;color:#2d3748';
-          li.textContent = '공지를 불러오지 못했습니다.';
-          document.getElementById('notice-list').appendChild(li);
-        }
+        var li = document.createElement('li');
+        li.style.cssText = 'padding:10px 4px;color:#2d3748';
+        li.textContent = '공지를 불러오지 못했습니다. 잠시 후 새로고침해 주세요.';
+        document.getElementById('notice-list').appendChild(li);
       }
       draw();
       if (window.refreshHero) window.refreshHero();
