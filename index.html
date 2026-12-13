@@ -3062,6 +3062,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
 
   // 세 게시판의 최근 글을 번갈아 섞어서 한 줄로 만듭니다
+  // 날짜 값을 한국 시간 기준 YYYY-MM-DD로 맞춥니다 (시간대 때문에 하루 밀리지 않게)
+  function kstDay(v) {
+    v = String(v || '').replace(/^'/, '').trim();
+    if (!v) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    const d = new Date(v);
+    if (isNaN(d)) return '';
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  }
   // 공지의 행사 날짜 (행사 글과 연결되어 있으면 그 행사 날짜, 없으면 글에 적힌 날짜)
   function noticeDay(n) {
     let v = n.eventDate ? String(n.eventDate) : '';
@@ -3069,17 +3078,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const sv = (window.SERVICE_ROWS || []).find(r => String(r.id) === String(n.link).slice(4));
       if (sv) v = String(sv.eventDate || '');
     }
-    let m = v.match(/(\d{4})-(\d{2})-(\d{2})/);
-    if (!m) m = ((n.title || '') + ' ' + (n.body || '')).match(/(\d{4})[-.년]\s*(\d{1,2})[-.월]\s*(\d{1,2})/);
-    if (!m) return '';
-    return m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+    let day = kstDay(v);
+    if (!day) {
+      const m = ((n.title || '') + ' ' + (n.body || '')).match(/(\d{4})[-.년]\s*(\d{1,2})[-.월]\s*(\d{1,2})/);
+      if (m) day = m[1] + '-' + String(m[2]).padStart(2, '0') + '-' + String(m[3]).padStart(2, '0');
+    }
+    return day;
   }
-  // 오늘 이후의 행사는 날짜가 가까운 순서로, 나머지(지난 행사·날짜 없는 글)는 올린 순서로 뒤에 둡니다
+  // 행사 날짜가 있는 공지는 날짜 순서대로(지난 행사도 포함), 날짜가 없는 글은 맨 뒤에 올린 순서대로 둡니다
   function sortNoticesByDay(list) {
-    const now = new Date();
-    const today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const dated = [], rest = [];
-    list.forEach(n => { const d = noticeDay(n); if (d && d >= today) dated.push({ n, d }); else rest.push(n); });
+    list.forEach(n => { const d = noticeDay(n); if (d) dated.push({ n, d }); else rest.push(n); });
     dated.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
     rest.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
     return dated.map(x => x.n).concat(rest);
