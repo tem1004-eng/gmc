@@ -742,7 +742,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       save.addEventListener('click', function(){
         if (!dt.value) { alert('날짜를 골라 주세요.'); return; }
         var title = String(n.title || '').replace(/^\[행사\]\s*/, '');
-        postJson({ action: 'create', board: 'service', title: title, body: n.body || '', eventDate: dt.value, eventTime: tm.value, dept: sel.value })
+        postJson({ action: 'create', board: 'service', title: title, body: n.body || '', eventDate: dt.value, eventTime: tm.value, dept: sel.value, skipNotice: true })
           .then(function(out){
             if (!out.ok) throw new Error(out.error || '등록하지 못했습니다');
             return postJson({ action: 'update', board: 'notice', id: n.id, title: n.title, body: n.body || '', link: 'svc:' + out.id });
@@ -1480,7 +1480,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         </select>
         <input class="f-dept-etc" maxlength="40" placeholder="기관·단체 이름" style="display:none">
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#1c2433"><input class="f-notice" type="checkbox" style="width:auto"> 공지 게시판에도 등록</label>
       <input class="f-file" type="file" accept="image/*" multiple>
       <textarea class="f-body" maxlength="5000" placeholder="행사 내용 · 장소 (선택)"></textarea>
       <div><button class="btn" type="submit">행사 안내 올리기</button></div>
@@ -2519,8 +2518,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         };
         const deptSel = form.querySelector('.f-dept');
         if (deptSel) payload.dept = deptOf(form);
-        const noticeBox0 = form.querySelector('.f-notice');
-        if (board === 'service' && noticeBox0 && noticeBox0.checked) payload.alsoNotice = true;
         if (files.length) {
           payload.files = await Promise.all(files.map(async f => ({
             fileData: await fileToBase64(f),
@@ -2530,7 +2527,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         }
         const out = await api(Object.assign({ action: 'create' }, payload));
         if (!out.ok) throw new Error(out.error || '등록 실패');
-        if (payload.alsoNotice && window.loadNotices) window.loadNotices();
+        if (board === 'service' && window.loadNotices) window.loadNotices();
         msg.style.color = 'var(--green)';
         msg.textContent = '등록되었습니다.';
         form.reset();
