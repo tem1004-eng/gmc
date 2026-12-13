@@ -273,12 +273,14 @@
   .detail-btn{background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important}
   .detail-btn:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
   #notice-list{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 2px 14px!important;scrollbar-width:thin}
-  #notice-list .notice-card{flex:0 0 280px;scroll-snap-align:start;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;box-shadow:0 8px 18px -10px rgba(28,36,51,.35);display:flex;flex-direction:column}
+  #notice-list .notice-card{flex:0 0 400px;scroll-snap-align:start;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;box-shadow:0 8px 18px -10px rgba(28,36,51,.35);display:flex;flex-direction:column}
   #notice-list .notice-card .nc-body{white-space:pre-wrap;color:#2d3748;font-size:.95rem;margin-top:6px}
   #notice-pager{display:none!important}
-  .nc-photos{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-  .nc-photos a{flex:0 0 auto;display:block}
-  .nc-photos img{height:120px;width:auto;max-width:200px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
+  .nc-row{display:flex;gap:12px;align-items:flex-start}
+  .nc-row .nc-body{flex:1 1 0;min-width:0;margin-top:6px}
+  .nc-row .nc-photos{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;margin-top:6px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
+  .nc-photos a{display:block;flex:0 0 auto;scroll-snap-align:start}
+  .nc-photos img{height:90px;width:100%;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
   .nb-photo{display:block;margin-bottom:6px}
   .nb-photo img{width:100%;height:80px;object-fit:cover;border-radius:10px;display:block}
   @media (max-width:700px){ #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} }
@@ -518,8 +520,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         b.textContent = n.body || '';
         var phs = noticePhotos(n, 'nc-photos');
         li.append(t, m);
-        if (phs) li.appendChild(phs);
-        li.appendChild(b);
+        if (phs) {
+          var row = document.createElement('div'); row.className = 'nc-row';
+          row.append(b, phs);
+          li.appendChild(row);
+        } else {
+          li.appendChild(b);
+        }
         var ns = getSession();
         var canEditN = !!ns && (ns.role === 'super' || ns.role === 'church' || (ns.role === 'member' && n.author === ns.name));
         if (canEditN) {
