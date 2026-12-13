@@ -1720,6 +1720,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <input id="cf-addr" maxlength="120" placeholder="교회 주소 (예: 구미시 인동2길 12)">
         <input id="cf-tel" maxlength="40" placeholder="교회 전화 (예: 054-472-7060)">
         <input id="cf-mobile" maxlength="40" placeholder="담임 목사 휴대폰 (간사·관리자만 보임)">
+        <input id="cf-home" maxlength="200" placeholder="교회 홈페이지 주소 (예: https://example.com)">
+        <div class="muted" style="font-size:.9rem;margin:6px 0 4px">교회 사진 (최대 10장) · 빼려면 ×를 누르세요</div>
+        <div id="cf-keep" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"></div>
+        <input id="cf-photos" type="file" accept="image/*" multiple>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn" type="submit">저장</button>
           <button class="btn ghost" id="cf-reset" type="button">새로 입력</button>
@@ -1744,16 +1748,37 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost';
         b.style.cssText = 'margin:6px 6px 0 0;padding:4px 10px;font-size:.85rem'; b.textContent = label; return b;
       }
+      var cfKeep = [];
+      function cfToBase64(file){
+        return new Promise(function(resolve, reject){
+          var reader = new FileReader();
+          reader.onload = function(){ resolve(String(reader.result).split(',')[1]); };
+          reader.onerror = function(){ reject(new Error('사진을 읽지 못했습니다')); };
+          reader.readAsDataURL(file);
+        });
+      }
+      function renderKeep(){
+        var box = $('cf-keep'); box.textContent = '';
+        cfKeep.forEach(function(p){
+          var w = document.createElement('div'); w.style.cssText = 'position:relative;width:72px;height:72px';
+          var im = document.createElement('img'); im.src = p.url; im.alt = ''; im.style.cssText = 'width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0';
+          var x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.title = '사진 빼기';
+          x.style.cssText = 'position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:#dc2626;color:#fff;cursor:pointer;line-height:1';
+          x.addEventListener('click', function(){ cfKeep = cfKeep.filter(function(q){ return q.fileId !== p.fileId; }); renderKeep(); });
+          w.appendChild(im); w.appendChild(x); box.appendChild(w);
+        });
+      }
       function fillForm(c){
         $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
-        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || '';
+        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || ''; $('cf-home').value = c.homepage || ''; cfKeep = (c.photos || []).slice(); renderKeep();
         $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       function resetForm(){
-        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = '';
+        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = ''; $('cf-home').value = ''; $('cf-photos').value = ''; cfKeep = []; renderKeep();
       }
       function card(c){
-        var box = document.createElement('div'); box.style.cssText = 'border-bottom:1px solid #e2e8f0;padding:10px 4px';
+        var outer = document.createElement('div'); outer.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding:10px 4px';
+        var box = document.createElement('div'); box.style.cssText = 'flex:1 1 220px;min-width:0';
         var t = document.createElement('strong'); t.textContent = c.name + ' 교회';
         var s = document.createElement('div'); s.className = 'muted'; s.style.fontSize = '.9rem';
         s.textContent = [c.denom, c.region, c.pastor].filter(Boolean).join(' · ');
@@ -1776,7 +1801,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           });
           box.appendChild(e); box.appendChild(d);
         }
-        return box;
+        if (c.homepage) {
+          var hp = document.createElement('a'); hp.href = c.homepage; hp.target = '_blank'; hp.rel = 'noopener';
+          hp.style.cssText = 'display:inline-block;margin-top:4px;font-size:.9rem;color:#1d4ed8;word-break:break-all';
+          hp.textContent = '홈페이지: ' + c.homepage;
+          box.appendChild(hp);
+        }
+        outer.appendChild(box);
+        if (c.photos && c.photos.length) {
+          var strip = document.createElement('div');
+          strip.style.cssText = 'flex:1 1 260px;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:4px';
+          c.photos.forEach(function(p){
+            var a = document.createElement('a'); a.href = 'https://drive.google.com/file/d/' + p.fileId + '/view'; a.target = '_blank'; a.rel = 'noopener';
+            a.style.cssText = 'flex:0 0 calc(33.33% - 4px);scroll-snap-align:start';
+            var im = document.createElement('img'); im.src = p.url; im.alt = c.name + ' 교회 사진'; im.loading = 'lazy';
+            im.style.cssText = 'width:100%;height:120px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block';
+            a.appendChild(im); strip.appendChild(a);
+          });
+          outer.appendChild(strip);
+        }
+        return outer;
       }
       function gbtn(label, fn, primary){
         var b = document.createElement('button'); b.type = 'button';
@@ -1990,9 +2034,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var msg = e.target.querySelector('.msg'), ss = sess();
         if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
         msg.style.color = 'var(--muted)'; msg.textContent = '저장하는 중입니다...';
-        post({ action: 'church_save', token: ss.token, id: $('cf-id').value,
+        var cfFiles = Array.prototype.slice.call($('cf-photos').files);
+        Promise.all(cfFiles.map(function(f){ return cfToBase64(f).then(function(b){ return { fileData: b, fileType: f.type, fileName: f.name }; }); })).then(function(files){
+        return post({ action: 'church_save', token: ss.token, id: $('cf-id').value, homepage: $('cf-home').value.trim(), keepPhotos: cfKeep.map(function(p){ return p.fileId; }), files: files,
           name: $('cf-name').value.trim(), denom: $('cf-denom').value.trim(),
-          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() })
+          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() }); })
         .then(function(out){
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
