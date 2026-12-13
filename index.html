@@ -532,6 +532,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       return wrap;
     }
     window.noticePhotos = noticePhotos;
+    function noticeFilesOf(input){
+      var list = Array.prototype.slice.call((input && input.files) || []);
+      return Promise.all(list.map(function(f){
+        return new Promise(function(res, rej){
+          var rd = new FileReader();
+          rd.onload = function(){ res({ fileData: String(rd.result).split(',')[1], fileType: f.type, fileName: f.name }); };
+          rd.onerror = function(){ rej(new Error('사진을 읽지 못했습니다')); };
+          rd.readAsDataURL(f);
+        });
+      }));
+    }
     function draw(){
       var ns0 = getSession();
       var list = document.getElementById('notice-list');
@@ -599,11 +610,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
             save.addEventListener('click', function(){
               var t = ti.value.trim();
               if (!t) { alert('제목을 적어 주세요.'); return; }
-              postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
+              noticeFilesOf(nf).then(function(files){
+                postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value, files: files }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
+              });
             });
             cancel.addEventListener('click', function(){ box.remove(); });
             row.append(save, cancel);
-            box.append(ti, ta, row);
+            var nf = document.createElement('input'); nf.type = 'file'; nf.accept = 'image/*'; nf.multiple = true; nf.style.cssText = 'font-size:.9rem';
+            var nfHint = document.createElement('div'); nfHint.className = 'muted'; nfHint.style.cssText = 'font-size:.85rem'; nfHint.textContent = '사진을 더 넣으려면 골라 주세요 (기존 사진은 그대로 남습니다)';
+            box.append(ti, ta, nfHint, nf, row);
             li.appendChild(box);
             ti.focus();
           });
