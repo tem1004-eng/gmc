@@ -270,6 +270,8 @@
   body.pane-view .hero-title{display:none}
   body.pane-view .hero-viewers{display:none}
   body:not(.logged-in) .need-login{display:none!important}
+  .detail-btn{background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important}
+  .detail-btn:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
   body.pane-view .list-row{display:none}
@@ -1004,42 +1006,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
     <h2 class="reveal">주요사업 · 행사</h2>
-    <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
-    <p class="muted reveal" style="margin:0 0 8px;color:#1d4ed8">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
-    <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
-      <p id="svc-day" style="margin:0;font-weight:800;color:#1d4ed8">달력에서 날짜를 누르면 그 날짜로 행사를 적을 수 있습니다.</p>
-      <input class="f-title" maxlength="120" placeholder="행사 제목" required>
-      <div class="row">
-        <input class="f-link" maxlength="500" placeholder="자세한 안내 주소 (선택)">
-      </div>
-      <div class="row">
-        <input class="f-date" type="date" title="행사 날짜 (달력에 표시됩니다)">
-        <input class="f-time" type="time" title="행사 시간">
-      </div>
-      <div class="row">
-        <select class="f-dept" title="주최 기관·단체">
-          <option value="구미시기독교총연합회 (본회)">구미시기독교총연합회 (본회)</option>
-          <option value="구미시기독교교역자연합회">구미시기독교교역자연합회</option>
-          <option value="구미시장로총연합회">구미시장로총연합회</option>
-          <option value="구미시기독교평신도연합회">구미시기독교평신도연합회</option>
-          <option value="구미시기독교여성연합회">구미시기독교여성연합회</option>
-          <option value="구미시기독교연합회관 운영이사회">구미시기독교연합회관 운영이사회</option>
-          <option value="구미시기독교청년·청소년연합회">구미시기독교청년·청소년연합회</option>
-          <option value="구미시기독복지위원회">구미시기독복지위원회</option>
-          <option value="구미시기독교 문화역사관건립추진위원회">구미시기독교 문화역사관건립추진위원회</option>
-          <option value="구미시기독교 이단사이비대책위원회">구미시기독교 이단사이비대책위원회</option>
-          <option value="구미시군선교위원회">구미시군선교위원회</option>
-          <option value="구미시 성시화운동본부">구미시 성시화운동본부</option>
-          <option value="__etc">기타 (직접 입력)</option>
-        </select>
-        <input class="f-dept-etc" maxlength="40" placeholder="기관·단체 이름" style="display:none">
-      </div>
-      <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#1c2433"><input class="f-notice" type="checkbox" style="width:auto"> 공지 게시판에도 등록</label>
-      <input class="f-file" type="file" accept="image/*" multiple>
-      <textarea class="f-body" maxlength="5000" placeholder="행사 내용 · 장소 (선택)"></textarea>
-      <div><button class="btn" type="submit">행사 안내 올리기</button></div>
-      <div class="msg"></div>
-    </form>
     <div class="term-tabs reveal d1" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px">
       <button class="btn term-btn" data-term="36" type="button" style="margin:0;font-weight:800">2026년</button>
       <button class="btn term-btn ghost" data-term="37" type="button" style="margin:0;font-weight:800">2027년</button>
@@ -1065,7 +1031,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       var EVENTS = [{"d": "2025-01-15", "t": "07:30", "title": "양평해장국 구기총", "memo": ""}, {"d": "2025-02-26", "t": "07:00", "title": "구기총 실무임원모임", "memo": ""}, {"d": "2025-03-25", "t": "12:00", "title": "구기총 포스타 기총사무실로", "memo": ""}, {"d": "2025-04-04", "t": "11:30", "title": "구기총 노회장단 모임식사", "memo": ""}, {"d": "2025-04-11", "t": "07:30", "title": "구기총 전체 모임", "memo": ""}, {"d": "2025-04-11", "t": "15:00", "title": "구기총 인터뷰", "memo": ""}, {"d": "2025-04-16", "t": "07:30", "title": "구기총 형곡동", "memo": ""}, {"d": "2025-04-23", "t": "13:00", "title": "구기총 교회 광고비 연락 기총 밴드참고", "memo": ""}, {"d": "2025-08-08", "t": "07:30", "title": "구기총", "memo": ""}, {"d": "2026-07-10", "t": "07:00", "title": "구기총 임원", "memo": ""}, {"d": "2026-09-03", "t": "07:00", "title": "구기총모임 형곡", "memo": ""}, {"d": "2026-12-03", "t": "07:00", "title": "양평해장국 구기총", "memo": "신임원 조각, 내년 부활절 장소와 강사"}, {"d": "2026-12-08", "t": "11:00", "title": "구기총총회 푸른교회", "memo": "제33회 정기총회"}, {"d": "2026-11-21", "t": "", "title": "[교역자연합회] 제36회 정기총회", "memo": "구미푸른교회", "status": "done"}, {"d": "2027-11-21", "t": "", "title": "[예정] [교역자연합회] 제36회 정기총회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2025-10-11", "t": "", "title": "[장로연합회] 제41회 정기총회", "memo": "송도교회예배당", "status": "done"}, {"d": "2025-10-16", "t": "", "title": "[장로연합회] 실무위원 및 부회장회의", "memo": "강변하우스", "status": "done"}, {"d": "2025-10-30", "t": "", "title": "[장로연합회] 전체임원회의 (예산·사업계획 확정)", "memo": "강변하우스", "status": "done"}, {"d": "2025-11-23", "t": "", "title": "[장로연합회] 성탄트리 점등예배", "memo": "구미역광장 및 분수공원", "status": "done"}, {"d": "2025-11-24", "t": "", "title": "[장로연합회] 극동방송 인터뷰", "memo": "극동방송국 구미지사", "status": "done"}, {"d": "2025-12-12", "t": "", "title": "[장로연합회] 성탄트리 단전사고 대책", "memo": "제주성가든", "status": "done"}, {"d": "2026-01-13", "t": "", "title": "[장로연합회] 실무회의", "memo": "금오옥", "status": "done"}, {"d": "2027-01-13", "t": "", "title": "[예정] [장로연합회] 실무회의", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-02-05", "t": "", "title": "[장로연합회] 실무회의 (신년교례회 준비)", "memo": "강변하우스", "status": "done"}, {"d": "2027-02-05", "t": "", "title": "[예정] [장로연합회] 실무회의 (신년교례회 준비)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-02-14", "t": "", "title": "[장로연합회] 신년교례회 개최", "memo": "호텔금오산", "status": "done"}, {"d": "2027-02-14", "t": "", "title": "[예정] [장로연합회] 신년교례회 개최", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-02-23", "t": "", "title": "[장로연합회] 실무회의 (월례회 준비)", "memo": "평양면옥", "status": "done"}, {"d": "2027-02-23", "t": "", "title": "[예정] [장로연합회] 실무회의 (월례회 준비)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-03-10", "t": "", "title": "[장로연합회] 실무회의 (미자립교회 지원)", "memo": "강변하우스", "status": "done"}, {"d": "2027-03-10", "t": "", "title": "[예정] [장로연합회] 실무회의 (미자립교회 지원)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-03-28", "t": "", "title": "[장로연합회] 1차 군선교 (낙동강부대 방문)", "memo": "낙동강부대", "status": "done"}, {"d": "2027-03-28", "t": "", "title": "[예정] [장로연합회] 1차 군선교 (낙동강부대 방문)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-04-09", "t": "", "title": "[장로연합회] 미자립교회 후원금 전달", "memo": "8개 교회", "status": "done"}, {"d": "2027-04-09", "t": "", "title": "[예정] [장로연합회] 미자립교회 후원금 전달", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-04-21", "t": "", "title": "[장로연합회] 단체 후원금 전달", "memo": "2개 기관", "status": "done"}, {"d": "2027-04-21", "t": "", "title": "[예정] [장로연합회] 단체 후원금 전달", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-04-25", "t": "", "title": "[장로연합회] 상반기 회원 단합대회", "memo": "금오산", "status": "done"}, {"d": "2027-04-25", "t": "", "title": "[예정] [장로연합회] 상반기 회원 단합대회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-05-15", "t": "", "title": "[장로연합회] 실무임원회의", "memo": "평양면옥", "status": "done"}, {"d": "2027-05-15", "t": "", "title": "[예정] [장로연합회] 실무임원회의", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-05-28", "t": "", "title": "[장로연합회] 월례회", "memo": "양무리교회", "status": "done"}, {"d": "2027-05-28", "t": "", "title": "[예정] [장로연합회] 월례회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-06-27", "t": "", "title": "[장로연합회] 6.3 지방선거 당선자 모임", "memo": "호텔금오산", "status": "done"}, {"d": "2027-06-27", "t": "", "title": "[예정] [장로연합회] 6.3 지방선거 당선자 모임", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-07-11", "t": "", "title": "[장로연합회] 2차 군선교 (후반기)", "memo": "낙동강부대", "status": "done"}, {"d": "2027-07-11", "t": "", "title": "[예정] [장로연합회] 2차 군선교 (후반기)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-08-27", "t": "", "title": "[장로연합회] 월례회 개최", "memo": "구미사랑의교회", "status": "done"}, {"d": "2027-08-27", "t": "", "title": "[예정] [장로연합회] 월례회 개최", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-19", "t": "", "title": "[장로연합회] 회원 단합대회 (가족)", "memo": "울산대왕암", "status": "done"}, {"d": "2027-09-19", "t": "", "title": "[예정] [장로연합회] 회원 단합대회 (가족)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-21", "t": "", "title": "[장로연합회] 임원회의", "memo": "싱글벙글 신평점", "status": "done"}, {"d": "2027-09-21", "t": "", "title": "[예정] [장로연합회] 임원회의", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-28", "t": "", "title": "[장로연합회] 감사 실시", "memo": "가족족발 신평점", "status": "done"}, {"d": "2027-09-28", "t": "", "title": "[예정] [장로연합회] 감사 실시", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-05-12", "t": "", "title": "[평신도연합회] 체육대회 평가회", "memo": "쿠우쿠우", "status": "done"}, {"d": "2027-05-12", "t": "", "title": "[예정] [평신도연합회] 체육대회 평가회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-05-26", "t": "", "title": "[평신도연합회] 실무임원회 (찬양합창제 준비)", "memo": "상모농가쌈밥", "status": "done"}, {"d": "2027-05-26", "t": "", "title": "[예정] [평신도연합회] 실무임원회 (찬양합창제 준비)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-06-25", "t": "19:00", "title": "[평신도연합회] 2차 월례회", "memo": "고아읍 칸의밥상 2층", "status": "done"}, {"d": "2027-06-25", "t": "19:00", "title": "[예정] [평신도연합회] 2차 월례회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-08-06", "t": "18:30", "title": "[평신도연합회] 실무임원회 (찬양합창제 준비)", "memo": "백산식육식당", "status": "done"}, {"d": "2027-08-06", "t": "18:30", "title": "[예정] [평신도연합회] 실무임원회 (찬양합창제 준비)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-08-13", "t": "18:30", "title": "[평신도연합회] 찬양합창제 1차 지휘자 모임", "memo": "구미제일교회 2층 카페", "status": "done"}, {"d": "2027-08-13", "t": "18:30", "title": "[예정] [평신도연합회] 찬양합창제 1차 지휘자 모임", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-08", "t": "19:00", "title": "[평신도연합회] 3차 월례회", "memo": "구미명성교회", "status": "done"}, {"d": "2027-09-08", "t": "19:00", "title": "[예정] [평신도연합회] 3차 월례회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-10-01", "t": "18:30", "title": "[평신도연합회] 찬양합창제 2차 지휘자 모임", "memo": "곤자곤자", "status": "done"}, {"d": "2027-10-01", "t": "18:30", "title": "[예정] [평신도연합회] 찬양합창제 2차 지휘자 모임", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-10-13", "t": "18:30", "title": "[평신도연합회] 부회장 및 실무임원 간담회", "memo": "샤브20", "status": "done"}, {"d": "2027-10-13", "t": "18:30", "title": "[예정] [평신도연합회] 부회장 및 실무임원 간담회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-10-31", "t": "16:00", "title": "[평신도연합회] 구미시민합창제", "memo": "구미제일교회", "status": "done"}, {"d": "2027-10-31", "t": "16:00", "title": "[예정] [평신도연합회] 구미시민합창제", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-10-09", "t": "", "title": "[복지위원회] 원데이 기독역사탐방", "memo": "진해해양공원 · 주기철목사 기념관", "status": "done"}, {"d": "2027-10-09", "t": "", "title": "[예정] [복지위원회] 원데이 기독역사탐방", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-11-27", "t": "12:00", "title": "[복지위원회] 복지 종사자 위로연 및 총회", "memo": "구미시", "status": "done"}, {"d": "2027-11-27", "t": "12:00", "title": "[예정] [복지위원회] 복지 종사자 위로연 및 총회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-06", "t": "15:00", "title": "[이단사이비대책위원회] 이단사이비대책 세미나", "memo": "구미송정교회당", "status": "done"}, {"d": "2027-09-06", "t": "15:00", "title": "[예정] [이단사이비대책위원회] 이단사이비대책 세미나", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2025-01-18", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미송정교회", "status": "done"}, {"d": "2025-03-10", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미성은교회", "status": "done"}, {"d": "2025-05-23", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미제일교회", "status": "done"}, {"d": "2025-06-22", "t": "", "title": "[성시화운동본부] 6.25 구국기도회", "memo": "구미상모교회", "status": "done"}, {"d": "2025-11-21", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미강동교회", "status": "done"}, {"d": "2026-01-23", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미상모교회", "status": "done"}, {"d": "2027-01-23", "t": "", "title": "[예정] [성시화운동본부] 조찬기도회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-04-24", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "선산제일교회", "status": "done"}, {"d": "2027-04-24", "t": "", "title": "[예정] [성시화운동본부] 조찬기도회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-06-21", "t": "", "title": "[성시화운동본부] 6.25 구국기도회", "memo": "구미시민교회", "status": "done"}, {"d": "2027-06-21", "t": "", "title": "[예정] [성시화운동본부] 6.25 구국기도회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-09-18", "t": "", "title": "[성시화운동본부] 조찬기도회", "memo": "구미제일감리교회", "status": "done"}, {"d": "2027-09-18", "t": "", "title": "[예정] [성시화운동본부] 조찬기도회", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}, {"d": "2026-11-20", "t": "", "title": "[성시화운동본부] 조찬기도회 (총회)", "memo": "구미시민교회", "status": "done"}, {"d": "2027-11-20", "t": "", "title": "[예정] [성시화운동본부] 조찬기도회 (총회)", "memo": "2027년 예정 · 날짜는 변경될 수 있습니다", "status": "plan"}];
       // 구글 캘린더의 '구기총' 일정은 아래에서 불러옵니다
       var cur = new Date(2026, 11, 1);
-      function calEvents(){ return EVENTS.concat(window.SERVICE_EVENTS||[]); }
+      // 같은 날짜·같은 제목은 한 번만 보여 줍니다 (띄어쓰기·'(예정)' 표시는 무시)
+      function calEvents(){
+        var seen = {}, out = [];
+        EVENTS.concat(window.SERVICE_EVENTS||[]).forEach(function(e){
+          var key = e.d + '|' + String(e.title || '').replace(/\s+/g,'').replace(/^\(예정\)/,'').replace(/^\[예정\]/,'');
+          if (seen[key]) {
+            if (!seen[key].t && e.t) seen[key].t = e.t;
+            return;
+          }
+          seen[key] = e; out.push(e);
+        });
+        return out;
+      }
       var DOW = ['일','월','화','수','목','금','토'];
       function pad(n){return (n<10?'0':'')+n;}
       function key(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
@@ -1287,6 +1265,44 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       if (first27) first27.click();
     })();
     </script>
+    <div class="reveal" style="margin-top:24px">
+    <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
+    <p class="muted reveal" style="margin:0 0 8px;color:#1d4ed8">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
+    <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
+      <p id="svc-day" style="margin:0;font-weight:800;color:#1d4ed8">달력에서 날짜를 누르면 그 날짜로 행사를 적을 수 있습니다.</p>
+      <input class="f-title" maxlength="120" placeholder="행사 제목" required>
+      <div class="row">
+        <input class="f-link" maxlength="500" placeholder="자세한 안내 주소 (선택)">
+      </div>
+      <div class="row">
+        <input class="f-date" type="date" title="행사 날짜 (달력에 표시됩니다)">
+        <input class="f-time" type="time" title="행사 시간">
+      </div>
+      <div class="row">
+        <select class="f-dept" title="주최 기관·단체">
+          <option value="구미시기독교총연합회 (본회)">구미시기독교총연합회 (본회)</option>
+          <option value="구미시기독교교역자연합회">구미시기독교교역자연합회</option>
+          <option value="구미시장로총연합회">구미시장로총연합회</option>
+          <option value="구미시기독교평신도연합회">구미시기독교평신도연합회</option>
+          <option value="구미시기독교여성연합회">구미시기독교여성연합회</option>
+          <option value="구미시기독교연합회관 운영이사회">구미시기독교연합회관 운영이사회</option>
+          <option value="구미시기독교청년·청소년연합회">구미시기독교청년·청소년연합회</option>
+          <option value="구미시기독복지위원회">구미시기독복지위원회</option>
+          <option value="구미시기독교 문화역사관건립추진위원회">구미시기독교 문화역사관건립추진위원회</option>
+          <option value="구미시기독교 이단사이비대책위원회">구미시기독교 이단사이비대책위원회</option>
+          <option value="구미시군선교위원회">구미시군선교위원회</option>
+          <option value="구미시 성시화운동본부">구미시 성시화운동본부</option>
+          <option value="__etc">기타 (직접 입력)</option>
+        </select>
+        <input class="f-dept-etc" maxlength="40" placeholder="기관·단체 이름" style="display:none">
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:700;color:#1c2433"><input class="f-notice" type="checkbox" style="width:auto"> 공지 게시판에도 등록</label>
+      <input class="f-file" type="file" accept="image/*" multiple>
+      <textarea class="f-body" maxlength="5000" placeholder="행사 내용 · 장소 (선택)"></textarea>
+      <div><button class="btn" type="submit">행사 안내 올리기</button></div>
+      <div class="msg"></div>
+    </form>
+    </div>
   </div>
 </div>
 </div>
