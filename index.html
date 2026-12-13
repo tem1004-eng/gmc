@@ -299,8 +299,11 @@
   .nc-row .nc-photos{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;margin-top:6px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
   .nc-photos a{display:block;flex:0 0 auto;scroll-snap-align:start}
   .nc-photos img{height:90px;width:100%;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
-  .nb-photo{display:block;margin-bottom:6px}
-  .nb-photo img{width:100%;height:80px;object-fit:cover;border-radius:10px;display:block}
+  .nb-row{display:flex;gap:10px;align-items:flex-start}
+  .nb-text{flex:1 1 0;min-width:0}
+  .nb-photo{flex:0 0 40%;max-width:150px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:146px;margin:0;scroll-snap-type:y mandatory;scrollbar-width:thin}
+  .nb-photo a{display:block;flex:0 0 auto;scroll-snap-align:start}
+  .nb-photo img{width:100%;height:68px;object-fit:cover;border-radius:8px;border:1px solid #facc15;display:block}
   @media (max-width:700px){ #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} .notice-arrow{display:none!important} .notice-all #notice-list .notice-card{flex-basis:100%} }
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
@@ -2963,12 +2966,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         h4.style.margin = '0 0 4px';
         h4.style.fontSize = '.9rem';
         const hp = window.noticePhotos ? window.noticePhotos(n, 'nb-photo') : null;
-        if (hp) box.appendChild(hp);
         const p = document.createElement('p'); p.textContent = n.body || '';
         p.style.margin = '0';
         p.style.fontSize = '.8rem';
         p.style.overflow = 'hidden';
-        box.append(h4, p);
+        if (hp) {
+          const row = document.createElement('div'); row.className = 'nb-row';
+          const txt = document.createElement('div'); txt.className = 'nb-text';
+          txt.append(h4, p);
+          row.append(txt, hp);
+          box.appendChild(row);
+        } else {
+          box.append(h4, p);
+        }
         art.appendChild(box);
       });
       w.appendChild(art);
