@@ -272,6 +272,16 @@
   body:not(.logged-in) .need-login{display:none!important}
   .detail-btn{background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important}
   .detail-btn:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
+  #notice-list{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 2px 14px!important;scrollbar-width:thin}
+  #notice-list .notice-card{flex:0 0 280px;scroll-snap-align:start;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;box-shadow:0 8px 18px -10px rgba(28,36,51,.35);display:flex;flex-direction:column}
+  #notice-list .notice-card .nc-body{white-space:pre-wrap;color:#2d3748;font-size:.95rem;margin-top:6px}
+  #notice-pager{display:none!important}
+  .nc-photos{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .nc-photos a{flex:0 0 auto;display:block}
+  .nc-photos img{height:120px;width:auto;max-width:200px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
+  .nb-photo{display:block;margin-bottom:6px}
+  .nb-photo img{width:100%;height:80px;object-fit:cover;border-radius:10px;display:block}
+  @media (max-width:700px){ #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} }
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
   body.pane-view .list-row{display:none}
@@ -448,11 +458,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <p id="notice-guest" class="muted" style="display:none;margin:4px 0">회원으로 로그인하시면 공지를 볼 수 있습니다.</p>
       <ul id="notice-list" style="list-style:none;margin:0;padding:0"></ul>
       <div id="notice-pager" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap"></div>
+      <div id="notice-slide-bar" style="display:none;max-width:420px;margin:4px auto 0">
+        <input id="notice-slider" type="range" min="0" max="100" value="0" step="1" aria-label="공지 좌우로 넘기기" style="width:100%;accent-color:#2563eb;cursor:pointer">
+      </div>
       <div id="notice-write" style="display:none;margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px">
         <h3 style="margin:0 0 8px;font-size:1rem;color:#1c2433">공지 올리기 <span class="muted" style="font-size:.85rem">(회장·사무총장·총무·서기)</span></h3>
         <form class="write" id="form-notice" data-board="notice">
           <input class="f-title" maxlength="120" placeholder="공지 제목" required>
           <textarea class="f-body" maxlength="5000" placeholder="공지 내용"></textarea>
+          <input class="f-file" type="file" accept="image/*" multiple>
           <div><button class="btn" type="submit">공지 올리기</button></div>
           <div class="msg"></div>
         </form>
@@ -461,9 +475,22 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   </section>
   <script>
   (function(){
-    var PAGE = 7, page = 1, rows = [];
+    var PAGE = 1000, page = 1, rows = [];
     function getSession(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
     function fmt(ms){ var d = new Date(Number(ms)); return isNaN(d) ? '' : d.toLocaleDateString('ko-KR'); }
+    function noticePhotos(n, cls){
+      var arr = []; try { arr = JSON.parse(n.photos || '[]'); } catch (e) {}
+      arr = (arr || []).filter(function(p){ return p && p.fileUrl && String(p.fileType || '').indexOf('image/') === 0; });
+      if (!arr.length) return null;
+      var wrap = document.createElement('div'); wrap.className = cls;
+      arr.forEach(function(p){
+        var a = document.createElement('a'); a.href = 'https://drive.google.com/file/d/' + p.fileId + '/view'; a.target = '_blank'; a.rel = 'noopener';
+        var im = document.createElement('img'); im.src = p.fileUrl; im.alt = p.fileName || n.title || '공지 사진'; im.loading = 'lazy';
+        a.appendChild(im); wrap.appendChild(a);
+      });
+      return wrap;
+    }
+    window.noticePhotos = noticePhotos;
     function draw(){
       var list = document.getElementById('notice-list');
       var pager = document.getElementById('notice-pager');
@@ -479,17 +506,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       part.forEach(function(n){
         var li = document.createElement('li');
-        li.style.cssText = 'border-top:1px solid #e2e8f0;padding:10px 4px';
+        li.className = 'notice-card';
         var t = document.createElement('div');
-        t.style.cssText = 'font-weight:700;color:#1c2433';
+        t.style.cssText = 'font-weight:700;color:#1c2433;font-size:1.02rem;line-height:1.4';
         t.textContent = n.title;
         var m = document.createElement('div');
         m.style.cssText = 'color:#5b6578;font-size:.85rem;margin-top:2px';
         m.textContent = n.author || '';
         var b = document.createElement('div');
-        b.style.cssText = 'color:#2d3748;font-size:.95rem;margin-top:4px;white-space:pre-wrap';
+        b.className = 'nc-body';
         b.textContent = n.body || '';
-        li.append(t, m, b);
+        var phs = noticePhotos(n, 'nc-photos');
+        li.append(t, m);
+        if (phs) li.appendChild(phs);
+        li.appendChild(b);
         var ns = getSession();
         var canEditN = !!ns && (ns.role === 'super' || ns.role === 'church' || (ns.role === 'member' && n.author === ns.name));
         if (canEditN) {
@@ -556,7 +586,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         for (var i = 1; i <= total; i++) pager.appendChild(btn(String(i), i, false, i === page));
         pager.appendChild(btn('다음 ›', page + 1, page >= total, false));
       }
+      syncSlide();
     }
+    var listEl = document.getElementById('notice-list');
+    var slideEl = document.getElementById('notice-slider');
+    var slideBar = document.getElementById('notice-slide-bar');
+    function slideMax(){ return listEl.scrollWidth - listEl.clientWidth; }
+    function syncSlide(){
+      var max = slideMax();
+      slideBar.style.display = max > 2 ? '' : 'none';
+      slideEl.value = max > 0 ? Math.round(listEl.scrollLeft / max * 100) : 0;
+    }
+    slideEl.addEventListener('input', function(){ listEl.scrollLeft = Number(slideEl.value) / 100 * slideMax(); });
+    listEl.addEventListener('scroll', syncSlide, { passive: true });
+    window.addEventListener('resize', syncSlide);
     var DEPT_LIST = ['구미시기독교총연합회 (본회)','구미시기독교교역자연합회','구미시장로총연합회','구미시기독교평신도연합회','구미시기독교여성연합회','구미시기독교연합회관 운영이사회','구미시기독교청년·청소년연합회','구미시기독복지위원회','구미시기독교 문화역사관건립추진위원회','구미시기독교 이단사이비대책위원회','구미시군선교위원회','구미시 성시화운동본부'];
     function postJson(body){
       var ss = getSession();
@@ -645,14 +688,25 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       msg.style.color = 'var(--muted)';
       if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
       msg.textContent = '등록 중입니다...';
-      fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'create', board: 'notice', token: ss.token,
-          title: form.querySelector('.f-title').value.trim(),
-          body: form.querySelector('.f-body').value
-        })
+      var nFiles = Array.prototype.slice.call((form.querySelector('.f-file') || {}).files || []);
+      Promise.all(nFiles.map(function(f){
+        return new Promise(function(res, rej){
+          var rd = new FileReader();
+          rd.onload = function(){ res({ fileData: String(rd.result).split(',')[1], fileType: f.type, fileName: f.name }); };
+          rd.onerror = function(){ rej(new Error('사진을 읽지 못했습니다')); };
+          rd.readAsDataURL(f);
+        });
+      })).then(function(files){
+        return fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'create', board: 'notice', token: ss.token,
+            title: form.querySelector('.f-title').value.trim(),
+            body: form.querySelector('.f-body').value,
+            files: files
+          })
+        });
       }).then(function(r){ return r.json(); }).then(function(out){
         if (!out.ok) throw new Error(out.error || '등록하지 못했습니다');
         msg.style.color = 'var(--green)';
@@ -2836,6 +2890,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + n.title;
         h4.style.margin = '0 0 4px';
         h4.style.fontSize = '.9rem';
+        const hp = window.noticePhotos ? window.noticePhotos(n, 'nb-photo') : null;
+        if (hp) box.appendChild(hp);
         const p = document.createElement('p'); p.textContent = n.body || '';
         p.style.margin = '0';
         p.style.fontSize = '.8rem';
