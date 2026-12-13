@@ -297,7 +297,9 @@
   .nc-row{display:flex;gap:12px;align-items:flex-start}
   .nc-row .nc-body{flex:1 1 0;min-width:0;margin-top:6px}
   .nc-row .nc-photos{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;margin-top:6px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
-  .nc-photos a{display:block;flex:0 0 auto;scroll-snap-align:start}
+  .nc-photos a{display:block;flex:0 0 auto;scroll-snap-align:start;position:relative}
+  .nc-del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;line-height:1;padding:0;z-index:2;font-family:inherit;font-size:14px}
+  .nc-del:hover{background:#b91c1c}
   .nc-photos img{height:90px;width:100%;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
   .nb-row{display:flex;gap:10px;align-items:flex-start}
   .nb-text{flex:1 1 0;min-width:0}
@@ -531,6 +533,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     }
     window.noticePhotos = noticePhotos;
     function draw(){
+      var ns0 = getSession();
       var list = document.getElementById('notice-list');
       var pager = document.getElementById('notice-pager');
       var total = Math.max(1, Math.ceil(rows.length / PAGE));
@@ -556,6 +559,20 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         b.className = 'nc-body';
         b.textContent = n.body || '';
         var phs = noticePhotos(n, 'nc-photos');
+        var adminNow = !!ns0 && (ns0.role === 'super' || ns0.role === 'church');
+        if (phs && adminNow) {
+          phs.querySelectorAll('a').forEach(function(a, idx){
+            var pinfo = (function(){ try { return JSON.parse(n.photos || '[]').filter(function(q){ return q && q.fileUrl && String(q.fileType || '').indexOf('image/') === 0; })[idx]; } catch (e) { return null; } })();
+            if (!pinfo) return;
+            var del = document.createElement('button'); del.type = 'button'; del.className = 'nc-del'; del.textContent = '×'; del.title = '사진 빼기';
+            del.addEventListener('click', function(e){
+              e.preventDefault(); e.stopPropagation();
+              if (!confirm('이 사진을 공지에서 뺄까요?')) return;
+              postNotice({ action: 'update', board: 'notice', id: n.id, title: n.title, body: n.body || '', removePhotos: [pinfo.fileId] }, function(){ window.loadNotices(); });
+            });
+            a.appendChild(del);
+          });
+        }
         li.append(t, m);
         if (phs) {
           var row = document.createElement('div'); row.className = 'nc-row';
