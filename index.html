@@ -273,9 +273,27 @@
   .detail-btn{background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important}
   .detail-btn:hover{background:#1d4ed8!important;border-color:#1d4ed8!important}
   #notice-list{display:flex!important;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 2px 14px!important;scrollbar-width:thin}
-  #notice-list .notice-card{flex:0 0 400px;scroll-snap-align:start;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;box-shadow:0 8px 18px -10px rgba(28,36,51,.35);display:flex;flex-direction:column}
+  #notice-list .notice-card{flex:0 0 380px;scroll-snap-align:start;box-sizing:border-box;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px 18px;box-shadow:0 8px 18px -10px rgba(28,36,51,.35);display:flex;flex-direction:column}
   #notice-list .notice-card .nc-body{white-space:pre-wrap;color:#2d3748;font-size:.95rem;margin-top:6px}
   #notice-pager{display:none!important}
+  .notice-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:46px;height:46px;border-radius:50%;border:1px solid #c7d2fe;background:#fff;color:#1e3a5f;font-size:1.8rem;line-height:1;cursor:pointer;box-shadow:0 6px 14px -6px rgba(30,58,95,.5);padding:0;font-family:inherit}
+  .notice-arrow:hover{background:#eef2ff}
+  .notice-arrow:disabled{opacity:.35;cursor:default;background:#fff}
+  #notice-prev{left:-10px}
+  #notice-next{right:-10px}
+  #notice-slider{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;cursor:pointer;margin:0}
+  #notice-slider:focus{outline:none}
+  #notice-slider::-webkit-slider-runnable-track{height:16px;border-radius:999px;background:#dbe4ff;border:1px solid #93c5fd}
+  #notice-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:36px;height:36px;border-radius:50%;background:#2563eb;border:4px solid #fff;box-shadow:0 2px 8px rgba(30,58,95,.45);margin-top:-11px;cursor:grab}
+  #notice-slider:active::-webkit-slider-thumb{cursor:grabbing;background:#1d4ed8}
+  #notice-slider::-moz-range-track{height:16px;border-radius:999px;background:#dbe4ff;border:1px solid #93c5fd}
+  #notice-slider::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:#2563eb;border:4px solid #fff;box-shadow:0 2px 8px rgba(30,58,95,.45);cursor:grab}
+  .notice-all{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+  .notice-all[hidden]{display:none!important}
+  .notice-all-inner{background:#fff;border-radius:18px;padding:18px 20px;width:min(1280px,100%);max-height:90vh;overflow-y:auto;box-sizing:border-box;box-shadow:0 24px 50px -20px rgba(0,0,0,.5)}
+  .notice-all #notice-list{flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none!important;padding:0!important;gap:14px!important}
+  .notice-all #notice-list .notice-card{flex:0 0 calc((100% - 28px) / 3)}
+  .notice-all .notice-arrow,.notice-all #notice-slide-bar{display:none!important}
   .nc-row{display:flex;gap:12px;align-items:flex-start}
   .nc-row .nc-body{flex:1 1 0;min-width:0;margin-top:6px}
   .nc-row .nc-photos{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;margin-top:6px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
@@ -283,7 +301,7 @@
   .nc-photos img{height:90px;width:100%;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;display:block}
   .nb-photo{display:block;margin-bottom:6px}
   .nb-photo img{width:100%;height:80px;object-fit:cover;border-radius:10px;display:block}
-  @media (max-width:700px){ #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} }
+  @media (max-width:700px){ #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} .notice-arrow{display:none!important} .notice-all #notice-list .notice-card{flex-basis:100%} }
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
   body.pane-view .list-row{display:none}
@@ -454,14 +472,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   <div class="scroll-hint" aria-hidden="true"></div>
 </div>
 
-  <section class="notice-board" style="position:relative;z-index:1;max-width:980px;margin:24px auto 0;padding:0 18px">
+  <section class="notice-board" style="position:relative;z-index:1;max-width:1280px;margin:24px auto 0;padding:0 18px">
     <div style="background:#fff;border-radius:16px;border:1px solid #e2e8f0;padding:16px 18px;box-shadow:0 10px 24px -18px rgba(28,36,51,.35)">
-      <h2 style="margin:0 0 10px;font-size:1.3rem;color:#1c2433">공지게시판</h2>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px">
+        <h2 style="margin:0;font-size:1.3rem;color:#1c2433">공지게시판</h2>
+        <button class="btn" id="notice-all-btn" type="button" style="margin:0">공지 전체보기</button>
+      </div>
       <p id="notice-guest" class="muted" style="display:none;margin:4px 0">회원으로 로그인하시면 공지를 볼 수 있습니다.</p>
-      <ul id="notice-list" style="list-style:none;margin:0;padding:0"></ul>
+      <div id="notice-wrap" style="position:relative">
+        <button class="notice-arrow" id="notice-prev" type="button" aria-label="이전 공지">‹</button>
+        <ul id="notice-list" style="list-style:none;margin:0;padding:0"></ul>
+        <button class="notice-arrow" id="notice-next" type="button" aria-label="다음 공지">›</button>
+      </div>
       <div id="notice-pager" style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap"></div>
-      <div id="notice-slide-bar" style="display:none;max-width:420px;margin:4px auto 0">
-        <input id="notice-slider" type="range" min="0" max="100" value="0" step="1" aria-label="공지 좌우로 넘기기" style="width:100%;accent-color:#2563eb;cursor:pointer">
+      <div id="notice-slide-bar" style="display:none;max-width:720px;margin:6px auto 0">
+        <input id="notice-slider" type="range" min="0" max="100" value="0" step="1" aria-label="공지 좌우로 넘기기">
       </div>
       <div id="notice-write" style="display:none;margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px">
         <h3 style="margin:0 0 8px;font-size:1rem;color:#1c2433">공지 올리기 <span class="muted" style="font-size:.85rem">(회장·사무총장·총무·서기)</span></h3>
@@ -472,6 +497,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           <div><button class="btn" type="submit">공지 올리기</button></div>
           <div class="msg"></div>
         </form>
+      </div>
+    </div>
+    <div id="notice-all" class="notice-all" hidden>
+      <div class="notice-all-inner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <h3 style="margin:0;font-size:1.2rem;color:#1c2433">공지 전체보기</h3>
+          <button class="btn ghost" id="notice-all-close" type="button" style="margin:0">닫기 ✕</button>
+        </div>
+        <div id="notice-all-slot"></div>
       </div>
     </div>
   </section>
@@ -599,11 +633,42 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     var slideEl = document.getElementById('notice-slider');
     var slideBar = document.getElementById('notice-slide-bar');
     function slideMax(){ return listEl.scrollWidth - listEl.clientWidth; }
+    var prevBtn = document.getElementById('notice-prev');
+    var nextBtn = document.getElementById('notice-next');
+    var wrapEl = document.getElementById('notice-wrap');
+    var allBtn = document.getElementById('notice-all-btn');
+    var allBox = document.getElementById('notice-all');
+    var allSlot = document.getElementById('notice-all-slot');
     function syncSlide(){
       var max = slideMax();
       slideBar.style.display = max > 2 ? '' : 'none';
       slideEl.value = max > 0 ? Math.round(listEl.scrollLeft / max * 100) : 0;
+      prevBtn.disabled = listEl.scrollLeft <= 2;
+      nextBtn.disabled = listEl.scrollLeft >= max - 2;
     }
+    function stepBy(dir){
+      var card = listEl.querySelector('.notice-card');
+      var step = card ? card.getBoundingClientRect().width + 14 : 300;
+      listEl.scrollBy({ left: dir * step, behavior: 'smooth' });
+    }
+    prevBtn.addEventListener('click', function(){ stepBy(-1); });
+    nextBtn.addEventListener('click', function(){ stepBy(1); });
+    function openAll(){
+      allSlot.appendChild(listEl);
+      allBox.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAll(){
+      wrapEl.insertBefore(listEl, nextBtn);
+      allBox.hidden = true;
+      document.body.style.overflow = '';
+      syncSlide();
+    }
+    document.body.appendChild(allBox);
+    allBtn.addEventListener('click', openAll);
+    document.getElementById('notice-all-close').addEventListener('click', closeAll);
+    allBox.addEventListener('click', function(e){ if (e.target === allBox) closeAll(); });
+    document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !allBox.hidden) closeAll(); });
     slideEl.addEventListener('input', function(){ listEl.scrollLeft = Number(slideEl.value) / 100 * slideMax(); });
     listEl.addEventListener('scroll', syncSlide, { passive: true });
     window.addEventListener('resize', syncSlide);
