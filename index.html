@@ -2748,6 +2748,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         const f = attachments(r).find(isImage);
         return { title: r.title, fileUrl: f.fileUrl, fileType: f.fileType };   // 뷰어에는 첫 번째 사진만
       });
+      // 뷰어에서는 모든 사진을 3초마다 번갈아 보여 줍니다 (글마다 사진이 여러 장이면 그 사진도 모두)
+      window.PHOTO_LIST = rows.reduce(function(acc, r){
+        attachments(r).filter(isImage).forEach(function(f){ acc.push({ title: r.title, fileUrl: f.fileUrl, fileType: f.fileType }); });
+        return acc;
+      }, []);
       pos = 0;
       if (window.refreshHero) refreshHero();
 
@@ -3034,6 +3039,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       cap.className = 'hv-cap';
       cap.textContent = r.title;
       wrap.append(img, cap);
+      // 사진 여러 장을 3초마다 바꿔 보여 줍니다 (창이 화면에서 사라지면 멈춥니다)
+      const all = (window.PHOTO_LIST && window.PHOTO_LIST.length) ? window.PHOTO_LIST : [r];
+      let idx = Math.max(0, all.findIndex(p => p.fileUrl === r.fileUrl));
+      if (all.length > 1) {
+        const timer = setInterval(function(){
+          if (!wrap.isConnected) { clearInterval(timer); return; }
+          img.classList.add('fade');
+          setTimeout(function(){
+            idx = (idx + 1) % all.length;
+            img.src = all[idx].fileUrl; img.alt = all[idx].title;
+            cap.textContent = all[idx].title;
+            img.classList.remove('fade');
+          }, 800);
+        }, 3000);
+      }
     } else if (kind === 'music') {
       const img = document.createElement('img');
       img.src = 'https://i.ytimg.com/vi/' + ytId(r.link) + '/hqdefault.jpg';
