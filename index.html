@@ -499,6 +499,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <h3 style="margin:0 0 8px;font-size:1rem;color:#1c2433">공지 올리기 <span class="muted" style="font-size:.85rem">(회장·사무총장·총무·서기)</span></h3>
         <form class="write" id="form-notice" data-board="notice">
           <input class="f-title" maxlength="120" placeholder="공지 제목" required>
+          <label class="muted" style="font-size:.9rem;display:block;margin-top:6px">행사 날짜 (선택, 뷰어 순서에 쓰입니다)</label>
+          <input class="f-date" type="date" style="max-width:220px">
           <textarea class="f-body" maxlength="5000" placeholder="공지 내용"></textarea>
           <input class="f-file" type="file" accept="image/*" multiple>
           <div><button class="btn" type="submit">공지 올리기</button></div>
@@ -613,14 +615,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
               var t = ti.value.trim();
               if (!t) { alert('제목을 적어 주세요.'); return; }
               noticeFilesOf(nf).then(function(files){
-                postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value, files: files }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
+                postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value, eventDate: nd.value || '', files: files }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
               });
             });
             cancel.addEventListener('click', function(){ box.remove(); });
             row.append(save, cancel);
             var nf = document.createElement('input'); nf.type = 'file'; nf.accept = 'image/*'; nf.multiple = true; nf.style.cssText = 'font-size:.9rem';
             var nfHint = document.createElement('div'); nfHint.className = 'muted'; nfHint.style.cssText = 'font-size:.85rem'; nfHint.textContent = '사진을 더 넣으려면 골라 주세요 (기존 사진은 그대로 남습니다)';
-            box.append(ti, ta, nfHint, nf, row);
+            var nd = document.createElement('input'); nd.type = 'date'; nd.className = 'f-date'; nd.style.cssText = 'max-width:220px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit';
+            var ndHint = document.createElement('div'); ndHint.className = 'muted'; ndHint.style.cssText = 'font-size:.85rem'; ndHint.textContent = '행사 날짜 (선택, 뷰어 순서에 쓰입니다)';
+            var ndm = String(n.eventDate || '').match(/\d{4}-\d{2}-\d{2}/);
+            if (ndm) nd.value = ndm[0];
+            box.append(ti, ta, ndHint, nd, nfHint, nf, row);
             li.appendChild(box);
             ti.focus();
           });
@@ -813,6 +819,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
             action: 'create', board: 'notice', token: ss.token,
             title: form.querySelector('.f-title').value.trim(),
             body: form.querySelector('.f-body').value,
+            eventDate: (form.querySelector('.f-date') || {}).value || '',
             files: files
           })
         });
