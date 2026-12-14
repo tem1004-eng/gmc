@@ -633,7 +633,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
               var t = ti.value.trim();
               if (!t) { alert('제목을 적어 주세요.'); return; }
               noticeFilesOf(nf).then(function(files){
-                postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value, eventDate: nd.value || '', files: files }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
+                postNotice({ action: 'update', board: 'notice', id: n.id, title: t, body: ta.value, eventDate: nd.value || '', programSlot: progSel.value, files: files }, function(){ window.loadNotices(); if (window.loadService) window.loadService(); });
               });
             });
             cancel.addEventListener('click', function(){ box.remove(); });
@@ -644,7 +644,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
             var ndHint = document.createElement('div'); ndHint.className = 'muted'; ndHint.style.cssText = 'font-size:.85rem'; ndHint.textContent = '행사 날짜 (선택, 뷰어 순서에 쓰입니다)';
             var ndm = String(n.eventDate || '').match(/\d{4}-\d{2}-\d{2}/);
             if (ndm) nd.value = ndm[0];
-            box.append(ti, ta, ndHint, nd, nfHint, nf, row);
+            var progHint = document.createElement('div'); progHint.className = 'muted'; progHint.style.cssText = 'font-size:.85rem'; progHint.textContent = '주요사업 5대 행사와 같은 행사로 올리기 (선택)';
+            var progSel = document.createElement('select'); progSel.style.cssText = 'max-width:320px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit';
+            [['', '선택 안 함'], ['신년교례회', '1. 신년교례회'], ['부활절연합예배', '2. 부활절연합예배'], ['임원단합대회', '3. 임원단합대회'], ['가을음악회', '4. 가을음악회'], ['총회', '5. 총회']].forEach(function(pair){
+              var o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; progSel.appendChild(o);
+            });
+            progSel.value = String(n.link || '').indexOf('prog:') === 0 ? String(n.link).slice(5) : '';
+            box.append(ti, ta, ndHint, nd, progHint, progSel, nfHint, nf, row);
             li.appendChild(box);
             ti.focus();
           });
