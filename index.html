@@ -433,8 +433,7 @@ const CHURCH = {
   address: '구미시 형곡대로 242, 2층 (구미시기독교연합회관)',
   phone: '054-461-9191 (연합회관 사무실)',
   mapQuery: '36.1089375,128.3418125',   // 지도 위치 (구글지도 좌표: 위도 36.1089375, 경도 128.3418125)
-  mapLink: 'https://www.google.com/maps/search/?api=1&query=36.1089375,128.3418125',   // 지도 앱에서 크게 보기 링크
-  bank: '○○은행 000-000000-00000 (예금주 구미시기독교총연합회)'
+  mapLink: 'https://www.google.com/maps/search/?api=1&query=36.1089375,128.3418125'   // 지도 앱에서 크게 보기 링크
 };
 
 // 게시판 웹 앱 주소 (Apps Script 배포 URL)
@@ -2261,7 +2260,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <footer>
   <div class="wrap">
     <div id="foot"></div>
-    <p class="muted" style="margin:8px 0 0">헌금 계좌: <span id="bank"></span></p>
   </div>
 </footer>
 
@@ -2281,7 +2279,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   document.getElementById('addr').textContent = CHURCH.address;
   document.getElementById('tel').textContent = CHURCH.phone;
   document.getElementById('map-link').href = CHURCH.mapLink;
-  document.getElementById('bank').textContent = CHURCH.bank;
   document.getElementById('map').src =
     'https://www.google.com/maps?q=' + encodeURIComponent(CHURCH.mapQuery) + '&output=embed';
   document.getElementById('foot').textContent =
