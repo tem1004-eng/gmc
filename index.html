@@ -3400,12 +3400,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   const NOTICE_SINCE = '2026-11-01';
   // 오늘(한국 시간) 이후 행사는 가까운 날짜순, 지난 행사는 그 뒤에 최근 순으로 둡니다. 날짜 없는 글은 맨 뒤.
   // onlyUpcoming이 true이면 지난 행사는 뺍니다 (공지 뷰어창용)
-  function sortNoticesByDay(all, onlyUpcoming) {
-    // 핵심 행사(주요사업 다섯 칸에서 공지로 등록한 글)는 맨 위에 다섯 칸 순서대로 둡니다
-    const CORE = ['신년교례회', '부활절연합예배', '임원단합대회', '가을음악회', '총회'];
-    const isCore = n => String(n.link || '').indexOf('prog:') === 0;
-    const core = all.filter(isCore).sort((a, b) => CORE.indexOf(a.title) - CORE.indexOf(b.title));
-    const list = all.filter(n => !isCore(n));
+  function sortNoticesByDay(list, onlyUpcoming) {
+    // 행사 날짜순이 절대 기준입니다. 주요사업 5대 행사 공지도 같은 순서이고, 붉은 테두리로만 구분합니다
     const today = kstDay(new Date().toISOString());
     const up = [], past = [], rest = [];
     list.forEach(n => {
@@ -3419,7 +3415,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     past.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
     rest.sort((a, b) => Number(b.createdAt) - Number(a.createdAt));
     const dated = up.map(x => x.n).concat(onlyUpcoming ? [] : past.map(x => x.n));
-    return core.concat(dated.concat(rest));
+    return dated.concat(rest);
   }
 
   function buildQueue() {
