@@ -397,6 +397,7 @@
   #visit .card,#visit .card p,#visit .card strong,#visit .card span,#visit .card a{color:#1c2433!important}
   #visit .card a.btn.ghost{background:#fff!important;color:#312e81!important;border:1px solid #6366f1!important}
   #about .card p,#about .card strong,#about .card span{color:#1c2433!important}
+  #worship #term-tabs,#worship #term-36,#worship #term-37,#worship #svc-reg,#worship #svc-note{display:none!important}
   #about .card a.btn.ghost{background:#fff!important;color:#312e81!important;border:1px solid #6366f1!important}
 </style>
 <script>
@@ -1185,7 +1186,91 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
     <h2 class="reveal">주요사업 · 행사</h2>
-    <div class="term-tabs reveal d1" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px">
+    <div id="programs" class="reveal d1"></div>
+
+<script>
+(function(){
+  var SLOTS = ['신년교례회', '부활절연합예배', '임원단합대회', '가을음악회', '총회'];
+  window.PROGRAM_ROWS = window.PROGRAM_ROWS || [];
+  function sess(){ try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } }
+  // 수정 가능: 관리자, 정남희 간사, 해당 연도 사무총장·총무·서기
+  function canEdit(ss){
+    if (!ss) return false;
+    if (ss.role === 'super' || ss.role === 'church') return true;
+    if (ss.role !== 'member') return false;
+    if (String(ss.name || '').replace(/\s+/g, '') === '정남희') return true;
+    return ['사무총장', '총무', '서기'].indexOf(ss.title || '') > -1;
+  }
+  function post(body){
+    var ss = sess();
+    if (!ss) return Promise.resolve({ ok: false, error: '로그인해 주세요.' });
+    body.token = ss.token;
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); })
+      .catch(function(){ return { ok: false, error: '서버에 연결하지 못했습니다' }; });
+  }
+  function openEdit(card, slot, text){
+    if (card.querySelector('.program-edit')) return;
+    var box = document.createElement('div');
+    box.className = 'program-edit';
+    box.style.cssText = 'margin-top:10px;display:flex;flex-direction:column;gap:8px';
+    var ta = document.createElement('textarea');
+    ta.rows = 6; ta.maxLength = 5000; ta.value = text || '';
+    ta.style.cssText = 'width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem;box-sizing:border-box;resize:vertical;color:#1c2433;background:#fff';
+    var row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:6px';
+    var save = document.createElement('button'); save.type = 'button'; save.className = 'btn'; save.style.margin = '0'; save.textContent = '저장';
+    var cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn ghost'; cancel.style.margin = '0'; cancel.textContent = '취소';
+    save.addEventListener('click', function(){
+      post({ action: 'program_save', slot: slot, body: ta.value }).then(function(out){
+        if (!out.ok) { alert(out.error || '저장하지 못했습니다'); return; }
+        load();
+      });
+    });
+    cancel.addEventListener('click', function(){ box.remove(); });
+    row.append(save, cancel);
+    box.append(ta, row);
+    card.appendChild(box);
+  }
+  function render(){
+    var box = document.getElementById('programs');
+    if (!box) return;
+    var ss = sess(), can = canEdit(ss);
+    box.textContent = '';
+    SLOTS.forEach(function(slot, i){
+      var row = window.PROGRAM_ROWS.find(function(r){ return r.title === slot; });
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.cssText = 'margin-bottom:14px';
+      var h = document.createElement('h3');
+      h.style.marginTop = '0';
+      h.textContent = (i + 1) + '. ' + slot;
+      card.appendChild(h);
+      var p = document.createElement('p');
+      p.style.cssText = 'white-space:pre-wrap;line-height:1.8;margin:0';
+      p.textContent = (row && row.body) ? row.body : '아직 내용이 없습니다.';
+      card.appendChild(p);
+      if (can) {
+        var eb = document.createElement('button');
+        eb.type = 'button'; eb.className = 'tool-btn'; eb.textContent = '수정';
+        eb.style.marginTop = '10px';
+        eb.addEventListener('click', function(){ openEdit(card, slot, row ? row.body : ''); });
+        card.appendChild(eb);
+      }
+      box.appendChild(card);
+    });
+  }
+  function load(){
+    fetch(API_URL + '?board=program')
+      .then(function(r){ return r.json(); })
+      .then(function(rows){ window.PROGRAM_ROWS = Array.isArray(rows) ? rows : []; render(); })
+      .catch(function(){ window.PROGRAM_ROWS = []; render(); });
+  }
+  window.loadPrograms = load;
+  load();
+})();
+</script>
+    <div id="term-tabs" class="term-tabs reveal d1" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px">
       <button class="btn term-btn" data-term="36" type="button" style="margin:0;font-weight:800">2026년</button>
       <button class="btn term-btn ghost" data-term="37" type="button" style="margin:0;font-weight:800">2027년</button>
     </div>
@@ -1453,7 +1538,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       if (first27) first27.click();
     })();
     </script>
-    <div class="reveal" style="margin-top:24px">
+    <div id="svc-reg" class="reveal" style="margin-top:24px">
     <h3 class="sub reveal">행사 등록 (임원·단체장)</h3>
     <p class="muted reveal" style="margin:0 0 8px;color:#1d4ed8">날짜와 시간을 넣으면 위 구기총 행사 달력에 나타납니다.</p>
     <form class="write reveal d2" id="form-service" data-board="service" style="display:none">
@@ -1491,7 +1576,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     </form>
     </div>
   </div>
-  <div class="wrap" style="margin-top:12px">
+  <div id="svc-note" class="wrap" style="margin-top:12px">
     <p style="margin:0;padding:10px 14px;border-radius:10px;background:#fefce8;border:1px solid #fde68a;color:#713f12;font-weight:700;line-height:1.5">행사달력의 [예정] 행사는 2026년에 했던 행사를 보여줍니다.</p>
   </div>
 </div>
@@ -2401,6 +2486,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   // 나머지 메뉴: 파란 메인 화면 안에 내용만 나타남 (인사말과 세 창은 숨김)
   function showPane(id, fromList) {
+    if (id === 'worship' && window.loadPrograms) window.loadPrograms();
     if (id === 'music' && !fromList) return showMusicView();
     const pane = document.getElementById(id);
     if (!pane || !pane.classList.contains('pane')) return false;
