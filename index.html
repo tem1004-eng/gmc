@@ -506,6 +506,15 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           <input class="f-title" maxlength="120" placeholder="공지 제목" required>
           <label class="muted" style="font-size:.9rem;display:block;margin-top:6px">행사 날짜 (선택, 뷰어 순서에 쓰입니다)</label>
           <input class="f-date" type="date" style="max-width:220px">
+          <label class="muted" style="font-size:.9rem;display:block;margin-top:6px">주요사업 5대 행사와 같은 행사로 올리기 (선택)</label>
+          <select class="f-program" style="max-width:320px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:10px;font-family:inherit">
+            <option value="">선택 안 함</option>
+            <option value="신년교례회">1. 신년교례회</option>
+            <option value="부활절연합예배">2. 부활절연합예배</option>
+            <option value="임원단합대회">3. 임원단합대회</option>
+            <option value="가을음악회">4. 가을음악회</option>
+            <option value="총회">5. 총회</option>
+          </select>
           <textarea class="f-body" maxlength="5000" placeholder="공지 내용"></textarea>
           <input class="f-file" type="file" accept="image/*" multiple>
           <div><button class="btn" type="submit">공지 올리기</button></div>
@@ -2643,6 +2652,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         };
         const deptSel = form.querySelector('.f-dept');
         if (deptSel) payload.dept = deptOf(form);
+        const progSel = form.querySelector('.f-program');
+        if (board === 'notice' && progSel && progSel.value) payload.programSlot = progSel.value;
         if (files.length) {
           payload.files = await Promise.all(files.map(async f => ({
             fileData: await fileToBase64(f),
