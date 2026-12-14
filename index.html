@@ -3711,6 +3711,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <button class="btn" type="submit">교회관리자 등록</button>
       <div class="msg"></div>
     </form>
+    <h3 style="margin-top:18px;font-size:1rem">방문 횟수</h3>
+    <div id="visit-counts"></div>
     <h3 style="margin-top:18px;font-size:1rem">등록된 회원·관리자</h3>
     <div id="acct-list"><p class="muted">불러오는 중입니다...</p></div>
     <button class="back" type="button" data-close-modal style="margin:14px 0 0">닫기</button>
@@ -3835,7 +3837,35 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   async function openManage() {
     showModal(manageModal);
+    loadVisitCounts();
     loadAccounts();
+  }
+
+  // 누가 몇 번 방문했는지 (많이 방문한 순)
+  async function loadVisitCounts() {
+    const box = document.getElementById('visit-counts');
+    box.textContent = '방문 기록을 불러오는 중입니다...';
+    try {
+      const out = await api({ action: 'visitCounts' });
+      if (!out.ok) throw new Error(out.error);
+      box.textContent = '';
+      if (!out.rows.length) { box.appendChild(mk('p', 'muted', '아직 방문 기록이 없습니다.')); return; }
+      const table = mk('table', 'visitors-table');
+      const head = mk('tr');
+      ['구분', '이름', '방문 횟수', '마지막 방문 (한국시간)'].forEach(t => head.appendChild(mk('th', '', t)));
+      table.appendChild(head);
+      out.rows.forEach(r => {
+        const tr = mk('tr');
+        tr.appendChild(mk('td', '', ROLE_NAME[r.role] || r.role));
+        tr.appendChild(mk('td', '', r.name || '손님'));
+        tr.appendChild(mk('td', '', r.count + '회'));
+        tr.appendChild(mk('td', '', new Date(Number(r.last)).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })));
+        table.appendChild(tr);
+      });
+      box.appendChild(table);
+    } catch (err) {
+      box.textContent = err.message || '방문 기록을 불러오지 못했습니다.';
+    }
   }
 
   async function loadAccounts() {
