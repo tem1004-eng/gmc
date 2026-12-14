@@ -2404,6 +2404,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (id === 'music' && !fromList) return showMusicView();
     const pane = document.getElementById(id);
     if (!pane || !pane.classList.contains('pane')) return false;
+    // 조직과 임원 화면을 열 때마다 역대임원 목록은 접어 둡니다 (필요할 때 다시 누르면 됩니다)
+    if (id === 'officers') {
+      const hv = document.getElementById('history-view');
+      if (hv) hv.hidden = true;
+      document.querySelectorAll('#officers button').forEach(b => { if (/역대임원 닫기/.test(b.textContent)) b.textContent = '역대임원 보기'; });
+    }
     document.querySelectorAll('.pane.open').forEach(x => x.classList.remove('open'));
     document.body.classList.remove('music-view');
     if (window.pauseCenter) window.pauseCenter();
