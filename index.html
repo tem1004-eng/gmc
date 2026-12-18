@@ -460,7 +460,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <li><a href="#org">산하단체 소개</a></li>
         <li><a href="#gallery">사진 게시판</a></li>
         <li class="need-login"><a href="#articles">행정자료실</a></li>
-        <li><a href="#church">교회정보보기</a></li>
+        <li class="need-login"><a href="#church">교회정보보기</a></li>
       </ul>
     </nav>
     <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu"><span class="bars"><i></i><i></i><i></i></span>메뉴</button>
@@ -879,7 +879,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <button class="tile" data-open="org" style="--c:var(--rose)"><span class="t-title">산하단체 소개</span><span class="t-sub">산하 11개 단체와 협력단체</span></button>
       <button class="tile" data-open="gallery" style="--c:var(--amber)"><span class="t-title">사진 게시판</span><span class="t-sub">교회의 순간들</span></button>
       <button class="tile need-login" data-open="articles" style="--c:var(--green)"><span class="t-title">행정자료실</span><span class="t-sub">함께 나누는 글</span></button>
-      <button class="tile" data-open="church" style="--c:#0284c7"><span class="t-title">교회정보보기</span><span class="t-sub">교단별 · 지역별 교회 목록</span></button>
+      <button class="tile need-login" data-open="church" style="--c:#0284c7"><span class="t-title">교회정보보기</span><span class="t-sub">교단별 · 지역별 교회 목록</span></button>
     </div>
   </div>
 </section>
@@ -2557,8 +2557,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (id === 'music' && !fromList) return showMusicView();
     const pane = document.getElementById(id);
     if (!pane || !pane.classList.contains('pane')) return false;
-    // 행정자료실은 로그인한 사람만 엽니다 (직접 주소로 들어와도 막습니다)
-    if (id === 'articles') {
+    // 행정자료실·교회정보보기는 로그인한 사람만 엽니다 (직접 주소로 들어와도 막습니다)
+    if (id === 'articles' || id === 'church') {
       var gs = null; try { gs = JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) {}
       if (!gs || !gs.token) return false;
     }
