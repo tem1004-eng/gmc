@@ -2730,50 +2730,153 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
   const isImage = a => (a.fileType || '').startsWith('image/');
 
-  // 행정자료실 글을 글쓰기 화면처럼 한 자리에서 고치고 바로 저장합니다
+  // 행정자료실 글 고치기 화면 (제목·내용·볼 수 있는 범위·첨부를 한 화면에서 고치고 바로 저장합니다)
+  function artEditStyle() {
+    if (document.getElementById('art-edit-style')) return;
+    const st = document.createElement('style');
+    st.id = 'art-edit-style';
+    st.textContent = [
+      '.art-edit{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(15,23,42,.08);margin:6px 0 4px}',
+      '.art-edit h4{margin:0 0 4px;font-size:18px;color:#0f172a}',
+      '.art-edit .art-sub{margin:0 0 14px;font-size:13px;color:#64748b}',
+      '.art-edit .art-field{margin-top:14px}',
+      '.art-edit .art-label{display:block;font-size:13px;font-weight:700;color:#334155;margin:0 0 6px}',
+      '.art-edit input.art-in,.art-edit textarea.art-in,.art-edit select.art-in{width:100%;box-sizing:border-box;padding:11px 13px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;color:#0f172a;background:#f8fafc}',
+      '.art-edit input.art-in:focus,.art-edit textarea.art-in:focus,.art-edit select.art-in:focus{outline:none;border-color:#6366f1;background:#fff;box-shadow:0 0 0 3px rgba(99,102,241,.15)}',
+      '.art-edit textarea.art-in{min-height:180px;resize:vertical;line-height:1.6}',
+      '.art-edit .art-atts{display:flex;flex-wrap:wrap;gap:8px}',
+      '.art-edit .art-chip{display:inline-flex;align-items:center;gap:8px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:5px 6px 5px 6px;font-size:13px;color:#1e293b;max-width:100%}',
+      '.art-edit .art-chip img{width:34px;height:34px;object-fit:cover;border-radius:8px}',
+      '.art-edit .art-chip span{padding:0 4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}',
+      '.art-edit .art-chip.gone{opacity:.45;text-decoration:line-through}',
+      '.art-edit .art-x{background:#fee2e2!important;color:#b91c1c!important;border:0!important;border-radius:999px!important;width:26px;height:26px;cursor:pointer;font-weight:700;line-height:1;padding:0!important}',
+      '.art-edit .art-x.undo{background:#dcfce7!important;color:#166534!important}',
+      '.art-edit .art-help{font-size:12px;color:#94a3b8;margin:6px 0 0}',
+      '.art-edit .art-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}',
+      '.art-edit .art-save{background:#4f46e5!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:11px 22px!important;font-weight:700!important;cursor:pointer;box-shadow:0 4px 12px rgba(79,70,229,.25)}',
+      '.art-edit .art-save:disabled{opacity:.6;cursor:default}',
+      '.art-edit .art-cancel{background:#fff!important;color:#334155!important;border:1px solid #cbd5e1!important;border-radius:12px!important;padding:11px 20px!important;font-weight:700!important;cursor:pointer}',
+      '.art-edit .art-msg{margin-top:12px;font-size:14px;min-height:18px}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
   function openArticleEdit(post, r) {
+    artEditStyle();
     post.innerHTML = '';
     const box = document.createElement('div');
-    box.className = 'write';
-    const lab1 = mk('label', '', '제목');
-    lab1.style.fontWeight = '700';
+    box.className = 'art-edit';
+
+    const head = document.createElement('h4');
+    head.textContent = '글 고치기';
+    const sub = document.createElement('p');
+    sub.className = 'art-sub';
+    sub.textContent = '고친 뒤 저장하기를 누르면 바로 반영됩니다.';
+
+    const fTitle = document.createElement('div'); fTitle.className = 'art-field';
+    const lTitle = mk('label', 'art-label', '제목');
     const t = document.createElement('input');
-    t.className = 'f-title'; t.maxLength = 120; t.value = r.title || '';
-    const lab2 = mk('label', '', '내용');
-    lab2.style.fontWeight = '700';
+    t.className = 'art-in'; t.maxLength = 120; t.value = r.title || '';
+    fTitle.append(lTitle, t);
+
+    const fBody = document.createElement('div'); fBody.className = 'art-field';
+    const lBody = mk('label', 'art-label', '내용');
     const ta = document.createElement('textarea');
-    ta.className = 'f-body'; ta.maxLength = 5000; ta.value = r.body || '';
-    const lab3 = mk('label', '', '볼 수 있는 범위');
-    lab3.style.fontWeight = '700';
+    ta.className = 'art-in'; ta.maxLength = 5000; ta.value = r.body || '';
+    fBody.append(lBody, ta);
+
+    const fLevel = document.createElement('div'); fLevel.className = 'art-field';
+    const lLevel = mk('label', 'art-label', '볼 수 있는 범위');
     const sel = document.createElement('select');
-    sel.className = 'f-viewlevel';
+    sel.className = 'art-in';
     [['회원', '회원 (로그인한 모든 회원)'], ['임원', '임원 이상'], ['간사', '간사 이상'], ['관리자', '관리자만']].forEach(function (pair) {
       const o = document.createElement('option');
       o.value = pair[0]; o.textContent = pair[1];
       if ((r.viewLevel || '회원') === pair[0]) o.selected = true;
       sel.appendChild(o);
     });
-    const msg = mk('div', 'msg', '');
+    fLevel.append(lLevel, sel);
+
+    // 첨부 파일: 기존 첨부는 × 로 뺄 수 있고, 새 파일은 아래에서 더할 수 있습니다
+    const fAtt = document.createElement('div'); fAtt.className = 'art-field';
+    const lAtt = mk('label', 'art-label', '첨부 파일');
+    const chips = document.createElement('div'); chips.className = 'art-atts';
+    const removed = {};
+    attachments(r).forEach(function (a) {
+      const chip = document.createElement('div');
+      chip.className = 'art-chip';
+      if (isImage(a) && a.fileUrl) {
+        const im = document.createElement('img');
+        im.src = a.fileUrl; im.alt = a.fileName || '';
+        chip.appendChild(im);
+      }
+      const nm = document.createElement('span');
+      nm.textContent = a.fileName || '첨부 파일';
+      chip.appendChild(nm);
+      if (a.fileId) {
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'art-x'; x.textContent = '×'; x.title = '첨부 빼기';
+        x.addEventListener('click', function () {
+          if (removed[a.fileId]) {
+            delete removed[a.fileId];
+            chip.classList.remove('gone'); x.classList.remove('undo'); x.textContent = '×';
+          } else {
+            removed[a.fileId] = true;
+            chip.classList.add('gone'); x.classList.add('undo'); x.textContent = '↺';
+          }
+        });
+        chip.appendChild(x);
+      }
+      chips.appendChild(chip);
+    });
+    const addIn = document.createElement('input');
+    addIn.type = 'file'; addIn.multiple = true; addIn.accept = '*/*';
+    addIn.className = 'art-in'; addIn.style.marginTop = '10px';
+    const help = document.createElement('p');
+    help.className = 'art-help';
+    help.textContent = '× 를 누르면 그 첨부가 빠지고, 다시 누르면 취소됩니다. 새 파일은 파일 하나당 10MB까지 올릴 수 있습니다.';
+    fAtt.append(lAtt, chips, addIn, help);
+
+    const msg = document.createElement('div');
+    msg.className = 'art-msg';
+
     const btns = document.createElement('div');
-    btns.style.display = 'flex'; btns.style.gap = '8px'; btns.style.flexWrap = 'wrap';
-    const save = mk('button', 'btn', '저장하기'); save.type = 'button';
-    const cancel = mk('button', 'btn ghost', '취소'); cancel.type = 'button';
+    btns.className = 'art-actions';
+    const save = document.createElement('button');
+    save.type = 'button'; save.className = 'art-save'; save.textContent = '저장하기';
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'art-cancel'; cancel.textContent = '취소';
+
     save.addEventListener('click', async function () {
       const title = t.value.trim();
-      if (!title) { msg.style.color = '#c0392b'; msg.textContent = '제목을 적어 주세요.'; return; }
-      save.disabled = true;
-      msg.style.color = 'var(--muted)'; msg.textContent = '저장 중입니다...';
-      const out = await api({ action: 'update', board: 'articles', id: r.id, title: title, body: ta.value, viewLevel: sel.value });
-      if (!out.ok) {
-        save.disabled = false;
-        msg.style.color = '#c0392b'; msg.textContent = out.error || '저장하지 못했습니다.';
-        return;
+      if (!title) { msg.style.color = '#b91c1c'; msg.textContent = '제목을 적어 주세요.'; return; }
+      const picked = [...addIn.files];
+      if (picked.some(function (f) { return f.size > MAX_BYTES; })) {
+        msg.style.color = '#b91c1c'; msg.textContent = '파일은 하나당 10MB 이하만 올릴 수 있습니다.'; return;
       }
-      reloadBoard('articles');
+      save.disabled = true;
+      msg.style.color = '#64748b'; msg.textContent = '저장 중입니다...';
+      try {
+        const payload = { action: 'update', board: 'articles', id: r.id, title: title, body: ta.value, viewLevel: sel.value };
+        const rm = Object.keys(removed);
+        if (rm.length) payload.removePhotos = rm;
+        if (picked.length) {
+          payload.files = await Promise.all(picked.map(async function (f) {
+            return { fileData: await fileToBase64(f), fileType: f.type || 'application/octet-stream', fileName: f.name };
+          }));
+        }
+        const out = await api(payload);
+        if (!out.ok) throw new Error(out.error || '저장하지 못했습니다.');
+        reloadBoard('articles');
+      } catch (err) {
+        save.disabled = false;
+        msg.style.color = '#b91c1c'; msg.textContent = err.message || '저장하지 못했습니다.';
+      }
     });
     cancel.addEventListener('click', function () { reloadBoard('articles'); });
-    btns.append(save, cancel);
-    box.append(lab1, t, lab2, ta, lab3, sel, btns, msg);
+
+    btns.append(cancel, save);
+    box.append(head, sub, fTitle, fBody, fLevel, fAtt, btns, msg);
     post.appendChild(box);
     t.focus();
   }
