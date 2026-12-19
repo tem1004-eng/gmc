@@ -2730,6 +2730,54 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
   const isImage = a => (a.fileType || '').startsWith('image/');
 
+  // 행정자료실 글을 글쓰기 화면처럼 한 자리에서 고치고 바로 저장합니다
+  function openArticleEdit(post, r) {
+    post.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'write';
+    const lab1 = mk('label', '', '제목');
+    lab1.style.fontWeight = '700';
+    const t = document.createElement('input');
+    t.className = 'f-title'; t.maxLength = 120; t.value = r.title || '';
+    const lab2 = mk('label', '', '내용');
+    lab2.style.fontWeight = '700';
+    const ta = document.createElement('textarea');
+    ta.className = 'f-body'; ta.maxLength = 5000; ta.value = r.body || '';
+    const lab3 = mk('label', '', '볼 수 있는 범위');
+    lab3.style.fontWeight = '700';
+    const sel = document.createElement('select');
+    sel.className = 'f-viewlevel';
+    [['회원', '회원 (로그인한 모든 회원)'], ['임원', '임원 이상'], ['간사', '간사 이상'], ['관리자', '관리자만']].forEach(function (pair) {
+      const o = document.createElement('option');
+      o.value = pair[0]; o.textContent = pair[1];
+      if ((r.viewLevel || '회원') === pair[0]) o.selected = true;
+      sel.appendChild(o);
+    });
+    const msg = mk('div', 'msg', '');
+    const btns = document.createElement('div');
+    btns.style.display = 'flex'; btns.style.gap = '8px'; btns.style.flexWrap = 'wrap';
+    const save = mk('button', 'btn', '저장하기'); save.type = 'button';
+    const cancel = mk('button', 'btn ghost', '취소'); cancel.type = 'button';
+    save.addEventListener('click', async function () {
+      const title = t.value.trim();
+      if (!title) { msg.style.color = '#c0392b'; msg.textContent = '제목을 적어 주세요.'; return; }
+      save.disabled = true;
+      msg.style.color = 'var(--muted)'; msg.textContent = '저장 중입니다...';
+      const out = await api({ action: 'update', board: 'articles', id: r.id, title: title, body: ta.value, viewLevel: sel.value });
+      if (!out.ok) {
+        save.disabled = false;
+        msg.style.color = '#c0392b'; msg.textContent = out.error || '저장하지 못했습니다.';
+        return;
+      }
+      reloadBoard('articles');
+    });
+    cancel.addEventListener('click', function () { reloadBoard('articles'); });
+    btns.append(save, cancel);
+    box.append(lab1, t, lab2, ta, lab3, sel, btns, msg);
+    post.appendChild(box);
+    t.focus();
+  }
+
   function postCard(r, i) {
     const post = document.createElement('div');
     post.className = 'post';
@@ -2788,6 +2836,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const eb = mk('button', 'tool-btn', '수정');
       eb.type = 'button';
       eb.addEventListener('click', async () => {
+        if (r.board === 'articles') return openArticleEdit(post, r);
         const title = prompt('제목을 고쳐 주세요', r.title);
         if (title === null) return;
         const body = prompt('내용을 고쳐 주세요', r.body || '');
