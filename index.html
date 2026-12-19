@@ -3914,7 +3914,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (!session) return false;
     if (isAdmin()) return true;
     if (board === 'notice' || board === 'service') return true;
-    return session.role === 'member' && ['music', 'photo', 'articles'].includes(board);
+    if (board === 'articles') return session.role === 'member' && (session.name === '정남희' || ['회장', '사무총장', '총무', '서기'].indexOf(session.title) > -1);
+    return session.role === 'member' && ['music', 'photo'].includes(board);
   }
   window.canWriteBoard = canWriteBoard;
   function canEditPost(r) {
