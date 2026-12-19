@@ -205,6 +205,19 @@
   .thumbs a{display:block;border-radius:14px;overflow:hidden;background:#eef2f8;aspect-ratio:4/3;box-shadow:0 1px 2px rgba(16,24,40,.06);transition:transform .3s var(--ease),box-shadow .3s}
   .thumbs a:hover{transform:translateY(-4px);box-shadow:0 16px 26px -16px rgba(30,58,95,.5)}
   .thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+  .art-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .art-top-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-left:auto}
+  .art-contact{font-weight:700;color:#1c2433}
+  .art-split{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:16px;align-items:start}
+  .art-list-col{max-height:72vh;overflow:auto;padding:8px}
+  .art-view-col{min-height:300px;padding:18px}
+  .art-item{display:block;width:100%;text-align:left;padding:12px 14px;margin:0 0 6px;border:0;border-radius:12px;background:transparent;cursor:pointer;color:#1c2433;font:inherit}
+  .art-item:hover{background:#f1f5f9}
+  .art-item.on{background:#eef2ff;box-shadow:inset 3px 0 0 #4f46e5}
+  .art-item b{display:block;font-size:15px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .art-item small{display:block;margin-top:3px;color:#64748b;font-size:12px}
+  .art-write-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+  @media (max-width:760px){ .art-split{grid-template-columns:1fr} .art-list-col{max-height:none} }
   form.write{display:grid;gap:10px;margin-top:18px}
   form.write input,form.write select,form.write textarea{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%;transition:border-color .2s,box-shadow .2s}
   form.write input[type=file]{padding:9px 10px}
@@ -1973,23 +1986,30 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
-    <div class="reveal" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+    <div class="art-top reveal">
       <h2 style="margin:0">행정자료실</h2>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
-        <span style="font-weight:700;color:#1c2433">담당 정남희 간사 · 054-461-9191</span>
+      <div class="art-top-r">
+        <span class="art-contact">담당 정남희 간사 · 054-461-9191</span>
+        <button class="btn art-write-btn" id="art-write-open" type="button" style="display:none">글쓰기</button>
       </div>
     </div>
-    <div class="card reveal d1">
-      <div id="articles-list"><p class="muted">불러오는 중입니다...</p></div>
-    </div>
-    <h3 class="sub reveal">글 올리기</h3>
-    <form class="write reveal d1" id="form-articles" data-board="articles">
+    <div class="art-split reveal d1">
+      <div class="art-list-col card">
+        <div id="articles-list"><p class="muted">불러오는 중입니다...</p></div>
+      </div>
+      <div class="art-view-col card">
+        <div id="articles-view"><p class="muted">왼쪽에서 글을 고르면 내용이 보입니다.</p></div>
+        <div id="art-write-wrap" hidden>
+          <div class="art-write-head">
+            <h3 class="sub" style="margin:0">글 올리기</h3>
+            <button id="art-write-close" type="button" style="background:#fff;color:#334155;border:1px solid #cbd5e1;border-radius:12px;padding:9px 16px;font-weight:700;cursor:pointer">닫기</button>
+          </div>
+          <form class="write" id="form-articles" data-board="articles">
       <input class="f-title" maxlength="120" placeholder="제목" required>
       <div class="row">
         <input class="f-author" maxlength="40" placeholder="이름">
       </div>
-      <label style="font-weight:700;color:#1c2433">볼 수 있는 범위
-        <select class="f-viewlevel" style="margin-left:6px">
+      <label style="display:block;font-weight:700;color:#1c2433">볼 수 있는 범위<select class="f-viewlevel" style="display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font:inherit;font-weight:400">
           <option value="회원">회원 (로그인한 모든 회원)</option>
           <option value="임원">임원 이상</option>
           <option value="간사">간사 이상</option>
@@ -2002,44 +2022,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <div><button class="btn" type="submit">등록하기</button></div>
       <div class="msg"></div>
     </form>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 </div>
 
-<style>
-#church p, #church h2, #church h3, #church h4, #church span, #church div, #church label, #church li{color:#1c2433!important}
-#church input{color:#1c2433!important;background:#fff!important;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-family:inherit;font-size:.95rem;box-sizing:border-box}
-#church .btn{background:linear-gradient(135deg,#312e81,#0284c7)!important;color:#fff!important;border:0!important}
-#church .btn.ghost{background:#fff!important;color:#1e3a5f!important;border:1px solid #1e3a5f!important}
-#church .btn.ghost.tool-btn, #church .tool-btn{color:#1e3a5f!important}
-#church .tool-btn.danger{color:#b91c1c!important}
-#church .muted{color:#4b5563!important}
-</style>
-<style>
-#pv-root{position:fixed;top:0;left:0;right:0;bottom:0;z-index:9999;background:#525659;overflow:auto;font-family:"Malgun Gothic","맑은 고딕",sans-serif}
-#pv-bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#1e3a5f;color:#fff}
-#pv-bar strong{margin-right:auto;font-size:.98rem}
-#pv-bar button{border:0;border-radius:8px;padding:8px 12px;font-size:.92rem;cursor:pointer;background:#fff;color:#1e3a5f;font-family:inherit}
-#pv-bar button.pv-primary{background:#f59e0b;color:#1c1917}
-#pv-pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:20px 8px 40px}
-.pv-page{box-sizing:border-box;width:210mm;max-width:100%;min-height:297mm;background:#fff;color:#000;padding:14mm 14mm 14mm;box-shadow:0 2px 10px rgba(0,0,0,.45);position:relative;overflow:hidden}
-.pv-title{margin:0 0 14px;text-align:center;font-size:17pt;font-weight:700;color:#000}
-.pv-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9.5pt;color:#000}
-.pv-tbl th,.pv-tbl td{border:1px solid #000;padding:3px 4px;vertical-align:middle;text-align:center;overflow-wrap:anywhere;word-break:keep-all}
-.pv-tbl td.l{text-align:left}
-.pv-tbl th{font-weight:700}
-.pv-num{position:absolute;left:0;right:0;bottom:6mm;text-align:center;font-size:9pt;color:#000}
-@media print{
-  @page{size:A4 portrait;margin:0}
-  body *{visibility:hidden!important}
-  #pv-root,#pv-root *{visibility:visible!important}
-  #pv-root{position:absolute;top:0;left:0;right:0;bottom:auto;overflow:visible;background:#fff}
-  #pv-bar{display:none!important}
-  #pv-pages{display:block;padding:0}
-  .pv-page{box-shadow:none;width:210mm;max-width:none;height:297mm;min-height:0;break-after:page;page-break-after:always}
-  .pv-page:last-child{break-after:auto;page-break-after:auto}
-}
-</style>
 <div class="pane" id="church">
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
@@ -2703,7 +2692,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         msg.textContent = '등록되었습니다.';
         form.reset();
         if (board === 'photo') loadPhotos();
-        else if (board === 'articles') loadArticles();
+        else if (board === 'articles') { artSelectedId = null; artShowView(); loadArticles(); }
         else if (board === 'music') loadMusic();
         else if (board === 'service') loadService();
       } catch (err) {
@@ -2971,16 +2960,62 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   // ===== 좋은 글 게시판 =====
   const articlesList = document.getElementById('articles-list');
+  const articlesView = document.getElementById('articles-view');
+  const artWriteWrap = document.getElementById('art-write-wrap');
+  const artWriteBtn = document.getElementById('art-write-open');
+  let artSelectedId = null;
+  function artShowView() { artWriteWrap.hidden = true; articlesView.hidden = false; }
+  function artOpenWrite() {
+    articlesView.hidden = true;
+    artWriteWrap.hidden = false;
+    artWriteWrap.querySelector('.f-title').focus();
+  }
+  artWriteBtn.addEventListener('click', artOpenWrite);
+  function artCanWrite() {
+    var ss = null; try { ss = JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) {}
+    if (!ss) return false;
+    if (ss.role === 'super' || ss.role === 'church') return true;
+    return ss.role === 'member' && (ss.name === '정남희' || ['회장', '사무총장', '총무', '서기'].indexOf(ss.title) > -1);
+  }
+  document.getElementById('art-write-close').addEventListener('click', artShowView);
+  function artSelect(r, btn) {
+    artSelectedId = r.id;
+    document.querySelectorAll('#articles-list .art-item').forEach(x => x.classList.toggle('on', x === btn));
+    artShowView();
+    articlesView.innerHTML = '';
+    articlesView.appendChild(postCard(r, 0));
+  }
   async function loadArticles() {
     articlesList.innerHTML = '';
     articlesList.appendChild(emptyNote('불러오는 중입니다...'));
+    artWriteBtn.style.display = artCanWrite() ? '' : 'none';
     try {
       const rows = await fetchPosts('articles');
       articleRows = rows;
       if (window.refreshHero) refreshHero();
       articlesList.innerHTML = '';
-      if (!rows.length) { articlesList.appendChild(emptyNote('아직 올라온 글이 없습니다.')); return; }
-      rows.forEach((r, i) => articlesList.appendChild(postCard(r, i)));
+      if (!rows.length) {
+        articlesList.appendChild(emptyNote('아직 올라온 글이 없습니다.'));
+        articlesView.innerHTML = '';
+        articlesView.appendChild(emptyNote('아직 올라온 글이 없습니다.'));
+        return;
+      }
+      const btns = rows.map(r => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'art-item';
+        const t = document.createElement('b');
+        t.textContent = r.title;
+        const sm = document.createElement('small');
+        const d = new Date(Number(r.createdAt)).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' });
+        sm.textContent = (r.author || '익명') + ' · ' + d + (r.viewLevel && r.viewLevel !== '회원' ? ' · 🔒 ' + r.viewLevel + ' 이상' : '');
+        b.append(t, sm);
+        b.addEventListener('click', () => artSelect(r, b));
+        articlesList.appendChild(b);
+        return { r: r, b: b };
+      });
+      const keep = btns.find(x => String(x.r.id) === String(artSelectedId)) || btns[0];
+      if (artWriteWrap.hidden) artSelect(keep.r, keep.b);
     } catch (err) {
       articlesList.innerHTML = '';
       articlesList.appendChild(emptyNote('게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'));
