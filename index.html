@@ -2034,12 +2034,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 <button class="back" data-home type="button">← 처음 화면으로</button>
   <div class="wrap">
     <h2 class="reveal">교회정보보기</h2>
-    <p class="muted reveal">구미시 교회 목록입니다. 교단별 또는 지역별로 골라 보거나 전체보기로 한눈에 볼 수 있습니다.</p>
+    <p class="muted reveal">구미시 교회 목록입니다. 교단별, 지역별, 전체 가나다순 중에서 골라 볼 수 있습니다.</p>
     <div id="church-info" class="card reveal" style="margin-top:14px">
       <h3 style="margin-top:0">교회 정보</h3>
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <button class="btn" id="cv-denom" type="button" style="margin:0">교단별 보기</button>
         <button class="btn ghost" id="cv-region" type="button" style="margin:0">지역별 보기</button>
+        <button class="btn ghost" id="cv-name" type="button" style="margin:0">전체 가나다순</button>
       </div>
       <input id="church-q" placeholder="교회명, 교단, 지역, 목사 이름으로 검색" style="width:100%;margin:0 0 10px">
       <p class="muted" id="church-count" style="margin:0 0 6px"></p>
@@ -2192,6 +2193,48 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           if (a === '미분류') return 1; if (b === '미분류') return -1;
           return a.localeCompare(b, 'ko');
         });
+        if (mode === 'name') {
+          $('church-count').textContent = '총 ' + hits.length + '개 교회 · 가나다순';
+          var CHO = ['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+          var DOUBLE = {'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
+          var keyOf = function(name){
+            var ch = String(name || '').replace(/\s/g, '').charAt(0), code = ch.charCodeAt(0);
+            if (code < 0xAC00 || code > 0xD7A3) return '기타';
+            var j = CHO[0] ? ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][Math.floor((code - 0xAC00) / 588)] : '';
+            return DOUBLE[j] || j;
+          };
+          var sortedN = hits.slice().sort(function(a, b){
+            return String(a.name || '').replace(/\s/g, '').localeCompare(String(b.name || '').replace(/\s/g, ''), 'ko');
+          });
+          var gN = {}, kN = [];
+          sortedN.forEach(function(c){
+            var k = keyOf(c.name);
+            if (!gN[k]) { gN[k] = []; kN.push(k); }
+            gN[k].push(c);
+          });
+          kN.sort(function(a, b){
+            if (a === '기타') return 1; if (b === '기타') return -1;
+            return CHO.indexOf(a) - CHO.indexOf(b);
+          });
+          if (kN.length) {
+            var chips = document.createElement('div');
+            chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px';
+            kN.forEach(function(k){
+              chips.appendChild(gbtn(k + ' (' + gN[k].length + ')', function(){
+                var t = document.getElementById('cn-' + k); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }));
+            });
+            list.appendChild(chips);
+          }
+          kN.forEach(function(k){
+            var h = document.createElement('h4'); h.id = 'cn-' + k;
+            h.style.cssText = 'margin:18px 0 6px;color:#1e3a5f;border-bottom:2px solid #e2e8f0;padding-bottom:4px;scroll-margin-top:90px';
+            h.textContent = k + ' (' + gN[k].length + ')'; list.appendChild(h);
+            gN[k].forEach(function(c){ list.appendChild(card(c)); });
+          });
+          if (!hits.length) { var en = document.createElement('p'); en.className = 'muted'; en.textContent = '검색 결과가 없습니다.'; list.appendChild(en); }
+          return;
+        }
         $('church-count').textContent = '총 ' + hits.length + '개 교회 · ' + label + '별';
         // 검색 중에는 목록 대신 검색 결과를 전체로 보여 줍니다
         var cur = q ? '__all__' : sel;
@@ -2369,11 +2412,19 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
 
       window.openChurchPage = function(){ sel = null; showAdmin(); loadChurches(); };
-      $('cv-denom').addEventListener('click', function(){ mode = 'denom'; sel = null; render(); });
+      function setMode(m){
+        mode = m; sel = null;
+        $('cv-denom').className = m === 'denom' ? 'btn' : 'btn ghost';
+        $('cv-region').className = m === 'region' ? 'btn' : 'btn ghost';
+        $('cv-name').className = m === 'name' ? 'btn' : 'btn ghost';
+        render();
+      }
+      $('cv-denom').addEventListener('click', function(){ setMode('denom'); });
+      $('cv-name').addEventListener('click', function(){ setMode('name'); });
       $('pr-denom').addEventListener('click', function(){ openPreview('denom'); });
       $('pr-region').addEventListener('click', function(){ openPreview('region'); });
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePreview(); });
-      $('cv-region').addEventListener('click', function(){ mode = 'region'; sel = null; render(); });
+      $('cv-region').addEventListener('click', function(){ setMode('region'); });
       $('church-q').addEventListener('input', render);
       $('cf-reset').addEventListener('click', resetForm);
       $('form-church').addEventListener('submit', function(e){
