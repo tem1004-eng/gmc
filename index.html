@@ -3921,6 +3921,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function canEditPost(r) {
     if (!session) return false;
     if (isAdmin()) return true;
+    if (r.board === 'articles' && canWriteBoard('articles')) return true;
     return session.role === 'member' && r.author === session.name;
   }
 
