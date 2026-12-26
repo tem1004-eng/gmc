@@ -2195,13 +2195,50 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       function resetForm(){
         $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = ''; $('cf-home').value = ''; $('cf-photos').value = ''; cfKeep = []; renderKeep();
       }
+      // 교회명 옆 홈페이지 링크와 등록 버튼 (버튼은 서버가 허락한 관리자·담임목사에게만 보입니다)
+      function homeTools(c, nameRow, box, outer){
+        if (/^https?:\/\//i.test(c.homepage || '')) {
+          var hp = document.createElement('a'); hp.href = c.homepage; hp.target = '_blank'; hp.rel = 'noopener';
+          hp.title = c.homepage; hp.textContent = '홈페이지 ↗';
+          hp.style.cssText = 'font-size:.88rem;font-weight:700;color:#1d4ed8';
+          nameRow.appendChild(hp);
+        }
+        if (!c.canHome) return;
+        var b = btn(c.homepage ? '홈페이지 수정' : '홈페이지 등록'); b.style.margin = '0';
+        nameRow.appendChild(b);
+        var f = document.createElement('form'); f.hidden = true; f.noValidate = true; f.style.margin = '6px 0';
+        var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+        var inp = document.createElement('input'); inp.type = 'url'; inp.maxLength = 200; inp.placeholder = '예: https://example.com';
+        inp.setAttribute('aria-label', c.name + ' 교회 홈페이지 주소'); inp.style.cssText = 'flex:1 1 200px;min-width:0;margin:0';
+        var ok = btn('저장'); ok.type = 'submit'; ok.className = 'btn'; ok.style.margin = '0';
+        var no = btn('취소'); no.style.margin = '0';
+        var m = document.createElement('div'); m.setAttribute('role', 'status'); m.style.fontSize = '.88rem';
+        m.textContent = '주소를 비우고 저장하면 등록이 지워집니다.';
+        row.appendChild(inp); row.appendChild(ok); row.appendChild(no); f.appendChild(row); f.appendChild(m); box.appendChild(f);
+        b.addEventListener('click', function(){ f.hidden = !f.hidden; if (!f.hidden) { inp.value = c.homepage || ''; inp.focus(); } });
+        no.addEventListener('click', function(){ f.hidden = true; });
+        f.addEventListener('submit', function(e){
+          e.preventDefault();
+          var ss = sess();
+          if (!ss) { m.style.color = '#c0392b'; m.textContent = '로그인해 주세요.'; return; }
+          ok.disabled = true; m.style.color = ''; m.textContent = '저장하는 중입니다...';
+          post({ action: 'church_home', token: ss.token, id: c.id, homepage: inp.value.trim() }).then(function(out){
+            if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
+            c.homepage = out.homepage; outer.replaceWith(card(c));
+          }).catch(function(err){ ok.disabled = false; m.style.color = '#c0392b'; m.textContent = err.message || '저장하지 못했습니다'; });
+        });
+      }
       function card(c){
         var outer = document.createElement('div'); outer.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;border-bottom:1px solid #e2e8f0;padding:10px 4px';
         var box = document.createElement('div'); box.style.cssText = 'flex:1 1 220px;min-width:0';
         var t = document.createElement('strong'); t.textContent = c.name + ' 교회';
         var s = document.createElement('div'); s.className = 'muted'; s.style.fontSize = '.9rem';
         s.textContent = [c.denom, c.region, c.pastor].filter(Boolean).join(' · ');
-        box.appendChild(t); box.appendChild(s);
+        var nameRow = document.createElement('div');
+        nameRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px';
+        nameRow.appendChild(t); box.appendChild(nameRow);
+        homeTools(c, nameRow, box, outer);
+        box.appendChild(s);
         if (c.addr || c.tel || (c.mobile && isAdminS())) {
           var ct = document.createElement('div'); ct.style.cssText = 'font-size:.9rem;color:#1c2433;margin-top:2px';
           ct.textContent = [c.addr, c.tel, isAdminS() ? c.mobile : ''].filter(Boolean).join(' · ');
@@ -2219,12 +2256,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
             });
           });
           box.appendChild(e); box.appendChild(d);
-        }
-        if (c.homepage) {
-          var hp = document.createElement('a'); hp.href = c.homepage; hp.target = '_blank'; hp.rel = 'noopener';
-          hp.style.cssText = 'display:inline-block;margin-top:4px;font-size:.9rem;color:#1d4ed8;word-break:break-all';
-          hp.textContent = '홈페이지: ' + c.homepage;
-          box.appendChild(hp);
         }
         outer.appendChild(box);
         if (c.photos && c.photos.length) {
