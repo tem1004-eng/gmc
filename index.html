@@ -310,9 +310,10 @@
   .notice-all #notice-list{flex-wrap:wrap!important;overflow:visible!important;scroll-snap-type:none!important;padding:0!important;gap:14px!important}
   .notice-all #notice-list .notice-card{flex:0 0 calc((100% - 28px) / 3)}
   .notice-all .notice-arrow,.notice-all #notice-slide-bar{display:none!important}
-  .nc-row{display:flex;gap:12px;align-items:flex-start}
-  .nc-row .nc-body{flex:1 1 0;min-width:0;margin-top:6px}
-  .nc-row .nc-photos{flex:0 0 132px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;margin-top:6px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
+  /* 사진은 오른쪽에 띄우고, 글은 사진 옆을 지나 사진 아래에서는 전체 폭으로 이어집니다 */
+  .nc-row{display:flow-root}
+  .nc-row .nc-body{margin-top:6px;overflow-wrap:anywhere}
+  .nc-row .nc-photos{float:right;width:132px;box-sizing:border-box;margin:6px 0 8px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:198px;padding:1px 3px 1px 1px;scroll-snap-type:y mandatory;scrollbar-width:thin}
   .nc-photos a{display:block;flex:0 0 auto;scroll-snap-align:start;position:relative}
   .nc-del{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:#dc2626;color:#fff;font-weight:800;cursor:pointer;line-height:1;padding:0;z-index:2;font-family:inherit;font-size:14px}
   .nc-del:hover{background:#b91c1c}
@@ -635,7 +636,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         li.append(t, m);
         if (phs) {
           var row = document.createElement('div'); row.className = 'nc-row';
-          row.append(b, phs);
+          row.append(phs, b);
           li.appendChild(row);
         } else {
           li.appendChild(b);
