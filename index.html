@@ -1805,6 +1805,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   .org-fit img.blur{object-fit:cover;filter:blur(18px) brightness(.8);transform:scale(1.15)}
   #org .org-txt{margin:8px 2px 0;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
   .org-add{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:10/6;border:2px dashed #94a3b8;border-radius:14px;background:#f8fafc;color:#312e81;font:inherit;font-weight:700;cursor:pointer;padding:10px;text-align:center}
+  .org-none{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;aspect-ratio:10/6;border:2px solid #c7d2fe;border-radius:14px;background:linear-gradient(135deg,#eef2ff,#f0f9ff);padding:10px;text-align:center;box-sizing:border-box}
+  .org-none small{color:#475569;font-size:.85rem}
   .org-edit{margin-top:8px;border:1px solid #4338ca;color:#312e81;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
   #org .org-form{margin-top:10px;display:grid;gap:10px}
   #org .org-form .btn{margin:0 8px 0 0;background:#1e3a5f!important;color:#fff!important}
@@ -2086,16 +2088,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     function load() {
       const ss = sess(), my = ++ticket;
       return fetch(API_URL + '?board=orgs' + (ss && ss.token ? '&token=' + encodeURIComponent(ss.token) : '')).then(r => r.json()).then(rows => {
-        if (!Array.isArray(rows) || my !== ticket) return;   // 서버에 이 기능이 아직 없으면 아무것도 바꾸지 않습니다
+        if (my !== ticket) return;
+        if (!Array.isArray(rows)) { draw([], true); return; }   // 서버 코드가 아직 예전 것이면 빈 보드만 보여 줍니다
         window.ORG_ROWS = rows; draw(rows);
         if (window.orgsReady) window.orgsReady();
       }).catch(() => {});
     }
-    function draw(rows) {
+    function draw(rows, oldServer) {
+      const ss = sess(), admin = !!ss && (ss.role === 'super' || ss.role === 'church');
       cards.forEach(card => {
-        const o = rows.find(r => r.id === card.dataset.org), old = card.querySelector('.org-slot');
+        const o = rows.find(r => r.id === card.dataset.org) || {}, old = card.querySelector('.org-slot');
         if (old) old.remove();
-        if (!o || !(o.image || o.text || o.mine)) return;
         const slot = mk('div', 'org-slot');
         if (o.image) {
           const a = mk('a', 'org-pic'); a.href = o.image; a.target = '_blank'; a.rel = 'noopener'; a.title = '크게 보기';
@@ -2103,6 +2106,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         } else if (o.mine) {
           const add = mk('button', 'org-add', '＋ 행사 이미지 올리기'); add.type = 'button';
           add.addEventListener('click', () => form(slot, o)); slot.appendChild(add);
+        } else {
+          const none = mk('div', 'org-none'); none.append(mk('b', '', '행사 이미지'), mk('small', '', oldServer && admin ? '서버 코드를 새 버전으로 배포하면 여기에서 올릴 수 있습니다' : '준비 중입니다'));
+          slot.appendChild(none);
         }
         if (o.text) slot.appendChild(mk('p', 'org-txt', o.text));
         if (o.mine) {
@@ -2145,6 +2151,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       });
       slot.appendChild(f);
     }
+    draw([]);   // 보드는 누구에게나 처음부터 보입니다
     window.addEventListener('load', load);
     window.loadOrgs = load;
   })();
