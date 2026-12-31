@@ -65,11 +65,12 @@ details .row{margin-top:12px}
 @media(max-width:640px){#one{grid-template-columns:1fr}#open{grid-template-columns:minmax(0,290px)}.two{grid-template-columns:minmax(0,1fr)}#fan button{margin:0 -3%}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}#cards button{padding:6px 2px;font-size:13px}#cards [data-a=redo]{flex:1.4}#wait li{grid-template-columns:minmax(0,1fr) 116px auto}#book div{grid-template-columns:repeat(2,minmax(0,1fr))}.tools label{flex:1 1 140px}.tools button{flex:1 1 140px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{@page{size:A4;margin:10mm}body{background:#fff}body>:not(#sheet){display:none!important}#sheet{display:block}#sheet div{display:grid;justify-content:center;break-after:page;break-inside:avoid}#sheet div:last-child{break-after:auto}#sheet img{display:block;width:100%;height:100%}#sheet .n9{grid-template-columns:repeat(3,51mm);grid-auto-rows:90.67mm;gap:1mm}#sheet .n4{grid-template-columns:repeat(2,76mm);grid-auto-rows:135.1mm;gap:2mm}}
-#fan{cursor:pointer}#start{display:block;margin:6px auto 0;font-size:20px;min-height:60px;padding:12px 34px;border-radius:999px}
+#fan{cursor:pointer;margin-bottom:44px}#start{display:block;margin:6px auto 0;font-size:20px;min-height:60px;padding:12px 34px;border-radius:999px}
 #show{position:fixed;inset:0;z-index:20;background:#12061f;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none}
 #show canvas#fx{position:absolute;inset:0;width:100%;height:100%}
 #ring{position:absolute;inset:0;z-index:0;pointer-events:none}
 #ring canvas{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*16/9);margin:calc(var(--w)*-8/9) 0 0 calc(var(--w)/-2);border-radius:calc(var(--w)*.05);will-change:transform,opacity;box-shadow:0 0 22px #0007}
+#came ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}#came li{padding:8px 14px;border-radius:999px;border:1.5px solid #c4264e;font-weight:700}#came li.got{background:#c4264e;color:#fff}#start{margin-top:20px;font-size:20px;padding:16px 28px}
 #pickd{position:absolute;left:50%;top:50%;height:min(70vh,calc(88vw*16/9));aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 0 0 3px #ffe9b0,0 0 70px #ffd27a,0 20px 60px #000}
 #pickd.in{animation:pop .75s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.25) rotate(-14deg);filter:brightness(4)}}
@@ -90,8 +91,9 @@ details .row{margin-top:12px}
 <body>
 <section class="band"><div class="in">
   <div class="head"><h1>오늘 출석부</h1><p id="total" aria-live="polite"></p></div>
-  <p class="sub">명단 보기를 누르고 오신 분의 이름을 누르면 출석으로 체크됩니다. 다시 누르면 취소됩니다.</p>
-  <div class="row" style="margin-top:18px"><button class="go" id="view" aria-expanded="false" aria-controls="roll">명단 보기</button><button id="inb2">명단 파일 불러오기</button></div>
+  <p class="sub">출석부를 열어 오신 분의 이름을 누르면 체크됩니다. 닫으면 오신 분만 보입니다.</p>
+  <p class="sub" id="net" role="status" style="font-weight:700"></p>
+  <div class="row" style="margin-top:18px"><button class="go" id="view" aria-expanded="false" aria-controls="roll">출석부 열기</button><button id="inb2">명단 파일 불러오기</button></div>
   <div id="roll" hidden>
   <div class="row tools">
     <label>순서<select id="order"><option value="abc">가나다순</option><option value="group">모임별</option></select></label>
@@ -101,13 +103,16 @@ details .row{margin-top:12px}
     <button id="clear">체크 모두 풀기</button>
   </div>
   <div id="book"></div>
-  </div>
   <form id="one" autocomplete="off">
     <label>명단에 없는 분<input id="name" maxlength="24" placeholder="예: 김은혜 성도"></label>
     <label>필요한 말씀 또는 기도제목<input id="need" list="themes" maxlength="60" placeholder="비워도 됩니다"></label>
     <button>추가하고 출석 체크</button>
     <datalist id="themes"></datalist>
   </form>
+  <div class="row" style="margin-top:18px"><button class="go" id="fin">출석 체크 마치고 닫기</button></div>
+  </div>
+  <div id="came"></div>
+  <button class="go" id="start">말씀카드 추첨 시작</button>
 </div></section>
 
 <section class="band top" id="draw"><div class="in">
@@ -115,7 +120,6 @@ details .row{margin-top:12px}
   <p class="sub">출석으로 체크한 분이 차례대로 한 명씩 나옵니다. 뽑은 말씀은 그분 이름으로 저장됩니다.</p>
   <p id="say" aria-live="polite"></p>
   <div id="fan"></div>
-  <button class="go" id="start">말씀카드 추첨 시작</button>
   <div id="open" hidden></div>
   <div class="head" style="margin-top:26px"><b id="left"></b><button id="all">남은 분 한꺼번에 뽑기</button></div>
   <ul id="wait"></ul>
@@ -156,7 +160,7 @@ details .row{margin-top:12px}
     <div class="row"><label>명단에서 뺄 분<select id="who"></select></label><button id="rm">명단에서 빼기</button></div>
   </details>
   <details><summary>보관과 옮기기</summary>
-    <p class="sub">명단과 출석, 카드는 인터넷으로 보내지 않고 이 기기의 브라우저에만 저장됩니다. 방문 기록을 지우면 함께 사라질 수 있으니 보관 파일을 받아 두세요. 다른 기기에서 불러올 수도 있습니다.</p>
+    <p class="sub" id="where">명단과 출석, 카드는 인터넷으로 보내지 않고 이 기기의 브라우저에만 저장됩니다. 방문 기록을 지우면 함께 사라질 수 있으니 보관 파일을 받아 두세요. 다른 기기에서 불러올 수도 있습니다.</p>
     <div class="row"><button id="out">보관 파일 저장</button><button id="inb">보관 파일 불러오기</button><input id="file" type="file" accept=".json,application/json" hidden></div>
     <div class="row"><button id="wipe">뽑은 카드 모두 지우기</button></div>
   </details>
@@ -227,7 +231,9 @@ const BASE=$('base').textContent.trim();
 const year=(d=>d.getFullYear()+(d.getMonth()>=10?1:0))(new Date());
 let S={cards:[],church:'',phrase:year+' 올해의 말씀',verses:'',draft:''}, canSave=true;
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){canSave=false}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){if(canSave)toast('이 브라우저에는 저장할 수 없습니다. 보관 파일을 받아 두세요.');canSave=false}}
+let sync=null;
+function save(){keepLocal();sync?.kick()}
+function keepLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){if(canSave)toast('이 브라우저에는 저장할 수 없습니다. 보관 파일을 받아 두세요.');canSave=false}}
 let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
 // 되돌릴 수 없는 일은 한 번 더 눌러야 실행
 function arm(b,msg,fn){if(b.dataset.arm){clearTimeout(+b.dataset.arm);b.textContent=b.dataset.t;delete b.dataset.arm;fn();return}
@@ -330,7 +336,7 @@ let curId=null;const cur=()=>{const q=queue();return q.find(m=>m.id===curId)||q[
 function showFan(){const m=cur(),n=queue().length;$('open').hidden=true;$('fan').hidden=$('say').hidden=$('start').hidden=false;$('fan').style.opacity=m?1:.45;$('start').disabled=!m;
  $('say').textContent=m?`출석한 ${n}명이 말씀을 기다립니다`:here().length?'출석한 분의 말씀을 모두 뽑았습니다':'위 출석부에서 오신 분을 먼저 체크해 주세요'}
 async function showCard(c,was){
- const src=await thumb(c),n=0;$('fan').hidden=$('say').hidden=$('start').hidden=true;
+ const src=await thumb(c),n=0;$('fan').hidden=$('say').hidden=true;
  $('open').innerHTML=`<img src="${src}" alt="${alt(c)}"><div><h2>${was?'확정된 카드입니다':'말씀이 확정되었습니다'}</h2><p class="sub">${esc(c.name)} · ${esc(c.ref)}</p><div class="row"><button class="go" id="osave">그림으로 저장</button><button id="onext">닫기</button></div></div>`;
  $('open').hidden=false;$('osave').onclick=()=>saveCard(c);$('onext').onclick=()=>{curId=null;showFan()}}
 const begin=m=>{curId=m.id;showFan();openShow(m)};
@@ -339,6 +345,7 @@ function book(){const f=key($('mfind').value);
  $('total').textContent=`출석 ${here().filter(i=>S.members.some(m=>m.id===i)).length}명 / 전체 ${S.members.length}명`;$('clear').disabled=$('copy').disabled=!here().length;
  const abc=S.order!=='group',of=m=>abc?cho(m.name):m.group;
  $('book').innerHTML=[...new Set(order().map(of))].map(g=>{const l=order().filter(m=>of(m)===g),v=l.filter(m=>key(m.name).includes(f));return v.length?`<h3>${esc(g)} <small>${l.filter(isIn).length} / ${l.length}</small></h3><div>${v.map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${isIn(m)}"><i></i>${esc(m.name)}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${S.members.length?'찾는 이름이 없습니다. 아래에서 추가하세요.':'이 기기에는 아직 명단이 없습니다. 받으신 명단 링크로 열거나, 명단 파일을 불러오거나, 아래에서 이름을 추가하세요.'}</p>`;
+ const in_=order().filter(isIn);$('came').innerHTML=in_.length?'<ul>'+in_.map(m=>`<li${cardOf(m.name)?' class="got"':''}>${esc(m.name)}</li>`).join('')+'</ul>'+(in_.some(m=>cardOf(m.name))?'<p class="sub">색이 칠해진 분은 말씀을 뽑은 분입니다.</p>':''):'<p class="empty">아직 체크한 분이 없습니다. 출석부를 열어 체크해 주세요.</p>';
  $('groups').innerHTML=groups().map(g=>`<option value="${esc(g)}">`).join('');
  $('inb2').hidden=S.members.length>0;$('who').innerHTML=[...S.members].sort(byABC).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}
 function list(){const q=queue();
@@ -359,8 +366,8 @@ $('one').onsubmit=e=>{e.preventDefault();const name=norm($('name').value),need=$
  let m=byName(name);if(!m)m=addM(name,'새가족·방문',need);else if(need){m.need=need;m.theme=themeOf(need)}
  mark(m.id,true);$('name').value=$('need').value='';att();toast(`${m.name} 출석으로 체크했습니다.`)};
 $('book').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=S.members.find(m=>m.id===b.dataset.id);mark(m.id,!isIn(m));att();document.querySelector(`#book [data-id="${m.id}"]`)?.focus({preventScroll:true})};
-const roll=on=>{$('roll').hidden=!on;$('view').textContent=on?'명단 접기':'명단 보기';$('view').setAttribute('aria-expanded',on)};
-$('view').onclick=()=>roll($('roll').hidden);$('inb2').onclick=()=>$('file').click();
+const roll=on=>{$('roll').hidden=!on;$('came').hidden=on;$('view').textContent=on?'출석부 닫기':'출석부 열기';$('view').setAttribute('aria-expanded',on)};
+$('view').onclick=()=>roll($('roll').hidden);$('fin').onclick=()=>{roll(false);$('mfind').value='';book();$('total').scrollIntoView({block:'start'})};$('inb2').onclick=()=>$('file').click();
 $('order').value=S.order==='group'?'group':'abc';$('order').onchange=e=>{S.order=e.target.value;att()};
 $('mfind').oninput=book;$('date').onchange=()=>{curId=null;att()};
 $('clear').onclick=e=>arm(e.target,'한 번 더 누르면 풉니다',()=>{S.att[D()]=[];att()});
@@ -383,7 +390,7 @@ function openShow(m){const old=show;if(keep&&!old){keep.forEach(c=>$('ring').app
  $('snd').textContent=S.mute?'소리 켜기':'소리 끄기';ringCards();person(m);cancelAnimationFrame(show.raf);frame(performance.now())}
 function closeShow(){if(!show)return;cancelAnimationFrame(show.raf);if(show.wait)clearTimeout(show.wait);keep=show.cards?.length===30?show.cards:null;show=null;$('show').hidden=true;$('ring').innerHTML='';$('res').innerHTML='';document.body.style.overflow='';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});curId=null;showFan();draw()}
 let keep=null;
-function person(m){show.m=m;show.mode='idle';show.speed=.25;show.res=0;$('show').classList.remove('done');$('res').innerHTML='';const n=queue().length,w=$('who1');
+function person(m){clearTimeout(show.wait);$('skip').textContent='이분은 나중에';show.m=m;show.mode='idle';show.speed=.25;show.res=0;$('show').classList.remove('done');$('res').innerHTML='';const n=queue().length,w=$('who1');
  w.innerHTML=`<b>${esc(m.name)}</b><span>${S.members.filter(x=>isIn(x)&&cardOf(x.name)).length+1}번째 · 남은 분 ${n}명</span>`;w.classList.remove('new');void w.offsetWidth;w.classList.add('new');
  const rdy=show.cards?.length===30;$('go').textContent=rdy?'말씀카드 선택':'카드를 준비하는 중';$('go').disabled=!rdy;$('skip').hidden=n<2;tone(660,0,.25,.12);tone(880,.09,.4,.12)}
 const nextOf=()=>{const q=queue();return q.find(x=>!show.skip.includes(x.id))||(show.skip=[],q[0])||null};
@@ -395,10 +402,14 @@ async function land(){show.mode='land';const me=show,src=await show.pic;if(show!
  $('show').classList.add('done');$('who1').innerHTML='<b></b>';$('who1').firstChild.textContent=callName(show.card.name).replace(/(께|에게)$/,'')+'의 말씀';$('res').innerHTML=`<img id="pickd" class="in" src="${src}" alt="${alt(show.card)}">`;
  const w=innerWidth,h=innerHeight;for(let i=0;i<(calm?0:260);i++){const a=Math.random()*6.283,v=4+Math.random()*21;show.parts.push({x:w/2,y:h*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,s:4+Math.random()*9,c:COL[i%7],l:1,r:Math.random()*6,w:i%3})}
  for(let i=0;i<3;i++)show.rings.push({r:-i*140,l:1});[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,1.9,.13));tone(131,0,1.4,.2);
- const n=nextOf();$('go').textContent=n?'다음 분 모시기':'모두 마쳤습니다';$('go').disabled=false;draw();show.mode='done'}
+ const n=nextOf();$('go').textContent=n?'바로 다음으로':'모두 마쳤습니다';$('go').disabled=false;draw();show.mode='done';if(n)count(AUTO)}
+// 카드를 보여 준 뒤 자동으로 다음 분 이름이 나옴. '카드 더 보기'를 누르면 멈춤
+const AUTO=8;
+function count(k){const me=show;if(!me)return;clearTimeout(me.wait);$('skip').hidden=false;$('skip').textContent=`카드 더 보기 (${k})`;
+ me.wait=setTimeout(()=>{if(show!==me||me.mode!=='done')return;if(k>1)return count(k-1);const n=nextOf();if(n)person(n);else{$('skip').hidden=true;$('go').textContent='모두 마쳤습니다'}},1000)}
 function goBtn(){if(!show)return;if(show.mode==='idle')spin();else if(show.mode==='done'){const n=nextOf();if(n)person(n);else{closeShow();toast('모든 분의 말씀이 저장되었습니다.');$('done').scrollIntoView({behavior:'smooth'})}}}
 $('go').onclick=goBtn;$('quit').onclick=()=>{if(show.mode==='spin')return;closeShow()};
-$('skip').onclick=()=>{show.skip.push(show.m.id);const n=nextOf();if(n)person(n)};
+$('skip').onclick=()=>{if(show.mode==='done'){clearTimeout(show.wait);$('skip').hidden=true;$('go').textContent='다음으로';return}if(show.mode!=='idle')return;show.skip.push(show.m.id);const n=nextOf();if(n)person(n)};
 $('snd').onclick=()=>{S.mute=!S.mute;save();$('snd').textContent=S.mute?'소리 켜기':'소리 끄기'};
 addEventListener('keydown',e=>{if(!show)return;if((e.key===' '||e.key==='Enter')&&!e.target.closest?.('#quit,#skip,#snd')){e.preventDefault();if(!e.repeat)goBtn()}else if(e.key==='Escape'&&show.mode!=='spin')closeShow()});
 function frame(now){if(!show)return;const s=show,dt=Math.min(.05,(now-s.t)/1000);s.t=now;s.raf=requestAnimationFrame(frame);
@@ -465,7 +476,61 @@ function fromLink(){const h=location.hash.match(/^#m=([\w-]+)$/);if(!h)return;
   for(const l of t.split('\n')){const[g,ns]=l.split('|');for(const x of(ns||'').split(','))if(x.trim()&&!byName(x.trim())){addM(x.trim(),g);n++}}
   save();draw();showFan();roll(true);toast(n?`성도 ${n}명의 명단을 넣었습니다.`:'명단이 이미 들어 있습니다.')}catch(x){toast('명단 링크를 읽지 못했습니다. 링크를 다시 눌러 주세요.')}
  history.replaceState(null,'',location.pathname+location.search)}
-draw();showFan();if(here().length)roll(true);fromLink();addEventListener('hashchange',fromLink);
+/* ---------- 기기끼리 연동 ----------
+   항목마다 문서 하나(출석은 날짜+이름)로 저장하고, 마지막으로 맞춘 모습(M)과 비교해 이 기기에서 바뀐 것만 올리고 다른 기기에서 바뀐 것만 받아 옴 */
+const hx=n=>[...new TextEncoder().encode(key(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const SEED=new Map(($('seed')?.textContent.trim().split('\n')||[]).map(l=>{const[g,n]=l.split('|');return[hx(n),{g,n}]}));
+const F={people:['name','group','need','theme','gone'],att:['d','name'],cards:['id','name','need','want','theme','ref','text','church','phrase','at'],conf:['church','phrase','verses']};
+const canon=(col,o)=>{const x={};for(const k of F[col])x[k]=k==='at'||k==='gone'?+o?.[k]||0:String(o?.[k]??'');return JSON.stringify(x)};
+const PH=year+' 올해의 말씀';
+function linkUp(db){
+ const MK='word-card-sync',z=n=>String(n).padStart(2,'0'),c0=new Date(Date.now()-60*864e5),since=c0.getFullYear()+'-'+z(c0.getMonth()+1)+'-'+z(c0.getDate());
+ let M={};try{M=JSON.parse(localStorage.getItem(MK)||'{}')}catch(e){}
+ const keepM=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){}};
+ const R={},busy=new Set(),fresh=new Map();let ready=false,dead=false,running=false,fails=0,timer;
+ const say=(t,bad)=>{$('net').textContent=t;$('net').style.color=bad?'#a3132f':'#1f6b45'};
+ function flat(){const o={},seen=new Set();
+  for(const m of S.members){const h=hx(m.name);seen.add(h);if(!SEED.has(h)||m.need||m.theme)o['people/'+h]=canon('people',m)}
+  for(const[h,x]of SEED)if(!seen.has(h))o['people/'+h]=canon('people',{name:x.n,group:x.g,gone:1});
+  for(const d in S.att)if(d>=since)for(const i of S.att[d]){const m=S.members.find(m=>m.id===i);if(m)o['att/'+d+'_'+hx(m.name)]=canon('att',{d,name:m.name})}
+  for(const c of S.cards)o['cards/'+hx(c.name)]=canon('cards',c);
+  if(S.church||S.verses||S.phrase!==PH)o['conf/main']=canon('conf',S);return o}
+ function apply(p,j){const[col,id]=p.split('/'),v=j&&JSON.parse(j);
+  if(col==='people'){let m=S.members.find(m=>hx(m.name)===id);const base=SEED.get(id);
+   if(v?.gone||(!v&&!base)){S.members=S.members.filter(x=>x!==m);return true}
+   const w=v||{name:base.n,group:base.g,need:'',theme:''};if(!m)m=addM(w.name,w.group,'');Object.assign(m,{group:w.group,need:w.need,theme:th(w.theme)});return true}
+  if(col==='att'){const d=id.slice(0,10),m=S.members.find(m=>hx(m.name)===id.slice(11));if(!m)return!v;S.att[d]=(S.att[d]||[]).filter(i=>i!==m.id);if(v)S.att[d].push(m.id);return true}
+  if(col==='cards'){const i=S.cards.findIndex(c=>hx(c.name)===id);if(i>=0){drop(S.cards[i].id);S.cards.splice(i,1)}if(v){drop(v.id);S.cards.push({...v,theme:th(v.theme)||NAMES[0]});S.cards.sort((a,b)=>b.at-a.at)}return true}
+  S.church=v?.church||'';S.phrase=v?v.phrase:PH;S.verses=v&&parseV(v.verses).ok.length?v.verses:'';V=parseV(S.verses||BASE).ok;
+  for(const k of['church','phrase'])if(document.activeElement!==$(k))$(k).value=S[k];if(document.activeElement!==$('verses'))$('verses').value=S.verses||BASE;return true}
+ function merge(){if(!ready)return;const now=Date.now(),L=flat(),all=Object.assign({},...Object.values(R));let ch=0,later=false;
+  for(const p of new Set([...Object.keys(all),...Object.keys(M),...Object.keys(L)].sort((a,b)=>b.startsWith('people/')-a.startsWith('people/')))){
+   if(busy.has(p))continue;const x=all[p],l=L[p],m=M[p];
+   if(x===l){if(l===undefined)delete M[p];else M[p]=l;continue}
+   if(now-(fresh.get(p)||0)<3000){later=true;continue}
+   if(x===m||(x===undefined&&l!==m))continue;
+   if(apply(p,x)){ch++;if(x===undefined)delete M[p];else M[p]=x}}
+  if(ch){keepLocal();const f=document.activeElement?.dataset?.id;book();list();gallery();if($('open').hidden)showFan();if(f)document.querySelector(`#book [data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});}
+  keepM();if(later){clearTimeout(timer);timer=setTimeout(merge,3100)}kick()}
+ const todo=()=>{const L=flat();return[...new Set([...Object.keys(L),...Object.keys(M)])].filter(p=>L[p]!==M[p]&&!(p.startsWith('att/')&&p.slice(4,14)<since)).map(p=>[p,L[p]])};
+ async function kick(){if(!ready||dead||running)return;running=true;let bad=false;
+  for(;;){const q=todo();if(!q.length)break;say('저장하는 중…');
+   const part=q.slice(0,5);part.forEach(([p])=>busy.add(p));
+   const ok=await Promise.all(part.map(async([p,l])=>{try{await(l===undefined?db.doc(p).delete():db.doc(p).set(JSON.parse(l)));if(l===undefined)delete M[p];else M[p]=l;fresh.set(p,Date.now());return true}catch(e){if(/revoked|not_granted|capability|quota/.test(e?.code))dead=true;return false}finally{busy.delete(p)}}));
+   keepM();if(ok.includes(false)){bad=true;break}fails=0}
+  running=false;
+  if(dead)say('연동이 끊겼습니다. 이 화면을 새로고침해 주세요.',1);
+  else if(bad){fails++;say('아직 다른 기기로 보내지 못했습니다. 곧 다시 보냅니다.',1);setTimeout(kick,Math.min(20000,1500*2**fails))}
+  else{say('✓ 모든 기기와 연동됨');clearTimeout(timer);timer=setTimeout(merge,3100)}}
+ say('다른 기기와 맞추는 중…');const slow=setTimeout(()=>say('인터넷 연결을 확인해 주세요. 지금 체크한 것은 연결되면 자동으로 보냅니다.',1),10000);
+ for(const col of Object.keys(F)){const q=col==='att'?db.collection(col).where('d','>=',since):db.collection(col);
+  q.onSnapshot(s=>{if(s.metadata.fromCache)return;const o={};for(const d of s.docs)o[col+'/'+d.id]=canon(col,d.data());R[col]=o;
+   if(!ready&&Object.keys(R).length===4){ready=true;clearTimeout(slow)}if(ready)merge()},e=>{dead=true;clearTimeout(slow);say('연동이 끊겼습니다. 이 화면을 새로고침해 주세요.',1)})}
+ $('where').textContent='명단과 출석, 카드는 내 Claude 계정에 저장되어 휴대폰과 컴퓨터에서 똑같이 보입니다. 만일을 위해 보관 파일도 받아 두실 수 있습니다.';
+ return{kick}}
+if(self.claude?.use){$('net').textContent='다른 기기와 연결하는 중…';self.claude.use('db').then(db=>{if(db)sync=linkUp(db);else{$('net').textContent='연동할 수 없는 화면입니다. Claude에 로그인했는지 확인해 주세요. 지금은 이 기기에만 저장됩니다.'}})}
+else $('net').textContent='이 주소에서는 출석과 카드가 이 기기에만 저장됩니다.';
+draw();showFan();fromLink();addEventListener('hashchange',fromLink);
 }
 </script>
 </body>
