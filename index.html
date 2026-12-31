@@ -270,7 +270,7 @@
   .hv-tag{position:absolute;top:10px;left:10px;z-index:5;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.82rem;letter-spacing:-.02em;border:2px solid rgba(255,255,255,.9);box-shadow:0 6px 14px -4px rgba(0,0,0,.4);pointer-events:none}
   .hv-art.notice-art{background:#fff;color:#1c2433;height:100%;box-sizing:border-box;padding:58px 16px 16px;display:flex}
   .notice-box{flex:1;min-width:0;background:#fef08a;border:2px solid #facc15;border-radius:24px;padding:16px 18px;box-shadow:0 8px 18px -8px rgba(202,138,4,.6);box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
-  /* 행사 7일 전부터 당일까지: 공지 창이 깜박입니다 (1초에 한 번, 글씨는 늘 잘 보이게) */
+  /* 행사 한 달(31일) 전부터 당일까지: 공지 창이 깜박입니다 (1초에 한 번, 글씨는 늘 잘 보이게) */
   .hv.hv-soon{border-color:#ef4444;animation:hvSoon 1s ease-in-out infinite}
   .hv.hv-soon .hv-bar{animation:barSoon 1s ease-in-out infinite}
   .hv.hv-soon .notice-box{border-width:3px;border-color:#ef4444;animation:boxSoon 1s ease-in-out infinite}
@@ -4203,7 +4203,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const el = document.createElement('div');
     el.className = 'hv';
     el.appendChild(buildItem(entry.kind, entry.r));
-    if (entry.kind === 'notice' && [].concat(entry.r).some(n => isSoon(noticeDay(n)))) el.classList.add('hv-soon');
+    if (entry.kind === 'notice' && [].concat(entry.r).some(n => { const d = daysUntil(noticeDay(n)); return d >= 0 && d <= 31; })) el.classList.add('hv-soon');
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
     var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
