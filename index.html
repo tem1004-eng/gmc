@@ -112,7 +112,7 @@
   .login-tabs button.on{background:var(--accent);color:#fff}
   .visitors-table{width:100%;border-collapse:collapse;font-size:.9rem}
   .visitors-table th,.visitors-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
-  @media (max-width:640px){.auth-who{display:none}}
+  @media (max-width:640px){.auth-who{display:none}.auth-box{flex:0 1 auto;max-width:100%;gap:5px}.auth-box .auth-btn{padding:7px 8px;font-size:.78rem}}
   .hero p{margin:0 auto;max-width:620px;color:#ffffff;font-weight:600;opacity:0;animation:fadeIn 1s .6s var(--ease) forwards}
   .hero .pane p.muted{color:var(--muted);font-weight:400;max-width:none}
   .hero .cta{opacity:0;animation:fadeIn 1s .9s var(--ease) forwards}
@@ -4522,7 +4522,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <button class="btn" type="submit">들어가기</button>
       <div class="msg"></div>
     </form>
-    <button class="btn" type="button" id="login-chat" style="margin:12px 0 0;width:100%" hidden>💬 로그인이 안 되면 관리자에게 문자 보내기</button>
+    <button class="btn" type="button" id="login-chat" style="margin:12px 0 0;width:100%" hidden>💬 관리자에게 문자 보내기</button>
     <p class="muted" style="font-size:.85rem;margin:12px 0 0">관리자는 '관리자' 탭에서 이름과 비밀번호로 로그인합니다. 관리자 계정은 전체관리자가 만들어 드립니다.<br>처음 들어오시는 회원님은 이름과 숫자 4자리를 적으시면 그 번호로 등록됩니다.</p>
     <button class="back" type="button" data-close-modal style="margin:12px 0 0">닫기</button>
   </div>
@@ -4823,7 +4823,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         box.appendChild(m);
       }
       if (isAdmin()) {
-        const v = mk('button', 'auth-btn', '방문자 정보');
+        const v = mk('button', 'auth-btn', '방문자');
         v.type = 'button';
         v.addEventListener('click', openVisitors);
         box.appendChild(v);
@@ -4863,7 +4863,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   api({ action: 'visit' }).catch(() => {});
 </script>
 <!-- 처음 오신 분 로그인 안내 (로그인하지 않은 방문자에게만, 새로고침하면 다시 나타남) -->
-<button type="button" id="chat-fab" hidden>💬 <span id="chat-fab-t">관리자에게 문자</span><b id="chat-badge" hidden></b></button>
 <div id="chat-panel" role="dialog" aria-label="관리자에게 문자" hidden>
   <div class="ch-top"><button type="button" id="ch-back" hidden>← 목록</button><strong id="ch-title"></strong><button type="button" id="ch-del" hidden>삭제</button><button type="button" id="ch-x" aria-label="닫기">×</button></div>
   <div id="ch-info"></div>
@@ -4875,10 +4874,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   </form>
 </div>
 <style>
-  #chat-fab{position:fixed;left:16px;bottom:18px;z-index:190;border:0;border-radius:999px;padding:13px 18px;background:#1e3a5f;color:#fff;font:700 .95rem/1 inherit;font-family:inherit;box-shadow:0 12px 24px -8px rgba(15,23,42,.6);cursor:pointer}
-  #chat-fab[hidden],#chat-panel[hidden],#chat-panel [hidden]{display:none!important}
-  #chat-badge{display:inline-block;min-width:20px;margin-left:6px;padding:4px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:.8rem;text-align:center}
-  #chat-badge[hidden]{display:none}
+  #chat-panel[hidden],#chat-panel [hidden]{display:none!important}
+  .chat-badge{display:inline-block;min-width:18px;box-sizing:border-box;margin-left:5px;padding:3px 5px;line-height:1;border-radius:999px;background:#dc2626;color:#fff;font-size:.8rem;text-align:center}
   #chat-panel{position:fixed;left:16px;bottom:16px;z-index:1000;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:#fff;color:#1c2433;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -15px rgba(15,23,42,.6);border:1px solid #c7d2fe}
   @media (max-width:600px){#chat-panel{left:0;right:0;bottom:0;width:100%;height:100dvh;border-radius:0;border:0}}
   #chat-panel button{font-family:inherit;cursor:pointer}
@@ -4913,9 +4910,28 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   var KEY = 'gmc_chat_key', open = false, room = null, known = false, timer = 0, lastSig = '', active = Date.now(), ready = false, gen = 0;
   function key(){ try { return localStorage.getItem(KEY + (session ? ':' + session.name : '')) || ''; } catch (e) { return ''; } }
   function saveKey(k){ try { localStorage.setItem(KEY + (session ? ':' + session.name : ''), k); } catch (e) {} }
-  function badge(n){ $('chat-badge').hidden = !n; $('chat-badge').textContent = n > 99 ? '99+' : n; }
+var unread = 0;
+  function badge(n){ unread = n || 0; paint(); }
+  // 문자 버튼과 새 문자 개수를 위쪽 로그인 상자에 보여 줍니다
+  //  - 로그인한 분: 로그아웃 옆에 '문자함'(관리자·간사) 또는 '문자'(회원) 버튼
+  //  - 로그인하지 않은 분: 로그인 창 안의 문자 버튼을 쓰고, 답장이 오면 '로그인' 버튼에 숫자가 뜹니다
+  function paint(){
+    var box = $('auth-box'), old = $('chat-btn'), num = unread > 99 ? '99+' : String(unread);
+    box.querySelectorAll('.chat-badge').forEach(function(b){ b.remove(); });
+    if (old) old.remove();
+    $('login-chat').hidden = !ready;
+    $('login-chat').textContent = !session && unread ? '💬 관리자 답장 ' + num + '개 보기' : '💬 관리자에게 문자 보내기';
+    if (!ready) return;
+    var b = box.querySelector('.auth-btn');
+    if (session) {
+      b = mk('button', 'auth-btn ghost', isAdmin() ? '문자함' : '문자'); b.type = 'button'; b.id = 'chat-btn';
+      b.title = isAdmin() ? '받은 문자 보기' : '관리자에게 문자';
+      b.addEventListener('click', function(){ if (open) close(); else show(); });
+      box.insertBefore(b, box.lastElementChild);
+    }
+    if (unread && b) { var n = mk('b', 'chat-badge', num); n.setAttribute('aria-label', '새 문자 ' + num + '개'); b.appendChild(n); }
+  }
   function when(ms){ return new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
-  function labels(){ $('chat-fab-t').textContent = isAdmin() ? '문자함' : '관리자에게 문자'; }
   function drawMsgs(msgs, mine){
     var sig = msgs.length + ':' + (msgs.length ? msgs[msgs.length - 1].id : '');
     if (sig === lastSig) return;
@@ -4978,10 +4994,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       ready = true;
     } catch (err) {
-      if (err.message === 'unknown board') { ready = false; return; }   // 서버가 아직 새 버전이 아니면 버튼을 숨겨 둡니다
+      if (err.message === 'unknown board') { ready = false; paint(); return; }   // 서버가 아직 새 버전이 아니면 버튼을 숨겨 둡니다
       if (open && g === gen && !$('ch-body').querySelector('.ch-m,.ch-r')) { $('ch-body').textContent = ''; $('ch-body').appendChild(mk('p', 'muted', '불러오지 못했습니다. 잠시 후 다시 시도합니다.')); }
     }
-    $('chat-fab').hidden = open || !ready; $('login-chat').hidden = !ready;
+    paint();
   }
   // 열려 있을 때는 자주, 닫혀 있을 때는 1분마다 새 문자를 확인합니다 (화면을 보고 있을 때만)
   function plan(){
@@ -4994,10 +5010,9 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
   function show(){
     hideModal(loginModal); open = true; room = null; lastSig = ''; active = Date.now(); gen++;
-    $('chat-panel').hidden = false; $('chat-fab').hidden = true; view(); load(); plan();
+    $('chat-panel').hidden = false; view(); load(); plan();
   }
-  function close(){ open = false; room = null; gen++; $('chat-panel').hidden = true; $('chat-fab').hidden = !ready; if (location.hash === '#chat') history.replaceState(null, '', '#top'); load(); plan(); }
-  $('chat-fab').addEventListener('click', show);
+  function close(){ open = false; room = null; gen++; $('chat-panel').hidden = true; if (location.hash === '#chat') history.replaceState(null, '', '#top'); load(); plan(); }
   $('login-chat').addEventListener('click', function(){ var n = $('lm-name').value.trim(); show(); if (!session && n) $('ch-name').value = n; });
   $('ch-x').addEventListener('click', close);
   $('ch-back').addEventListener('click', function(){ room = null; lastSig = ''; gen++; view(); load(); });
@@ -5026,8 +5041,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   document.addEventListener('visibilitychange', function(){ if (!document.hidden && ready && (open || known || isAdmin())) load(); });
   // 로그인·로그아웃하면 그 사람의 문자로 바꿉니다
   var before = refreshAuth;
-  refreshAuth = function(){ before.apply(this, arguments); known = false; room = null; lastSig = ''; gen++; badge(0); labels(); if (open) view(); load(); };
-  labels(); load().then(function(){ if (location.hash === '#chat' && ready) show(); }); plan();
+  refreshAuth = function(){ before.apply(this, arguments); known = false; room = null; lastSig = ''; gen++; badge(0); if (open) view(); load(); };
+  load().then(function(){ if (location.hash === '#chat' && ready) show(); }); plan();
   window.addEventListener('hashchange', function(){ if (location.hash === '#chat' && ready && !open) show(); });
 })();
 </script>
