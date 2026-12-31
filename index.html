@@ -1794,7 +1794,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
 </div>
 
-<style>#org, #org h2, #org h3, #org p, #org li, #org b, #org span, #org div{color:#1c2433}</style>
+<style>#org, #org h2, #org h3, #org p, #org li, #org b, #org span, #org div{color:#1c2433}
+  #org [style*="background:#1e3a5f"] b{color:#fff}
+  #org .card{display:flow-root}
+  #org .org-detail{clear:both}
+  .org-slot{position:relative;z-index:2;float:right;width:min(42%,400px);margin:0 0 12px 18px}
+  .org-pic{position:relative;display:block;width:100%;aspect-ratio:10/6;border:0;border-radius:14px;overflow:hidden;padding:0;cursor:zoom-in;background:#e2e8f0;box-shadow:0 10px 22px -14px rgba(15,23,42,.6)}
+  .org-fit{position:absolute;inset:0;overflow:hidden;background:#1e3a5f}
+  .org-fit img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  .org-fit img.blur{object-fit:cover;filter:blur(18px) brightness(.8);transform:scale(1.15)}
+  #org .org-txt{margin:8px 2px 0;font-size:.92rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+  .org-add{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:10/6;border:2px dashed #94a3b8;border-radius:14px;background:#f8fafc;color:#312e81;font:inherit;font-weight:700;cursor:pointer;padding:10px;text-align:center}
+  .org-edit{margin-top:8px;border:1px solid #4338ca;color:#312e81;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+  #org .org-form{margin-top:10px;display:grid;gap:10px}
+  #org .org-form .btn{margin:0 8px 0 0;background:#1e3a5f!important;color:#fff!important}
+  #org .org-form .btn.ghost{background:#fff!important;color:#312e81!important;border:1px solid #4338ca!important}
+  #org .org-warn{color:#b45309;font-size:.85rem;margin:6px 0 0}
+  .hv-org{cursor:pointer}
+  .hv.has-bar .hv-org{top:40px}
+  @media (max-width:700px){#org .card[data-org]{display:flex;flex-direction:column}#org .card[data-org]>h3{order:-2}.org-slot{order:-1;float:none;width:100%;margin:4px 0 12px}}
+</style>
 <div class="pane" id="org">
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
@@ -1802,7 +1821,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     <h2 class="reveal">산하단체 소개</h2>
     <p class="muted">구미시기독교총연합회 회칙 제11조·제12조와 임원 명단 순서에 따라 정리했습니다. 각 단체의 "자세히 보기"에서 조직표와 책자 쪽수를 볼 수 있습니다.</p>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org1">
       <h3>1. 구미시기독교총연합회 (본회)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>2027년 회장</strong> 강경구 목사 · <strong>직전회장</strong> 한인선 목사</p>
       <ul>
@@ -1826,7 +1845,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org2">
       <h3>2. 구미시기독교교역자연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>제37회기 회장</strong> 김경택 목사 · <strong>직전회장</strong> 강경구 목사</p>
       <ul>
@@ -1850,7 +1869,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org3">
       <h3>3. 구미시장로총연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>제42회기(2027)</strong> 명예회장 최수길 · 회장 박상배 장로 · 총무 박명일 장로</p>
 <div class="org-detail" hidden>
@@ -1869,7 +1888,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org4">
       <h3>4. 구미시기독교평신도연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>제35회기(2027)</strong> 명예회장 김선태 장로 · 회장 김성희 권사 · 총무 이정오 집사</p>
       <ul>
@@ -1893,7 +1912,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org5">
       <h3>5. 구미시기독교여성연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>2027</strong> 회장 노정옥 권사 · 총무 송정순 권사</p>
       <ul>
@@ -1914,7 +1933,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org6">
       <h3>6. 구미시기독교연합회관 운영이사회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>이사장</strong> 한인선 목사 · <strong>부이사장</strong> 강경구 목사 · <strong>총무</strong> 이준욱 장로</p>
       <ul>
@@ -1935,7 +1954,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org7">
       <h3>7. 구미시기독교청년·청소년연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <ul>
         <li>학원사역: 지역 학교 기독동아리를 목회자와 교사가 함께 지도</li>
@@ -1958,7 +1977,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org8">
       <h3>8. 구미시기독복지위원회 (제13회기 2026~2027)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>위원장</strong> 김재호 목사 · <strong>부위원장</strong> 정기용 목사 · <strong>총무</strong> 김지문 목사</p>
       <ul>
@@ -1978,7 +1997,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org9">
       <h3>9. 구미시기독교 문화역사관건립추진위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <ul>
         <li>2025년 정기총회에서 구미노회의 구미시 역사문화관 건립 계획 반려 건과 건립 중단안을 가결</li>
@@ -1989,7 +2008,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org10">
       <h3>10. 구미시기독교 이단사이비대책위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>위원장</strong> 이병도 목사 · <strong>협력위원장</strong> 강경구 목사 · <strong>상임부위원장</strong> 최문선 목사</p>
       <ul>
@@ -2009,7 +2028,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
     </div>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org11">
       <h3>11. 구미시군선교위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>위원장</strong> 박태경 목사 · <strong>상임위원장</strong> 김경택 목사 · <strong>총무</strong> 최효진 목사</p>
       <ul>
@@ -2033,7 +2052,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
     <h3>협력단체</h3>
 
-    <div class="card reveal">
+    <div class="card reveal" data-org="org12">
       <h3>구미시 성시화운동본부 (제13회기 2027~2029)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
       <p><strong>대표본부장</strong> 조민상 목사 · <strong>상임본부장</strong> 최문선 목사 · <strong>사무총장</strong> 최요한 목사</p>
       <ul>
@@ -2057,6 +2076,79 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 </div>
 </div>
 
+<script>
+  // ===== 산하단체 행사 이미지: 카드 오른쪽 위 칸 (단체장은 자기 단체만, 간사·관리자는 모두) =====
+  (function () {
+    const cards = Array.from(document.querySelectorAll('#org [data-org]'));
+    const sess = () => { try { return JSON.parse(localStorage.getItem('mshome_session') || 'null'); } catch (e) { return null; } };
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    let ticket = 0;
+    function load() {
+      const ss = sess(), my = ++ticket;
+      return fetch(API_URL + '?board=orgs' + (ss && ss.token ? '&token=' + encodeURIComponent(ss.token) : '')).then(r => r.json()).then(rows => {
+        if (!Array.isArray(rows) || my !== ticket) return;   // 서버에 이 기능이 아직 없으면 아무것도 바꾸지 않습니다
+        window.ORG_ROWS = rows; draw(rows);
+        if (window.orgsReady) window.orgsReady();
+      }).catch(() => {});
+    }
+    function draw(rows) {
+      cards.forEach(card => {
+        const o = rows.find(r => r.id === card.dataset.org), old = card.querySelector('.org-slot');
+        if (old) old.remove();
+        if (!o || !(o.image || o.text || o.mine)) return;
+        const slot = mk('div', 'org-slot');
+        if (o.image) {
+          const a = mk('a', 'org-pic'); a.href = o.image; a.target = '_blank'; a.rel = 'noopener'; a.title = '크게 보기';
+          a.appendChild(window.orgFit(o)); slot.appendChild(a);
+        } else if (o.mine) {
+          const add = mk('button', 'org-add', '＋ 행사 이미지 올리기'); add.type = 'button';
+          add.addEventListener('click', () => form(slot, o)); slot.appendChild(add);
+        }
+        if (o.text) slot.appendChild(mk('p', 'org-txt', o.text));
+        if (o.mine) {
+          const ed = mk('button', 'org-edit', '이미지·글 고치기'); ed.type = 'button';
+          ed.addEventListener('click', () => form(slot, o)); slot.appendChild(ed);
+          if (o.noLogin && o.noLogin.length) slot.appendChild(mk('p', 'org-warn', '회원명단에 없어 로그인할 수 없습니다: ' + o.noLogin.join(', ')));
+        }
+        card.prepend(slot);
+      });
+    }
+    function field(label, el) { const l = mk('label', 'cf-label', label); l.appendChild(el); return l; }
+    function form(slot, o) {
+      if (slot.querySelector('form')) return;
+      slot.querySelectorAll('.org-edit').forEach(b => { b.hidden = true; });
+      const f = mk('form', 'write org-form');
+      const file = mk('input'); file.type = 'file'; file.accept = 'image/jpeg,image/png,image/webp,image/gif';
+      const text = mk('input'); text.maxLength = 200; text.value = o.text || ''; text.placeholder = '예: 신년교례회 1월 5일 오전 7시 30분';
+      f.append(field(o.image ? '새 이미지 (바꿀 때만)' : '행사·기획 이미지', file), field('이미지 아래에 나올 글', text));
+      let leader = null;
+      if (o.leader !== undefined) { leader = mk('input'); leader.maxLength = 80; leader.value = o.leader; leader.placeholder = '예: 홍길동 장로'; f.appendChild(field('단체장 (이름 직분, 여러 명은 쉼표)', leader)); }
+      let del = null;
+      if (o.image) { const l = mk('label', '', ' 이미지 지우기'); del = mk('input'); del.type = 'checkbox'; del.style.width = 'auto'; l.prepend(del); f.appendChild(l); }
+      const row = mk('div'), save = mk('button', 'btn', '저장'), no = mk('button', 'btn ghost', '취소'), msg = mk('div', 'msg');
+      save.type = 'submit'; no.type = 'button'; msg.setAttribute('role', 'status'); row.append(save, no); f.append(row, msg);
+      no.addEventListener('click', () => draw(window.ORG_ROWS));
+      f.addEventListener('submit', async e => {
+        e.preventDefault(); if (save.disabled) return;
+        const pic = file.files[0], ss = sess();
+        save.disabled = true; msg.style.color = ''; msg.textContent = '저장하는 중입니다…';
+        try {
+          const p = { action: 'org_save', token: ss ? ss.token : '', id: o.id, text: text.value };
+          if (pic) p.file = await window.shrinkPhoto(pic);
+          else if (del && del.checked) p.removeImage = true;
+          if (leader) p.leader = leader.value;
+          const out = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }).then(r => r.json());
+          if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
+          await load();
+          if (f.isConnected) msg.textContent = '저장했습니다. 새로고침하면 보입니다.';
+        } catch (err) { msg.style.color = '#c0392b'; msg.textContent = err.message || '저장하지 못했습니다'; save.disabled = false; }
+      });
+      slot.appendChild(f);
+    }
+    window.addEventListener('load', load);
+    window.loadOrgs = load;
+  })();
+</script>
 <div class="pane" id="gallery">
 <div class="panel">
 <button class="back" data-home type="button">← 처음 화면으로</button>
@@ -2241,6 +2333,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           return cfToBase64(small || file).then(function(b){ return { fileData: b, fileType: small ? 'image/jpeg' : file.type, fileName: small ? file.name.replace(/\.[^.]*$/, '') + '.jpg' : file.name }; });
         });
       }
+      window.shrinkPhoto = cfPhoto;
       function renderKeep(){
         var box = $('cf-keep'); box.textContent = '';
         cfKeep.forEach(function(p){
@@ -3792,8 +3885,52 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
   window.refreshCalPages = refreshCalPages;
 
+  // 사진을 자르지 않고 창에 꽉 차게 보여 줍니다 (남는 자리는 같은 사진을 흐리게 채웁니다)
+  function orgFit(o) {
+    const box = document.createElement('span'); box.className = 'org-fit';
+    const back = document.createElement('img'), im = document.createElement('img');
+    back.className = 'blur'; back.alt = ''; back.src = im.src = o.image;
+    im.alt = o.name + (o.text ? ' · ' + o.text : ' 행사 이미지');
+    box.append(back, im);
+    return box;
+  }
+  window.orgFit = orgFit;
+  function orgEl(o) {
+    const w = document.createElement('div');
+    w.className = 'hv-item hv-org'; w.title = o.name + ' 보기';
+    w.appendChild(orgFit(o));
+    if (o.text) { const cap = document.createElement('div'); cap.className = 'hv-cap'; cap.textContent = o.text; w.appendChild(cap); }
+    w.addEventListener('click', () => {
+      showPane('org'); history.replaceState(null, '', '#org');
+      const card = document.querySelector('#org [data-org="' + o.id + '"]');
+      if (card) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 500);
+    });
+    return w;
+  }
+  // 이미지가 있는 단체를 한 바퀴에 하나씩 차례로 고릅니다 (다시 들어와도 다음 단체부터 이어집니다)
+  let orgTurn = 0;
+  try { orgTurn = Number(localStorage.getItem('gmc_org_turn')) || 0; } catch (e) {}
+  function nextOrg() {
+    const list = (window.ORG_ROWS || []).filter(o => o.image);
+    if (!list.length) return null;
+    const o = list[orgTurn % list.length];
+    orgTurn = (orgTurn + 1) % list.length;
+    try { localStorage.setItem('gmc_org_turn', orgTurn); } catch (e) {}
+    return o;
+  }
+  // 단체 이미지를 받아 오면, 먼저 떠 있던 행사 달력 창을 그 자리에서 바꿔 줍니다
+  window.orgsReady = function () {
+    items.forEach(it => {
+      if (!it.el.querySelector('.hv-calpage')) return;
+      const o = nextOrg(); if (!o) return;
+      const el = makeEl({ kind: 'org', r: o }); el.style.transition = 'none'; place(el, it.pos); void el.offsetWidth; el.style.transition = '';
+      it.el.remove(); it.el = el;
+    });
+  };
+
   function buildItem(kind, r) {
     if (kind === 'cal') return calPageEl();
+    if (kind === 'org') return orgEl(r);
     if (kind === 'service') {
       let img = '';
       try { const arr = JSON.parse(r.photos || '[]'); if (arr.length) img = arr[0].fileUrl || ''; } catch (e) {}
@@ -3960,7 +4097,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
 
   function buildQueue() {
-    // 메인 가운데 세 창: 사진 최근 글 · 구기총 행사 달력 · 공지 최근 글
+    // 메인 가운데 세 창: 사진 최근 글 · 산하단체 이미지(올린 단체가 없으면 행사 달력) · 임박한 행사 공지
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
     const sortedNotices = sortNoticesByDay(itemsOf('notice'), true);
     const notices = sortedNotices.slice(0, 1);   // 가장 임박한 행사 하나만 크게 보여 줍니다 (남은 행사가 없으면 날짜 없는 최근 공지)
@@ -3975,6 +4112,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
     var BARS = { photo: '사진', cal: '구기총 행사달력', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
+    if (entry.kind === 'org') BARS.org = entry.r.name;
     if (BARS[entry.kind]) {
       el.classList.add('has-bar');
       const bar = document.createElement('div');
@@ -3995,6 +4133,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function nextEntry() {
     const e = queue[qIdx % queue.length];
     qIdx++;
+    if (e.kind === 'cal') { const o = nextOrg(); if (o) return { kind: 'org', r: o }; }
     return e;
   }
 
@@ -4454,6 +4593,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     else if (board === 'music' && window.loadMusic) loadMusic();
   }
   function reloadAll() {
+    if (window.loadOrgs) window.loadOrgs();
     if (window.loadPhotos) loadPhotos();
     if (window.loadArticles) loadArticles();
     if (window.loadMusic) loadMusic();
