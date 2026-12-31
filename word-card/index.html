@@ -89,14 +89,18 @@ details .row{margin-top:12px}
 <body>
 <section class="band"><div class="in">
   <div class="head"><h1>오늘 출석부</h1><p id="total" aria-live="polite"></p></div>
-  <p class="sub">오신 분의 이름을 누르면 출석으로 체크됩니다. 다시 누르면 취소됩니다.</p>
+  <p class="sub">명단 보기를 누르고 오신 분의 이름을 누르면 출석으로 체크됩니다. 다시 누르면 취소됩니다.</p>
+  <div class="row" style="margin-top:18px"><button class="go" id="view" aria-expanded="false" aria-controls="roll">명단 보기</button><button id="inb2">명단 파일 불러오기</button></div>
+  <div id="roll" hidden>
   <div class="row tools">
+    <label>순서<select id="order"><option value="abc">가나다순</option><option value="group">모임별</option></select></label>
     <label>날짜<input id="date" type="date"></label>
     <label>이름 찾기<input id="mfind" type="search"></label>
     <button id="copy">출석 명단 복사</button>
     <button id="clear">체크 모두 풀기</button>
   </div>
   <div id="book"></div>
+  </div>
   <form id="one" autocomplete="off">
     <label>명단에 없는 분<input id="name" maxlength="24" placeholder="예: 김은혜 성도"></label>
     <label>필요한 말씀 또는 기도제목<input id="need" list="themes" maxlength="60" placeholder="비워도 됩니다"></label>
@@ -314,7 +318,11 @@ const opts=s=>['',...NAMES].map(n=>`<option value="${n}"${n===s?' selected':''}>
 const day=(()=>{const d=new Date(Date.now()-5*36e5),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())})();
 $('date').value=day;const D=()=>$('date').value||day;
 const here=()=>S.att[D()]||[], isIn=m=>here().includes(m.id);
-const queue=()=>S.members.filter(m=>isIn(m)&&!cardOf(m.name));
+const byABC=(a,b)=>a.name.localeCompare(b.name,'ko');
+const cho=n=>{const c=n.charCodeAt(0)-0xac00;return c>=0&&c<11172?['ㄱ','ㄱ','ㄴ','ㄷ','ㄷ','ㄹ','ㅁ','ㅂ','ㅂ','ㅅ','ㅅ','ㅇ','ㅈ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'][c/588|0]:'기타'};
+const order=()=>S.order==='group'?S.members:[...S.members].sort(byABC);
+// 추첨도 명단에 보이는 순서대로
+const queue=()=>order().filter(m=>isIn(m)&&!cardOf(m.name));
 const groups=()=>[...new Set(S.members.map(m=>m.group))];
 const mark=(id,on)=>{const l=here().filter(x=>x!==id);if(on)l.push(id);S.att[D()]=l};
 let curId=null;const cur=()=>{const q=queue();return q.find(m=>m.id===curId)||q[0]||null};
@@ -328,9 +336,10 @@ const begin=m=>{curId=m.id;showFan();openShow(m)};
 
 function book(){const f=key($('mfind').value);
  $('total').textContent=`출석 ${here().filter(i=>S.members.some(m=>m.id===i)).length}명 / 전체 ${S.members.length}명`;$('clear').disabled=$('copy').disabled=!here().length;
- $('book').innerHTML=groups().map(g=>{const l=S.members.filter(m=>m.group===g),v=l.filter(m=>key(m.name).includes(f));return v.length?`<h3>${esc(g)} <small>${l.filter(isIn).length} / ${l.length}</small></h3><div>${v.map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${isIn(m)}"><i></i>${esc(m.name)}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${S.members.length?'찾는 이름이 없습니다. 아래에서 추가하세요.':'아래에서 이름을 추가하면 출석부가 만들어집니다.'}</p>`;
+ const abc=S.order!=='group',of=m=>abc?cho(m.name):m.group;
+ $('book').innerHTML=[...new Set(order().map(of))].map(g=>{const l=order().filter(m=>of(m)===g),v=l.filter(m=>key(m.name).includes(f));return v.length?`<h3>${esc(g)} <small>${l.filter(isIn).length} / ${l.length}</small></h3><div>${v.map(m=>`<button data-id="${esc(m.id)}" aria-pressed="${isIn(m)}"><i></i>${esc(m.name)}</button>`).join('')}</div>`:''}).join('')||`<p class="empty">${S.members.length?'찾는 이름이 없습니다. 아래에서 추가하세요.':'아직 명단이 없습니다. 명단 파일을 불러오거나 아래에서 이름을 추가하세요.'}</p>`;
  $('groups').innerHTML=groups().map(g=>`<option value="${esc(g)}">`).join('');
- $('who').innerHTML=S.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}
+ $('inb2').hidden=S.members.length>0;$('who').innerHTML=[...S.members].sort(byABC).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('')}
 function list(){const q=queue();
  $('left').textContent=`아직 뽑지 않은 출석자 ${q.length}명`;$('all').disabled=!q.length;$('wait').hidden=!q.length;
  $('wait').innerHTML=q.map(p=>`<li data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b>${p.need?`<small>${esc(p.need)}</small>`:''}</div><select aria-label="${esc(p.name)} 주제">${opts(p.theme)}</select><button>뽑기</button></li>`).join('')}
@@ -349,6 +358,9 @@ $('one').onsubmit=e=>{e.preventDefault();const name=norm($('name').value),need=$
  let m=byName(name);if(!m)m=addM(name,'새가족·방문',need);else if(need){m.need=need;m.theme=themeOf(need)}
  mark(m.id,true);$('name').value=$('need').value='';att();toast(`${m.name} 출석으로 체크했습니다.`)};
 $('book').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=S.members.find(m=>m.id===b.dataset.id);mark(m.id,!isIn(m));att();document.querySelector(`#book [data-id="${m.id}"]`)?.focus({preventScroll:true})};
+const roll=on=>{$('roll').hidden=!on;$('view').textContent=on?'명단 접기':'명단 보기';$('view').setAttribute('aria-expanded',on)};
+$('view').onclick=()=>roll($('roll').hidden);$('inb2').onclick=()=>$('file').click();
+$('order').value=S.order==='group'?'group':'abc';$('order').onchange=e=>{S.order=e.target.value;att()};
 $('mfind').oninput=book;$('date').onchange=()=>{curId=null;att()};
 $('clear').onclick=e=>arm(e.target,'한 번 더 누르면 풉니다',()=>{S.att[D()]=[];att()});
 $('copy').onclick=async()=>{const t=`${D()} 출석 ${S.members.filter(isIn).length}명\n`+groups().map(g=>[g,S.members.filter(m=>m.group===g&&isIn(m))]).filter(x=>x[1].length).map(([g,l])=>`[${g}] ${l.length}명: ${l.map(m=>m.name).join(', ')}`).join('\n');
@@ -435,18 +447,18 @@ $('vsave').onclick=()=>{const{ok,bad}=parseV($('verses').value);if(bad.length||!
 $('vreset').onclick=e=>arm(e.target,'한 번 더 누르면 되돌립니다',()=>{S.verses='';$('verses').value=BASE;V=parseV(BASE).ok;save();toast('처음 목록으로 되돌렸습니다.')});
 $('out').onclick=()=>give(new Blob([JSON.stringify({app:KEY,members:S.members,att:S.att,cards:S.cards,church:S.church,phrase:S.phrase,verses:S.verses})],{type:'application/json'}),'말씀카드_보관.json');
 $('inb').onclick=()=>$('file').click();
-$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!==KEY||!Array.isArray(d.cards)||!Array.isArray(d.members||d.people))throw 0;let n=0;
+$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!==KEY||!Array.isArray(d.cards)||!Array.isArray(d.members||d.people))throw 0;let n=0;const was=S.members.length;
  const str=(o,k)=>Object.fromEntries(k.map(x=>[x,String(o[x]??'')]));
  for(const c of d.cards)if(c.name&&c.text&&th(c.theme)&&!cardOf(c.name)){S.cards.push({...str(c,['name','need','want','theme','ref','text','church','phrase']),id:uid(),at:+c.at||0});n++}
  const map={};for(const p of d.members||d.people)if(p.name){const m=byName(p.name)||addM(String(p.name),String(p.group||'성도'),String(p.need||''));if(th(p.theme))m.theme=th(p.theme);map[p.id]=m.id}
  for(const k in d.att||{})if(/^\d{4}-\d\d-\d\d$/.test(k)&&Array.isArray(d.att[k]))S.att[k]=[...new Set([...(S.att[k]||[]),...d.att[k].map(i=>map[i]).filter(Boolean)])];
  if(!S.church&&d.church)$('church').value=S.church=String(d.church);if(!S.verses&&d.verses&&parseV(String(d.verses)).ok.length){S.verses=$('verses').value=String(d.verses);V=parseV(S.verses).ok}
- save();draw();toast(`카드 ${n}장을 불러왔습니다.`)}catch(x){toast('말씀카드 보관 파일이 아닙니다.')}e.target.value=''};
+ save();draw();showFan();roll(true);toast(`이름 ${S.members.length-was}명, 카드 ${n}장을 불러왔습니다.`)}catch(x){toast('말씀카드 보관 파일이 아닙니다.')}e.target.value=''};
 $('wipe').onclick=e=>arm(e.target,'한 번 더 누르면 지웁니다',()=>{[...cache.keys()].forEach(drop);S.cards=[];save();showFan();draw();toast('카드를 모두 지웠습니다. 명단과 출석은 그대로입니다.')});
 // 명단을 미리 넣어 둔 판이면 처음 한 번 불러오고, 예전 판에서 넣은 이름도 옮겨 옴
 if(!S.members){S.members=[];S.att={};if($('seed'))for(const l of $('seed').textContent.trim().split('\n')){const[g,n]=l.split('|');addM(n,g)}
  for(const p of S.people||[])if(!byName(p.name))addM(p.name,'새가족·방문',p.need);delete S.people;delete S.cur;save()}
-draw();showFan();
+draw();showFan();if(here().length)roll(true);
 }
 </script>
 </body>
