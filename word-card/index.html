@@ -70,7 +70,7 @@ details .row{margin-top:12px}
 #show canvas#fx{position:absolute;inset:0;width:100%;height:100%}
 #ring{position:absolute;inset:0;z-index:0;pointer-events:none}
 #ring canvas{position:absolute;left:50%;top:50%;width:var(--w);height:calc(var(--w)*16/9);margin:calc(var(--w)*-8/9) 0 0 calc(var(--w)/-2);border-radius:calc(var(--w)*.05);will-change:transform,opacity;box-shadow:0 0 22px #0007}
-#pickd{position:absolute;left:50%;top:46%;height:min(78vh,calc(88vw*16/9));aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 0 0 3px #ffe9b0,0 0 70px #ffd27a,0 20px 60px #000}
+#pickd{position:absolute;left:50%;top:50%;height:min(70vh,calc(88vw*16/9));aspect-ratio:9/16;transform:translate(-50%,-50%);border-radius:18px;box-shadow:0 0 0 3px #ffe9b0,0 0 70px #ffd27a,0 20px 60px #000}
 #pickd.in{animation:pop .75s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:translate(-50%,-50%) scale(.25) rotate(-14deg);filter:brightness(4)}}
 #who1{position:relative;z-index:1;margin-top:max(3.5vh,14px);text-align:center;text-shadow:0 2px 18px #12061f,0 0 40px #12061f;transition:opacity .3s}
@@ -82,7 +82,8 @@ details .row{margin-top:12px}
 #ctl #go{font-size:clamp(20px,2.4vw,30px);min-height:64px;padding:12px 44px;background:#ffd98a;color:#4a1230;border:0;box-shadow:0 0 34px #ffc65c90}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #show .x{position:absolute;right:14px;top:14px;z-index:2;color:#fff;border-color:#ffffff60;background:#12061f90}
-#show.done #who1{display:none}
+#show.done #who1 b{font-size:clamp(28px,4.4vw,54px);color:#ffe9b0}
+@media(max-width:600px){#show.done #who1{margin-top:62px}#show.done #who1 b{font-size:26px}#pickd{top:52%;height:min(68vh,calc(86vw*16/9))}}
 #thirty{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}#thirty button{padding:0;border:0;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--line)}#thirty img{display:block;width:100%;height:100%}
 </style>
 </head>
@@ -391,10 +392,10 @@ function spin(){if(show.mode!=='idle'||show.cards?.length!==30)return;const c=co
  if(!calm){let t=0,d=.045;while(t<4.3){tone(500+t*190+(Math.floor(t*30)%3)*90,t,.07,.05,'triangle');t+=d;d=t<2.7?.055:d*1.13}for(let i=0;i<24;i++)tone(120+i*16,i*.17,.3,.03,'sawtooth')}}
 async function land(){show.mode='land';const me=show,src=await show.pic;if(show!==me)return;
  $('flash').animate([{opacity:1},{opacity:0}],{duration:calm?200:900,easing:'ease-out'});
- $('show').classList.add('done');$('res').innerHTML=`<img id="pickd" class="in" src="${src}" alt="${alt(show.card)}">`;
+ $('show').classList.add('done');$('who1').innerHTML='<b></b>';$('who1').firstChild.textContent=callName(show.card.name).replace(/(께|에게)$/,'')+'의 말씀';$('res').innerHTML=`<img id="pickd" class="in" src="${src}" alt="${alt(show.card)}">`;
  const w=innerWidth,h=innerHeight;for(let i=0;i<(calm?0:260);i++){const a=Math.random()*6.283,v=4+Math.random()*21;show.parts.push({x:w/2,y:h*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,s:4+Math.random()*9,c:COL[i%7],l:1,r:Math.random()*6,w:i%3})}
  for(let i=0;i<3;i++)show.rings.push({r:-i*140,l:1});[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.07,1.9,.13));tone(131,0,1.4,.2);
- const n=nextOf();$('go').textContent=n?'다음 분: '+n.name:'모두 마쳤습니다';$('go').disabled=false;draw();show.mode='done'}
+ const n=nextOf();$('go').textContent=n?'다음 분 모시기':'모두 마쳤습니다';$('go').disabled=false;draw();show.mode='done'}
 function goBtn(){if(!show)return;if(show.mode==='idle')spin();else if(show.mode==='done'){const n=nextOf();if(n)person(n);else{closeShow();toast('모든 분의 말씀이 저장되었습니다.');$('done').scrollIntoView({behavior:'smooth'})}}}
 $('go').onclick=goBtn;$('quit').onclick=()=>{if(show.mode==='spin')return;closeShow()};
 $('skip').onclick=()=>{show.skip.push(show.m.id);const n=nextOf();if(n)person(n)};
