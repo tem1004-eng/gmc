@@ -294,7 +294,7 @@
   .hv-art p{margin:0;opacity:1;color:#1c2433;font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
   .hv-calpage{background:#fff;color:#1c2433;padding:14px 16px 34px;box-sizing:border-box;cursor:pointer;border:2px solid #1e3a5f;border-radius:14px;overflow:hidden}
   .hero-viewers .hv{container-type:inline-size}
-  .hv-wait{background:#fff;color:#5b6578;border:2px solid #1e3a5f;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700}
+  .hv-wait,.hv-nwait{background:#fff;color:#5b6578;border:2px solid #1e3a5f;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700}
   .hv-calpage,.hv-art.notice-art{font-size:clamp(11px,3.9cqi,17px)}
   .hv-calpage .hvc-title{font-weight:800;font-size:1.05em;color:#1e3a5f;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hv-calpage .hvc-row{font-size:.88rem;padding:5px 0;border-bottom:1px dashed #cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -919,13 +919,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         if (!Array.isArray(data)) throw new Error(data.error || '');
         rows = data;
         guest.style.display = 'none';
-        window.NOTICE_ROWS = rows;
+        window.NOTICE_ROWS = rows; window.NOTICE_FAIL = false;
         if (window.renderGcal) window.renderGcal();
         if (window.renderCal27) window.renderCal27();
         if (window.refreshCalPages) window.refreshCalPages();
       } catch (err) {
         rows = [];
-        window.NOTICE_ROWS = [];
+        window.NOTICE_ROWS = []; window.NOTICE_FAIL = true;
         guest.style.display = 'none';
         document.getElementById('notice-list').textContent = '';
         document.getElementById('notice-pager').textContent = '';
@@ -4024,6 +4024,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function buildItem(kind, r) {
     if (kind === 'cal') return calPageEl();
     if (kind === 'wait') return orgWaitEl();
+    if (kind === 'nwait') { const w = document.createElement('div'); w.className = 'hv-item hv-nwait'; w.textContent = '공지를 불러오는 중입니다'; return w; }
     if (kind === 'org') return orgEl(r);
     if (kind === 'service') {
       let img = '';
@@ -4190,22 +4191,34 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     return dated.concat(rest);
   }
 
+  let noticeSaved = [];
+  try { noticeSaved = JSON.parse(localStorage.getItem('gmc_notice') || '[]'); if (!Array.isArray(noticeSaved)) noticeSaved = []; } catch (e) {}
+  // 같은 내용인지 견주는 값 (내용이 바뀐 창만 그 자리에서 바꿔 끼웁니다)
+  function entryKey(e) {
+    if (e.kind === 'notice') return JSON.stringify(e.r.map(n => [n.title, n.body || '', n.photos || '', noticeDay(n)]));
+    return e.kind + (e.r ? e.r.fileUrl || '' : '');
+  }
   function buildQueue() {
     // 메인 가운데 세 창: 사진 최근 글 · 산하단체 이미지(올린 단체가 없으면 행사 달력) · 임박한 행사 공지
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
-    const sortedNotices = sortNoticesByDay(itemsOf('notice'), true);
-    const notices = sortedNotices.slice(0, 1);   // 가장 임박한 행사 하나만 크게 보여 줍니다 (남은 행사가 없으면 날짜 없는 최근 공지)
-    queue = [pick('photo'), { kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: 'none' }];
+    // 공지를 받아 오는 동안(또는 연결이 안 될 때)은 지난번에 본 공지를 보여 줍니다
+    const got = window.NOTICE_ROWS && !window.NOTICE_FAIL;
+    const notices = sortNoticesByDay(got ? window.NOTICE_ROWS : noticeSaved, true).slice(0, 1);   // 가장 임박한 행사 하나만 크게 보여 줍니다 (남은 행사가 없으면 날짜 없는 최근 공지)
+    if (got) try { localStorage.setItem('gmc_notice', JSON.stringify(notices.map(n => ({ id: n.id, title: n.title, body: n.body, photos: n.photos, createdAt: n.createdAt, eventDate: noticeDay(n) })))); } catch (e) {}
+    // 처음 세 자리는 왼쪽 산하단체 · 가운데 공지 · 오른쪽 사진입니다
+    queue = [{ kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: window.NOTICE_ROWS ? 'none' : 'nwait' }, pick('photo')];
+    queue[1].slot = 'notice'; queue[2].slot = 'photo';
     if (qIdx >= queue.length) qIdx = 0;
   }
 
   function makeEl(entry) {
     const el = document.createElement('div');
     el.className = 'hv';
+    el._slot = entry.slot; el._key = entry.slot ? entryKey(entry) : '';
     el.appendChild(buildItem(entry.kind, entry.r));
     if (entry.kind === 'notice' && [].concat(entry.r).some(n => { const d = daysUntil(noticeDay(n)); return d >= 0 && d <= 31; })) el.classList.add('hv-soon');
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
-    var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', notice: '공지', service: '주요사업 행사' };
+    var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', nwait: '공지', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
     if (entry.kind === 'org') BARS.org = entry.r.name;
     if (BARS[entry.kind]) {
@@ -4239,6 +4252,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
   // 처음 세 창을 자리에 놓습니다 (움직임 없이)
   function initHero() {
+    qIdx = 0;
     buildQueue();
     items = [0, 1, 2].map(p => {
       const el = makeEl(nextEntry());
@@ -4254,7 +4268,18 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function refreshHero() {
     if (!items.length) return initHero();
     buildQueue();
+    items.forEach(it => {
+      const e = it.el._slot && queue.find(q => q.slot === it.el._slot);
+      if (!e || it.el._key === entryKey(e)) return;
+      const el = makeEl(e);
+      el.style.transition = 'none'; place(el, it.pos); void el.offsetWidth; el.style.transition = '';
+      it.el.remove(); it.el = el;
+      if (heroFirst && e.slot === 'notice') heroSchedule(firstWait());
+    });
   }
+  // 처음 들어오면 가운데 공지가 보인 때부터 5초 머문 뒤 움직입니다 (공지를 받는 중이면 기다리고, 공지가 없으면 3초 뒤 넘어갑니다)
+  let heroFirst = true;
+  function firstWait() { const k = queue[1].kind; return k === 'notice' ? 5000 : k === 'nwait' ? 12000 : 3000; }
 
   // 모든 창이 왼쪽으로 한 칸씩 이동하고, 오른쪽 바깥에서 새 창이 들어옴 (메뉴를 보는 중에는 멈춤)
   // 마우스가 뷰어창 위에 있으면 움직이지 않고 멈춰 있습니다
@@ -4264,6 +4289,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function step() {
     if (heroHover) return heroSchedule();
     if (document.body.classList.contains('pane-view') || document.body.classList.contains('music-view')) return heroSchedule();
+    heroFirst = false;
     items.forEach(it => { it.pos -= 1; place(it.el, it.pos); });
     items.filter(it => it.pos < 0).forEach(it => setTimeout(() => it.el.remove(), 1350));
     items = items.filter(it => it.pos >= 0);
@@ -4278,7 +4304,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     heroSchedule();
   }
   let heroTimer = null;
-  function heroSchedule() { clearTimeout(heroTimer); heroTimer = setTimeout(step, 4200); }
+  function heroSchedule(ms) { clearTimeout(heroTimer); heroTimer = setTimeout(step, ms || 4200); }
   // 손가락으로 밀면 한 칸씩 이동합니다 (왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전)
   function advance() {
     items.forEach(it => { it.pos -= 1; place(it.el, it.pos); });
@@ -4316,6 +4342,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     swX = null;
     if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
     if (document.body.classList.contains('pane-view') || document.body.classList.contains('music-view')) return;
+    heroFirst = false;
     if (dx < 0) advance(); else back();
     heroSchedule();
   }, { passive: true });
@@ -4593,7 +4620,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   bindForm(document.getElementById('form-service'), 'service');
   loadService();
   initHero();
-  heroSchedule();
+  heroSchedule(firstWait());
   if (location.hash) openModal(location.hash.slice(1));
 </script>
 <div class="modal" id="login-modal" hidden>
