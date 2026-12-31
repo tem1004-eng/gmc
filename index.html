@@ -113,6 +113,7 @@
   .visitors-table th,.visitors-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
   @media (max-width:640px){.auth-who{display:none}}
   .hero p{margin:0 auto;max-width:620px;color:#ffffff;font-weight:600;opacity:0;animation:fadeIn 1s .6s var(--ease) forwards}
+  .hero .pane p.muted{color:var(--muted);font-weight:400;max-width:none}
   .hero .cta{opacity:0;animation:fadeIn 1s .9s var(--ease) forwards}
   @keyframes fadeIn{to{opacity:1}}
   .hero-viewers{position:relative;z-index:1;width:100%;margin:22px 0 0}
@@ -225,6 +226,8 @@
   form.write input:focus,form.write select:focus,form.write textarea:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px rgba(79,70,229,.15)}
   form.write textarea{min-height:110px;resize:vertical}
   form.write .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .cf-label{display:block;font-size:.88rem;font-weight:700;color:#1e3a5f}
+  .cf-label input{margin-top:4px;font-weight:400!important}
   .msg{margin-top:8px;font-weight:700}
   footer{padding:30px 0 42px;color:var(--muted);font-size:.9rem;text-align:center;background:#fff;border-top:1px solid var(--line)}
 
@@ -2136,6 +2139,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   <div class="wrap">
     <h2 class="reveal">교회정보보기</h2>
     <p class="muted reveal">구미시 교회 목록입니다. 교단별, 지역별, 전체 가나다순 중에서 골라 볼 수 있습니다.</p>
+    <div id="church-mine" class="card" style="display:none;margin-top:14px;border:2px solid #4f46e5">
+      <h3 style="margin-top:0">우리 교회 정보</h3>
+      <p class="muted" style="margin:0 0 6px">담임목사님 본인에게만 보이는 칸입니다. 휴대폰 번호는 본인과 간사·관리자에게만 보입니다.</p>
+      <div id="church-mine-list"></div>
+      <div id="church-mine-form"></div>
+      <div id="church-mine-msg" role="status" style="margin-top:8px"></div>
+    </div>
     <div id="church-info" class="card reveal" style="margin-top:14px">
       <h3 style="margin-top:0">교회 정보</h3>
       <div style="display:flex;gap:8px;margin-bottom:10px">
@@ -2146,7 +2156,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <input id="church-q" placeholder="교회명, 교단, 지역, 목사 이름으로 검색" style="width:100%;margin:0 0 10px">
       <p class="muted" id="church-count" style="margin:0 0 6px"></p>
       <div id="church-list"></div>
-      <p class="muted" style="margin-top:10px">교회 주소와 전화번호는 2026 구미시 교회 주소록을 옮긴 것입니다. 담임 목사 휴대폰은 간사와 관리자만 볼 수 있습니다.</p>
+      <p class="muted" style="margin-top:10px">교회 주소와 전화번호는 2026 구미시 교회 주소록을 옮긴 것입니다. 담임 목사 휴대폰은 본인과 간사·관리자만 볼 수 있습니다.</p>
     </div>
     <div id="church-print" class="card reveal" style="display:none;margin-top:14px">
       <h3 style="margin-top:0">주소록 출력 <span class="muted">(간사·관리자)</span></h3>
@@ -2157,7 +2167,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </div>
     </div>
     <div id="church-admin" class="card reveal" style="display:none;margin-top:14px">
-      <h3 style="margin-top:0">교회 등록 · 수정 <span class="muted">(간사·관리자)</span></h3>
+      <h3 style="margin-top:0" id="church-admin-title">교회 등록 · 수정 <span class="muted">(간사·관리자)</span></h3>
       <form id="form-church" class="write">
         <input type="hidden" id="cf-id">
         <input id="cf-name" maxlength="40" placeholder="교회명 (예: 구미푸른)" required>
@@ -2168,7 +2178,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <input id="cf-pastor" maxlength="40" placeholder="담임 목사 (예: 김경택 목사)">
         <input id="cf-addr" maxlength="120" placeholder="교회 주소 (예: 구미시 인동2길 12)">
         <input id="cf-tel" maxlength="40" placeholder="교회 전화 (예: 054-472-7060)">
-        <input id="cf-mobile" maxlength="40" placeholder="담임 목사 휴대폰 (간사·관리자만 보임)">
+        <input id="cf-mobile" maxlength="40" placeholder="담임 목사 휴대폰 (본인과 간사·관리자만 보임)">
         <input id="cf-home" maxlength="200" placeholder="교회 홈페이지 주소 (예: https://example.com)">
         <div class="muted" style="font-size:.9rem;margin:6px 0 4px">교회 사진 (최대 10장) · 빼려면 ×를 누르세요</div>
         <div id="cf-keep" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"></div>
@@ -2179,7 +2189,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         </div>
         <div class="msg"></div>
       </form>
-      <p class="muted" style="margin-top:8px">교회 정보 보기에서 교회를 찾아 '수정'을 누르면 이 칸에 내용이 채워집니다.</p>
+      <p class="muted" id="cf-guide" style="margin-top:8px">교회 정보 보기에서 교회를 찾아 '수정'을 누르면 이 칸에 내용이 채워집니다.</p>
     </div>
     <script>
     (function(){
@@ -2206,6 +2216,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           reader.readAsDataURL(file);
         });
       }
+      // 휴대폰 사진은 커서 올리기 전에 긴 쪽 1600px로 줄입니다. 줄이지 못하면 원본을 그대로 씁니다.
+      function cfPhoto(file){
+        return new Promise(function(resolve){
+          var url = URL.createObjectURL(file), im = new Image();
+          var done = function(b){ URL.revokeObjectURL(url); resolve(b); };
+          im.onerror = function(){ done(null); };
+          im.onload = function(){
+            var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+            if (k === 1 && file.size < 1500000) { done(null); return; }
+            try {
+              var cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+              var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+              cv.toBlob(function(b){ done(b); }, 'image/jpeg', 0.85);
+            } catch (e) { done(null); }
+          };
+          im.src = url;
+        }).then(function(small){
+          return cfToBase64(small || file).then(function(b){ return { fileData: b, fileType: small ? 'image/jpeg' : file.type, fileName: small ? file.name.replace(/\.[^.]*$/, '') + '.jpg' : file.name }; });
+        });
+      }
       function renderKeep(){
         var box = $('cf-keep'); box.textContent = '';
         cfKeep.forEach(function(p){
@@ -2217,7 +2247,31 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           w.appendChild(im); w.appendChild(x); box.appendChild(w);
         });
       }
+      // 담임목사는 같은 입력칸을 '우리 교회 정보' 안에서 자기 교회 수정용으로 씁니다
+      // 값이 채워져도 무슨 칸인지 알 수 있게 칸 이름을 붙입니다
+      [['cf-name', '교회명'], ['cf-denom', '교단'], ['cf-region', '지역'], ['cf-pastor', '담임 목사'], ['cf-addr', '교회 주소'], ['cf-tel', '교회 전화'], ['cf-mobile', '담임 목사 휴대폰'], ['cf-home', '교회 홈페이지']].forEach(function(f){
+        var i = $(f[0]), l = document.createElement('label'); l.className = 'cf-label'; l.textContent = f[1];
+        i.parentNode.insertBefore(l, i); l.appendChild(i);
+      });
+      var ADMIN_TITLE = $('church-admin-title').innerHTML, ADMIN_GUIDE = $('cf-guide').textContent, adminHome = $('church-admin').nextElementSibling;
+      function placeForm(pastor){
+        var box = $('church-admin');
+        if (pastor) $('church-mine-form').appendChild(box); else adminHome.parentNode.insertBefore(box, adminHome);
+        if (pastor) { $('church-admin-title').textContent = '우리 교회 정보 수정'; box.classList.add('in'); } else $('church-admin-title').innerHTML = ADMIN_TITLE;
+        $('cf-guide').textContent = pastor ? '담임 목사 이름은 본인 확인에 쓰여 간사·관리자만 바꿀 수 있습니다. 휴대폰 번호 뒤 4자리를 바꾸면 로그인 번호도 새 번호로 함께 바뀝니다.' : ADMIN_GUIDE;
+        $('cf-pastor').readOnly = pastor; $('cf-pastor').style.background = pastor ? '#eef2f7' : '';
+        $('cf-mobile').required = pastor;
+        $('cf-reset').textContent = pastor ? '취소' : '새로 입력';
+        box.style.display = pastor || isAdminS() ? '' : 'none';
+      }
+      function renderMine(){
+        var mine = isAdminS() ? [] : DATA.filter(function(c){ return c.mine; });
+        var list = $('church-mine-list'); list.textContent = '';
+        $('church-mine').style.display = mine.length ? '' : 'none';
+        mine.forEach(function(c){ list.appendChild(card(c)); });
+      }
       function fillForm(c){
+        placeForm(!isAdminS()); $('church-mine-msg').textContent = ''; $('cf-photos').value = ''; $('form-church').querySelector('.msg').textContent = '';
         $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
         $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || ''; $('cf-home').value = c.homepage || ''; cfKeep = (c.photos || []).slice(); renderKeep();
         $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2269,13 +2323,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         nameRow.appendChild(t); box.appendChild(nameRow);
         homeTools(c, nameRow, box, outer);
         box.appendChild(s);
-        if (c.addr || c.tel || (c.mobile && isAdminS())) {
+        if (c.addr || c.tel || c.mobile) {
           var ct = document.createElement('div'); ct.style.cssText = 'font-size:.9rem;color:#1c2433;margin-top:2px';
-          ct.textContent = [c.addr, c.tel, isAdminS() ? c.mobile : ''].filter(Boolean).join(' · ');
+          ct.textContent = [c.addr, c.tel, c.mobile].filter(Boolean).join(' · ');
           box.appendChild(ct);
         }
+        if (isAdminS() || c.mine) {
+          var e = btn(isAdminS() ? '수정' : '교회 정보 수정'); e.addEventListener('click', function(){ fillForm(c); });
+          box.appendChild(e);
+        }
         if (isAdminS()) {
-          var e = btn('수정'); e.addEventListener('click', function(){ fillForm(c); });
           var d = btn('삭제');
           d.addEventListener('click', function(){
             if (!confirm(c.name + ' 교회 정보를 지울까요?')) return;
@@ -2285,7 +2342,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
               loadChurches();
             });
           });
-          box.appendChild(e); box.appendChild(d);
+          box.appendChild(d);
         }
         outer.appendChild(box);
         if (c.photos && c.photos.length) {
@@ -2402,10 +2459,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var ssT = sess();
         fetch(API_URL + '?board=churches' + (ssT ? '&token=' + encodeURIComponent(ssT.token) : '')).then(function(r){ return r.json(); }).then(function(rows){
           if (!Array.isArray(rows)) throw new Error(rows.error || '');
-          DATA = rows; render();
+          DATA = rows; render(); renderMine();
         }).catch(function(){ $('church-count').textContent = '교회 목록을 불러오지 못했습니다.'; });
       }
-      function showAdmin(){ $('church-admin').style.display = isAdminS() ? '' : 'none'; $('church-print').style.display = isAdminS() ? '' : 'none'; }
+      function showAdmin(){ DATA = []; renderMine(); $('church-mine-msg').textContent = ''; resetForm(); placeForm(false); $('church-print').style.display = isAdminS() ? '' : 'none'; }
       var DENOM_ORDER = ['대한예수교장로회(합동)', '대한예수교장로회(통합)', '대한예수교장로회(고신)', '한국기독교장로회', '기독교대한하나님의성회', '기독교대한성결교회', '기독교대한감리회', '대한예수교장로회(백석)'];
       var PR_HEAD = ['교회명', '주소', '담임교역자', '전화', '휴대폰'];
       var PR_W = [1633, 3266, 1429, 1888, 1990];
@@ -2624,20 +2681,25 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closePreview(); });
       $('cv-region').addEventListener('click', function(){ setMode('region'); });
       $('church-q').addEventListener('input', render);
-      $('cf-reset').addEventListener('click', resetForm);
+      $('cf-reset').addEventListener('click', function(){ resetForm(); if (!isAdminS()) placeForm(false); });
       $('form-church').addEventListener('submit', function(e){
         e.preventDefault();
         var msg = e.target.querySelector('.msg'), ss = sess();
         if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
         msg.style.color = 'var(--muted)'; msg.textContent = '저장하는 중입니다...';
         var cfFiles = Array.prototype.slice.call($('cf-photos').files);
-        Promise.all(cfFiles.map(function(f){ return cfToBase64(f).then(function(b){ return { fileData: b, fileType: f.type, fileName: f.name }; }); })).then(function(files){
-        return post({ action: 'church_save', token: ss.token, id: $('cf-id').value, homepage: $('cf-home').value.trim(), keepPhotos: cfKeep.map(function(p){ return p.fileId; }), files: files,
+        Promise.all(cfFiles.map(function(f){ return cfPhoto(f); })).then(function(files){
+        return post({ action: 'church_save', token: ss.token, id: $('cf-id').value, homepage: $('cf-home').value.trim().replace(/^(?!https?:\/\/)(?=.)/i, 'https://'), keepPhotos: cfKeep.map(function(p){ return p.fileId; }), files: files,
           name: $('cf-name').value.trim(), denom: $('cf-denom').value.trim(),
           region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() }); })
         .then(function(out){
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
+          if (!isAdminS()) {
+            var mm = $('church-mine-msg'); mm.style.color = 'var(--green)'; mm.style.fontWeight = '700';
+            mm.textContent = '저장되었습니다.' + (out.pinChanged ? ' 다음 로그인부터는 새 휴대폰 번호 뒤 4자리를 넣어 주세요.' : '');
+            placeForm(false); $('church-mine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
           resetForm(); loadChurches();
         }).catch(function(err){ msg.style.color = '#c0392b'; msg.textContent = err.message; });
       });
