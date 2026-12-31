@@ -258,6 +258,7 @@
   .hv-art p{margin:0;opacity:1;color:#1c2433;font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
   .hv-calpage{background:#fff;color:#1c2433;padding:14px 16px 34px;box-sizing:border-box;cursor:pointer;border:2px solid #1e3a5f;border-radius:14px;overflow:hidden}
   .hero-viewers .hv{container-type:inline-size}
+  .hv-wait{background:#fff;color:#5b6578;border:2px solid #1e3a5f;border-radius:14px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font-weight:700}
   .hv-calpage,.hv-art.notice-art{font-size:clamp(11px,3.9cqi,17px)}
   .hv-calpage .hvc-title{font-weight:800;font-size:1.05em;color:#1e3a5f;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hv-calpage .hvc-row{font-size:.88rem;padding:5px 0;border-bottom:1px dashed #cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2099,10 +2100,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       const ss = sess(), my = ++ticket;
       return fetch(API_URL + '?board=orgs' + (ss && ss.token ? '&token=' + encodeURIComponent(ss.token) : '')).then(r => r.json()).then(rows => {
         if (my !== ticket) return;
-        if (!Array.isArray(rows)) { draw([], true); return; }   // 서버 코드가 아직 예전 것이면 빈 보드만 보여 줍니다
+        window.ORG_DONE = true;
+        if (!Array.isArray(rows)) { draw([], true); if (window.orgsReady) window.orgsReady(); return; }   // 서버 코드가 아직 예전 것이면 빈 보드만 보여 줍니다
         window.ORG_ROWS = rows; draw(rows);
         if (window.orgsReady) window.orgsReady();
-      }).catch(() => {});
+      }).catch(() => { window.ORG_DONE = true; if (window.orgsReady) window.orgsReady(); });
     }
     function draw(rows, oldServer) {
       const ss = sess(), admin = !!ss && (ss.role === 'super' || ss.role === 'church');
@@ -3927,27 +3929,50 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   // 최근에 올린 단체 이미지 5개를 한 바퀴에 하나씩, 새것부터 차례로 고릅니다 (다시 들어와도 다음 단체부터 이어집니다)
   let orgTurn = 0;
   try { orgTurn = Number(localStorage.getItem('gmc_org_turn')) || 0; } catch (e) {}
+  // 지난번에 본 단체 이미지를 기억해 두었다가, 새로고침하면 받아 오는 동안 그것부터 보여 줍니다
+  let orgSaved = [];
+  try { orgSaved = JSON.parse(localStorage.getItem('gmc_orgs') || '[]'); if (!Array.isArray(orgSaved)) orgSaved = []; } catch (e) {}
+  function recentOrgs() {
+    const list = (window.ORG_ROWS || orgSaved).filter(o => o && o.image);
+    return list.some(o => o.at) ? list.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5) : list;
+  }
+  function orgWaitEl() {
+    const w = document.createElement('div'); w.className = 'hv-item hv-wait';
+    w.textContent = '산하단체 소식을 불러오는 중입니다';
+    return w;
+  }
   function nextOrg() {
-    let list = (window.ORG_ROWS || []).filter(o => o.image);
-    if (list.some(o => o.at)) list = list.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
+    const list = recentOrgs();
     if (!list.length) return null;
     const o = list[orgTurn % list.length];
     orgTurn = (orgTurn + 1) % list.length;
     try { localStorage.setItem('gmc_org_turn', orgTurn); } catch (e) {}
     return o;
   }
-  // 단체 이미지를 받아 오면, 먼저 떠 있던 행사 달력 창을 그 자리에서 바꿔 줍니다
+  // 단체 자료를 받아 오면, 기다리던 창과 지워진 옛 이미지 창을 그 자리에서 바꿔 줍니다 (올린 이미지가 없으면 행사 달력)
   window.orgsReady = function () {
+    const list = recentOrgs();
+    if (window.ORG_ROWS) try { localStorage.setItem('gmc_orgs', JSON.stringify(list.map(o => ({ id: o.id, name: o.name, image: o.image, text: o.text, at: o.at })))); } catch (e) {}
     items.forEach(it => {
-      if (!it.el.querySelector('.hv-calpage')) return;
-      const o = nextOrg(); if (!o) return;
-      const el = makeEl({ kind: 'org', r: o }); el.style.transition = 'none'; place(el, it.pos); void el.offsetWidth; el.style.transition = '';
-      it.el.remove(); it.el = el;
+      const pic = it.el.querySelector('.hv-org img');
+      if (pic ? list.some(o => o.image === pic.getAttribute('src')) : !it.el.querySelector('.hv-wait, .hv-calpage')) return;
+      const o = nextOrg();
+      if (!o && it.el.querySelector('.hv-calpage')) return;
+      const old = it.el;
+      const swap = () => {
+        if (it.el !== old || !old.isConnected) return;
+        const el = makeEl(o ? { kind: 'org', r: o } : { kind: 'cal' });
+        el.style.transition = 'none'; place(el, it.pos); void el.offsetWidth; el.style.transition = '';
+        old.remove(); it.el = el;
+      };
+      if (!o) return swap();
+      const im = new Image(); im.onload = im.onerror = swap; im.src = o.image;   // 이미지가 다 온 뒤에 바꿉니다
     });
   };
 
   function buildItem(kind, r) {
     if (kind === 'cal') return calPageEl();
+    if (kind === 'wait') return orgWaitEl();
     if (kind === 'org') return orgEl(r);
     if (kind === 'service') {
       let img = '';
@@ -4128,7 +4153,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     el.className = 'hv';
     el.appendChild(buildItem(entry.kind, entry.r));
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
-    var BARS = { photo: '사진', cal: '구기총 행사달력', notice: '공지', service: '주요사업 행사' };
+    var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
     if (entry.kind === 'org') BARS.org = entry.r.name;
     if (BARS[entry.kind]) {
@@ -4151,8 +4176,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function nextEntry() {
     const e = queue[qIdx % queue.length];
     qIdx++;
-    if (e.kind === 'cal') { const o = nextOrg(); if (o) return { kind: 'org', r: o }; }
-    return e;
+    return orgOr(e);
+  }
+  // 산하단체 차례: 이미지가 있으면 이미지, 아직 받아 오는 중이면 기다리는 창, 올린 단체가 없으면 행사 달력
+  function orgOr(e) {
+    if (e.kind !== 'cal') return e;
+    const o = nextOrg();
+    return o ? { kind: 'org', r: o } : window.ORG_DONE ? e : { kind: 'wait' };
   }
 
   // 처음 세 창을 자리에 놓습니다 (움직임 없이)
@@ -4213,7 +4243,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   function back() {
     if (!queue.length) return;
     const k = ((qIdx - 4) % queue.length + queue.length) % queue.length;
-    const el = makeEl(queue[k]);
+    const el = makeEl(orgOr(queue[k]));
     el.style.transition = 'none';
     place(el, -1);
     void el.offsetWidth;
