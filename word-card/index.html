@@ -258,7 +258,7 @@ function confirmCard(p){const old=cardOf(p.name);if(old)return old;const v=pick(
 function seeded(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 const W=1080,H=1920, HOME=parseV(BASE).ok.map(v=>v.ref), pics=[];
 // 배경 그림 파일은 커서 뒤에서 받아 오고, 출석부는 그동안에도 쓸 수 있음
-const bgReady=new Promise(ok=>{if(window.BG)return ok(window.BG);const t=$('bgs');if(!t)return ok([]);t.addEventListener('load',()=>ok(window.BG||[]));t.addEventListener('error',()=>ok([]))});
+const bgReady=new Promise(ok=>{if(window.BG)return ok(window.BG);const t=$('bgs');if(!t)return document.readyState==='loading'?addEventListener('DOMContentLoaded',()=>ok(window.BG||[])):ok([]);t.addEventListener('load',()=>ok(window.BG||[]));t.addEventListener('error',()=>ok([]))});
 // 기본 말씀 30개는 저마다 정해진 배경, 직접 넣은 말씀은 장절에 따라 하나를 고름
 const bgOf=ref=>{const i=HOME.indexOf(ref);return i>=0?i:[...ref].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%30};
 const pic=i=>pics[i]||(pics[i]=bgReady.then(B=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(m);m.onerror=()=>ok(null);m.src=B[i]?.s||'data:,'})));
@@ -456,7 +456,7 @@ $('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text
  save();draw();showFan();roll(true);toast(`이름 ${S.members.length-was}명, 카드 ${n}장을 불러왔습니다.`)}catch(x){toast('말씀카드 보관 파일이 아닙니다.')}e.target.value=''};
 $('wipe').onclick=e=>arm(e.target,'한 번 더 누르면 지웁니다',()=>{[...cache.keys()].forEach(drop);S.cards=[];save();showFan();draw();toast('카드를 모두 지웠습니다. 명단과 출석은 그대로입니다.')});
 // 명단을 미리 넣어 둔 판이면 처음 한 번 불러오고, 예전 판에서 넣은 이름도 옮겨 옴
-if(!S.members){S.members=[];S.att={};if($('seed'))for(const l of $('seed').textContent.trim().split('\n')){const[g,n]=l.split('|');addM(n,g)}
+if(!S.members||(!S.members.length&&$('seed'))){S.members=[];S.att={};if($('seed'))for(const l of $('seed').textContent.trim().split('\n')){const[g,n]=l.split('|');addM(n,g)}
  for(const p of S.people||[])if(!byName(p.name))addM(p.name,'새가족·방문',p.need);delete S.people;delete S.cur;save()}
 // 명단 링크(#m=...)로 열면 이름을 이 기기에 저장. # 뒤쪽은 서버로 보내지지 않음
 function fromLink(){const h=location.hash.match(/^#m=([\w-]+)$/);if(!h)return;
