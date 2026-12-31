@@ -55,6 +55,7 @@ button:hover:not(:disabled){filter:brightness(1.08)}button:disabled{opacity:.45;
 .head{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end}.head .row{flex:0 1 auto}.head .row label{flex:0 1 150px}#cards img{cursor:zoom-in}
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:26px 20px;margin-top:24px}
 #cards figure{margin:0}#cards img{display:block;width:100%;aspect-ratio:9/16;border-radius:12px;background:var(--line);box-shadow:0 3px 12px #33101f30}
+#log table{width:100%;border-collapse:collapse;margin:18px 0 26px}#log th,#log td{text-align:left;padding:8px 6px;border-bottom:1px solid #e3c9cf}#log th{font-size:14px}#log td:last-child{text-align:right}#log button{padding:6px 12px;font-size:14px;white-space:nowrap}
 #cards figcaption{display:flex;gap:6px;margin-top:8px}#cards button{flex:1;padding:6px 4px;font-size:14px}
 .empty{padding:26px 0;color:var(--sub)}
 summary{font:700 21px "Gowun Batang",Batang,serif;cursor:pointer;padding:10px 0}
@@ -135,6 +136,7 @@ details .row{margin-top:12px}
       <button class="pr" id="print">카드 인쇄</button>
     </div>
   </div>
+  <div id="log"></div>
   <div id="cards"></div>
 </div></section>
 
@@ -258,7 +260,7 @@ function pick(theme,name){let pool=theme?V.filter(v=>v.theme===theme):V;if(!pool
  if(young(name)){const y=pool.filter(v=>!ADULT.includes(v.ref));if(y.length)pool=y}
  const cnt=v=>S.cards.filter(c=>c.ref===v.ref).length,m=Math.min(...pool.map(cnt));pool=pool.filter(v=>cnt(v)===m);return pool[rnd(pool.length)]}
 function confirmCard(p){const old=cardOf(p.name);if(old)return old;const v=pick(p.theme,p.name);
- const c={id:uid(),name:p.name,need:p.need||'',want:p.theme||'',theme:v.theme,ref:v.ref,text:v.text,church:S.church,phrase:S.phrase,at:Date.now()};
+ const c={id:uid(),name:p.name,need:p.need||'',want:p.theme||'',theme:v.theme,ref:v.ref,text:v.text,church:S.church,phrase:S.phrase,at:Math.max(Date.now(),(+S.cards[0]?.at||0)+1)};
  S.cards.unshift(c);save();return c}
 
 /* ---------- 카드 그림 ---------- */
@@ -303,7 +305,7 @@ async function give(data,filename){
  const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
 const safe=n=>n.replace(/[\\/:*?"<>|]/g,'');
 const jpg=async c=>blob(await paint(c),'image/jpeg');
-const saveCard=async c=>give(await jpg(c),'말씀카드_'+safe(c.name)+'.jpg');
+const saveCard=async c=>give(await jpg(c),safe(c.name)+'_'+safe(c.ref.replace(':','_'))+'.jpg');
 // 여러 장을 압축 파일 하나로 (압축 없이 담기만 하는 ZIP)
 const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
 function zip(files){const E=new TextEncoder(),out=[],dir=[];let off=0,ds=0;
@@ -311,7 +313,7 @@ function zip(files){const E=new TextEncoder(),out=[],dir=[];let off=0,ds=0;
   const h=(sig,ex)=>{const a=new DataView(new ArrayBuffer(ex?46:30));let p=0;const u2=v=>{a.setUint16(p,v,true);p+=2},u4=v=>{a.setUint32(p,v,true);p+=4};u4(sig);if(ex)u2(20);u2(20);u2(0x800);u2(0);u2(0);u2(33);u4(c);u4(b.length);u4(b.length);u2(nm.length);u2(0);if(ex){u2(0);u2(0);u2(0);u4(0);u4(off)}return a.buffer};
   out.push(h(0x4034b50),nm,b);dir.push(h(0x2014b50,1),nm);off+=30+nm.length+b.length;ds+=46+nm.length}
  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x6054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,ds,true);e.setUint32(16,off,true);return new Blob([...out,...dir,e.buffer],{type:'application/zip'})}
-async function pack(btn,list,name){const t=btn.textContent;btn.disabled=true;try{const f=[];for(const[n,c]of list){btn.textContent=`준비 중 ${f.length+1}/${list.length}`;f.push([n,new Uint8Array(await(await jpg(c)).arrayBuffer())])}await give(zip(f),name)}finally{btn.textContent=t;btn.disabled=false}}
+async function pack(btn,list,name,extra){const t=btn.textContent;btn.disabled=true;try{const f=[];for(const[n,c]of list){btn.textContent=`준비 중 ${f.length+1}/${list.length}`;f.push([n,new Uint8Array(await(await jpg(c)).arrayBuffer())])}if(extra)f.push(extra);await give(zip(f),name)}finally{btn.textContent=t;btn.disabled=false}}
 
 /* ---------- 화면 ---------- */
 const back=(()=>{const c=['#f3b7a6','#e4587a','#7d1f49','#f6dfd2','#8aa5d6','#ffd38a','#c2264f'],r=seeded(77);let o='';
@@ -353,8 +355,9 @@ function list(){const q=queue();
  $('wait').innerHTML=q.map(p=>`<li data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b>${p.need?`<small>${esc(p.need)}</small>`:''}</div><select aria-label="${esc(p.name)} 주제">${opts(p.theme)}</select><button>뽑기</button></li>`).join('')}
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=S.cards.find(c=>c.id===e.target.dataset.id);if(c)thumb(c).then(u=>e.target.src=u)}),{rootMargin:'400px'});
 const shown=()=>S.cards.filter(c=>key(c.name).includes(key($('find').value)));
+const byTurn=l=>[...l].sort((a,b)=>a.at-b.at);
 function gallery(){io.disconnect();
- const l=shown();$('done').textContent=`확정된 말씀카드 ${S.cards.length}장`;$('zip').disabled=$('print').disabled=!l.length;
+ const l=shown();$('log').innerHTML=l.length?`<table><thead><tr><th>순서</th><th>이름</th><th>뽑은 말씀</th><th></th></tr></thead><tbody>${byTurn(l).map((c,i)=>`<tr data-id="${esc(c.id)}"><td>${i+1}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.ref)}</td><td><button aria-label="${esc(c.name)} 카드 저장">카드 저장</button></td></tr>`).join('')}</tbody></table>`:'';$('done').textContent=`확정된 말씀카드 ${S.cards.length}장`;$('zip').disabled=$('print').disabled=!l.length;
  $('cards').innerHTML=l.map(c=>`<figure><img data-id="${esc(c.id)}" alt="${alt(c)}"><figcaption data-id="${esc(c.id)}"><button data-a="save" aria-label="그림으로 저장">저장</button><button data-a="redo">다시 뽑기</button><button data-a="del">삭제</button></figcaption></figure>`).join('')||`<p class="empty" style="grid-column:1/-1">${S.cards.length?'찾는 이름의 카드가 없습니다.':'카드를 뽑으면 여기에 모입니다.'}</p>`;
  $('cards').querySelectorAll('img').forEach(i=>io.observe(i))}
 const draw=()=>{book();list();gallery()};
@@ -444,7 +447,8 @@ $('cards').onclick=e=>{const a=e.target.dataset.a;if(e.target.dataset.id&&e.targ
  if(a==='save')saveCard(c);
  else arm(e.target,'한 번 더 누르기',()=>{S.cards=S.cards.filter(x=>x!==c);drop(c.id);save();const m=byName(c.name);
   let p;if(a==='redo'){p=m||addM(c.name,'새가족·방문',c.need);mark(p.id,true)}showFan();draw();if(p)begin(p)})};
-$('zip').onclick=()=>pack($('zip'),shown().map(c=>[`${safe(c.name)}_${safe(c.ref.replace(':','_'))}.jpg`,c]),'말씀카드_모음.zip');
+$('log').onclick=e=>{if(e.target.tagName!=='BUTTON')return;const c=S.cards.find(c=>c.id===e.target.closest('tr').dataset.id);if(c)saveCard(c)};
+$('zip').onclick=()=>pack($('zip'),shown().map(c=>[`${safe(c.name)}_${safe(c.ref.replace(':','_'))}.jpg`,c]),'말씀카드_모음.zip',['말씀카드_명단.csv',new TextEncoder().encode('\ufeff번호,이름,성경 구절,말씀\r\n'+byTurn(shown()).map((c,i)=>[i+1,c.name,c.ref,c.text].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'))]);
 const plain=()=>parseV(BASE).ok.map((v,i)=>[`${String(i+1).padStart(2,'0')}_${v.ref.replace(':','_')}.jpg`,{...v,church:S.church,phrase:S.phrase}]);
 $('zip30').onclick=()=>pack($('zip30'),plain(),'말씀카드_30장.zip');
 $('d30').ontoggle=async()=>{if(!$('d30').open||$('thirty').children.length)return;for(const[n,c]of plain()){const b=document.createElement('button'),m=new Image();b.title=c.ref+' 저장';m.alt=c.text+' '+c.ref;b.append(m);$('thirty').append(b);b.onclick=async()=>give(await jpg(c),n);m.src=URL.createObjectURL(await blob(await paint(c,.3),'image/jpeg'))}};
