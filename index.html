@@ -228,7 +228,7 @@
   form.write textarea{min-height:110px;resize:vertical}
   form.write .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .cf-label{display:block;font-size:.88rem;font-weight:700;color:#1e3a5f}
-  .cf-label input{margin-top:4px;font-weight:400!important}
+  .cf-label input,.cf-label select{margin-top:4px;font-weight:400!important}
   .msg{margin-top:8px;font-weight:700}
   footer{padding:30px 0 42px;color:var(--muted);font-size:.9rem;text-align:center;background:#fff;border-top:1px solid var(--line)}
 
@@ -2173,8 +2173,8 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         <input type="hidden" id="cf-id">
         <input id="cf-name" maxlength="40" placeholder="교회명 (예: 구미푸른)" required>
         <div class="row">
-          <input id="cf-denom" maxlength="60" placeholder="교단 (예: 대한예수교장로회(합동))">
-          <input id="cf-region" maxlength="40" placeholder="지역 (예: 형곡동)">
+          <select id="cf-denom"></select>
+          <select id="cf-region"></select>
         </div>
         <input id="cf-pastor" maxlength="40" placeholder="담임 목사 (예: 김경택 목사)">
         <input id="cf-addr" maxlength="120" placeholder="교회 주소 (예: 구미시 인동2길 12)">
@@ -2254,6 +2254,34 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var i = $(f[0]), l = document.createElement('label'); l.className = 'cf-label'; l.textContent = f[1];
         i.parentNode.insertBefore(l, i); l.appendChild(i);
       });
+      // 교단과 지역은 주소록에 있는 것 중에서 고릅니다. 목록에 없는 것은 간사·관리자만 직접 적을 수 있습니다.
+      function picker(field, word, max, order){
+        var box = $('cf-' + field), extra = document.createElement('input');
+        extra.id = 'cf-' + field + '-new'; extra.maxLength = max; extra.hidden = true;
+        extra.placeholder = '새 ' + word + ' 이름'; extra.setAttribute('aria-label', extra.placeholder);
+        box.parentNode.appendChild(extra);
+        box.addEventListener('change', function(){ extra.hidden = box.value !== '__new__'; if (!extra.hidden) extra.focus(); });
+        return {
+          get: function(){ return box.value === '__new__' ? extra.value.trim() : box.value; },
+          set: function(v){
+            var names = [];
+            DATA.forEach(function(c){ var d = (c[field] || '').trim(); if (d && names.indexOf(d) < 0) names.push(d); });
+            v = (v || '').trim(); if (v && names.indexOf(v) < 0) names.push(v);
+            names.sort(function(a, b){
+              var ia = order.indexOf(a), ib = order.indexOf(b);
+              if (ia > -1 || ib > -1) { if (ia < 0) return 1; if (ib < 0) return -1; return ia - ib; }
+              return a.localeCompare(b, 'ko');
+            });
+            box.textContent = '';
+            box.appendChild(new Option(word + ' 선택', ''));
+            names.forEach(function(n){ box.appendChild(new Option(n, n)); });
+            if (isAdminS()) box.appendChild(new Option('+ 목록에 없는 ' + word + ' 직접 입력', '__new__'));
+            box.value = v; extra.value = ''; extra.hidden = true;
+          }
+        };
+      }
+      var DENOM_ORDER = ['대한예수교장로회(합동)', '대한예수교장로회(통합)', '대한예수교장로회(고신)', '한국기독교장로회', '기독교대한하나님의성회', '기독교대한성결교회', '기독교대한감리회', '대한예수교장로회(백석)'];
+      var denomPick = picker('denom', '교단', 60, DENOM_ORDER), regionPick = picker('region', '지역', 40, []);
       var ADMIN_TITLE = $('church-admin-title').innerHTML, ADMIN_GUIDE = $('cf-guide').textContent, adminHome = $('church-admin').nextElementSibling;
       function placeForm(pastor){
         var box = $('church-admin');
@@ -2273,12 +2301,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       }
       function fillForm(c){
         placeForm(!isAdminS()); $('church-mine-msg').textContent = ''; $('cf-photos').value = ''; $('form-church').querySelector('.msg').textContent = '';
-        $('cf-id').value = c.id; $('cf-name').value = c.name; $('cf-denom').value = c.denom;
-        $('cf-region').value = c.region; $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || ''; $('cf-home').value = c.homepage || ''; cfKeep = (c.photos || []).slice(); renderKeep();
+        $('cf-id').value = c.id; $('cf-name').value = c.name; denomPick.set(c.denom);
+        regionPick.set(c.region); $('cf-pastor').value = c.pastor; $('cf-addr').value = c.addr || ''; $('cf-tel').value = c.tel || ''; $('cf-mobile').value = c.mobile || ''; $('cf-home').value = c.homepage || ''; cfKeep = (c.photos || []).slice(); renderKeep();
         $('church-admin').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
       function resetForm(){
-        $('cf-id').value = ''; $('cf-name').value = ''; $('cf-denom').value = ''; $('cf-region').value = ''; $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = ''; $('cf-home').value = ''; $('cf-photos').value = ''; cfKeep = []; renderKeep();
+        $('cf-id').value = ''; $('cf-name').value = ''; denomPick.set(''); regionPick.set(''); $('cf-pastor').value = ''; $('cf-addr').value = ''; $('cf-tel').value = ''; $('cf-mobile').value = ''; $('cf-home').value = ''; $('cf-photos').value = ''; cfKeep = []; renderKeep();
       }
       // 교회명 옆 홈페이지 링크와 등록 버튼 (버튼은 서버가 허락한 관리자·담임목사에게만 보입니다)
       function homeTools(c, nameRow, box, outer){
@@ -2460,11 +2488,10 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var ssT = sess();
         fetch(API_URL + '?board=churches' + (ssT ? '&token=' + encodeURIComponent(ssT.token) : '')).then(function(r){ return r.json(); }).then(function(rows){
           if (!Array.isArray(rows)) throw new Error(rows.error || '');
-          DATA = rows; render(); renderMine();
+          DATA = rows; render(); renderMine(); if (!$('cf-id').value) { if (!denomPick.get()) denomPick.set(''); if (!regionPick.get()) regionPick.set(''); }
         }).catch(function(){ $('church-count').textContent = '교회 목록을 불러오지 못했습니다.'; });
       }
       function showAdmin(){ DATA = []; renderMine(); $('church-mine-msg').textContent = ''; resetForm(); placeForm(false); $('church-print').style.display = isAdminS() ? '' : 'none'; }
-      var DENOM_ORDER = ['대한예수교장로회(합동)', '대한예수교장로회(통합)', '대한예수교장로회(고신)', '한국기독교장로회', '기독교대한하나님의성회', '기독교대한성결교회', '기독교대한감리회', '대한예수교장로회(백석)'];
       var PR_HEAD = ['교회명', '주소', '담임교역자', '전화', '휴대폰'];
       var PR_W = [1633, 3266, 1429, 1888, 1990];
       // 용지별 크기(mm) · 여백 · 글자 크기(pt) · 줄 간격(mm) · 교단(지역) 사이 간격(mm)
@@ -2687,12 +2714,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         e.preventDefault();
         var msg = e.target.querySelector('.msg'), ss = sess();
         if (!ss) { msg.style.color = '#c0392b'; msg.textContent = '로그인해 주세요.'; return; }
+        if (!denomPick.get()) { msg.style.color = '#c0392b'; msg.textContent = '교단을 선택해 주세요.'; return; }
         msg.style.color = 'var(--muted)'; msg.textContent = '저장하는 중입니다...';
         var cfFiles = Array.prototype.slice.call($('cf-photos').files);
         Promise.all(cfFiles.map(function(f){ return cfPhoto(f); })).then(function(files){
         return post({ action: 'church_save', token: ss.token, id: $('cf-id').value, homepage: $('cf-home').value.trim().replace(/^(?!https?:\/\/)(?=.)/i, 'https://'), keepPhotos: cfKeep.map(function(p){ return p.fileId; }), files: files,
-          name: $('cf-name').value.trim(), denom: $('cf-denom').value.trim(),
-          region: $('cf-region').value.trim(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() }); })
+          name: $('cf-name').value.trim(), denom: denomPick.get(),
+          region: regionPick.get(), pastor: $('cf-pastor').value.trim(), addr: $('cf-addr').value.trim(), tel: $('cf-tel').value.trim(), mobile: $('cf-mobile').value.trim() }); })
         .then(function(out){
           if (!out.ok) throw new Error(out.error || '저장하지 못했습니다');
           msg.style.color = 'var(--green)'; msg.textContent = '저장되었습니다.';
