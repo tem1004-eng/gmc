@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>말씀카드 뽑기</title>
+<meta name="claude:search" content="교회 성도 이름과 필요한 말씀(건강, 평안, 가정 등)을 넣고 뒤집힌 카드 한 장을 고르면 성경구절이 그림 카드로 확정되는 말씀카드 뽑기 프로그램. 명단을 붙여넣어 한꺼번에 뽑고, 카드를 그림으로 저장하거나 인쇄한다. 자줏빛 바탕에 조각보 무늬 카드. 신년 말씀뽑기, 송구영신 말씀카드.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0b16);--ink:light-dark(#33101f,#f8e9ec);--sub:light-dark(#79525f,#cfa9b5);--line:light-dark(#e6d3d8,#50293e);--field:light-dark(#fbeeee,#2b1322);--in:light-dark(#fff,#1c0b16);--hot:light-dark(#c2264f,#ff8ba3);--on:light-dark(#fff,#33101f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2{font-family:"Gowun Batang",Batang,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(25px,3.4vw,32px)}
+p{margin:0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.top{overflow:clip;background:#5b1436;color:#fff;--ink:#fff;--sub:#f0c9d2;--line:#a35a7a;--in:#470d29;--hot:#ffd9cf;--on:#5b1436}
+.alt{background:var(--field)}
+.sub{color:var(--sub);margin-top:6px;max-width:62ch}
+label{display:block;font-size:14px;font-weight:600;color:var(--sub)}
+input,select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;font:inherit;font-weight:400;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:8px}
+textarea{resize:vertical;line-height:1.7}
+::placeholder{color:var(--sub);opacity:.85}
+button,.btn{font:inherit;font-weight:600;min-height:46px;padding:8px 18px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button.go{background:var(--hot);color:var(--on);border-color:var(--hot)}
+button:hover:not(:disabled){filter:brightness(1.08)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ff9db0;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row>label{flex:1 1 150px}
+#one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;margin-top:22px}
+#say{font:700 clamp(20px,3vw,27px)/1.4 "Gowun Batang",Batang,serif;text-align:center;margin:30px 0 4px;min-height:1.4em}
+#fan{display:flex;justify-content:center;padding:26px 0 18px}
+#fan button{flex:0 1 150px;aspect-ratio:5/7;padding:0;min-height:0;border:0;border-radius:10px;margin:0 -1.6%;transform:translateY(calc(var(--d)*var(--d)*5px)) rotate(calc(var(--d)*5deg));box-shadow:0 6px 16px #2a051680;transition:transform .2s;background:#fff;overflow:hidden}
+#fan button:hover,#fan button:focus-visible{transform:translateY(-14px) rotate(calc(var(--d)*5deg));z-index:2;filter:none}
+#fan svg{display:block;width:100%;height:100%}
+#open{display:grid;grid-template-columns:minmax(0,340px) minmax(0,330px);gap:clamp(20px,4vw,48px);justify-content:center;align-items:center;padding-top:26px}
+#open img{width:100%;aspect-ratio:5/7;border-radius:12px;box-shadow:0 12px 30px #2a0516a0;animation:turn .7s ease-out}
+@keyframes turn{from{transform:perspective(1100px) rotateY(-100deg)}}
+#open h2{margin-bottom:8px}#open .row{margin-top:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);margin-top:20px}
+#wait{list-style:none;margin:8px 0 0;padding:0;max-height:430px;overflow:auto;border-top:1px solid var(--line)}
+#wait li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px) auto auto;gap:8px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+#wait small,.meta{color:var(--sub);font-size:14px}#wait small{display:block;line-height:1.4}
+#wait select{margin:0}#wait button{padding:6px 12px}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:end}.head .row{flex:0 1 auto}.head .row label{flex:0 1 150px}#cards img{cursor:zoom-in}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,215px),1fr));gap:26px 20px;margin-top:24px}
+#cards figure{margin:0}#cards img{display:block;width:100%;aspect-ratio:5/7;border-radius:10px;background:var(--line);box-shadow:0 3px 12px #33101f30}
+#cards figcaption{display:flex;gap:6px;margin-top:8px}#cards button{flex:1;padding:6px 4px;font-size:14px}
+.empty{padding:26px 0;color:var(--sub)}
+summary{font:700 21px "Gowun Batang",Batang,serif;cursor:pointer;padding:10px 0}
+details .row{margin-top:12px}
+#verses{font-size:15px;height:340px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:#33101f;color:#fff;border:1px solid #a35a7a;border-radius:8px;padding:11px 18px;z-index:9}
+#sheet{display:none}[hidden]{display:none!important}
+@media(max-width:640px){#one{grid-template-columns:1fr}#open{grid-template-columns:minmax(0,290px)}.two{grid-template-columns:minmax(0,1fr)}#fan button{margin:0 -3%}#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}#cards button{padding:6px 2px;font-size:13px}#cards [data-a=redo]{flex:1.4}#wait li{grid-template-columns:minmax(0,1fr) auto auto}#wait li>div{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}body>:not(#sheet){display:none!important}#sheet{display:block}#sheet div{display:grid;justify-content:center;break-after:page;break-inside:avoid}#sheet div:last-child{break-after:auto}#sheet img{display:block;width:100%;height:100%}#sheet .n9{grid-template-columns:repeat(3,63mm);grid-auto-rows:88.2mm}#sheet .n4{grid-template-columns:repeat(2,92mm);grid-auto-rows:128.8mm}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="in">
+  <h1>말씀카드 뽑기</h1>
+  <p class="sub">이름과 필요한 말씀을 적고 카드 한 장을 고르세요. 고른 말씀은 그분의 카드로 확정됩니다.</p>
+  <form id="one" autocomplete="off">
+    <label>이름<input id="name" maxlength="24" placeholder="예: 김은혜 권사"></label>
+    <label>필요한 말씀 또는 기도제목<input id="need" list="themes" maxlength="60" placeholder="예: 건강, 자녀 취업 (비워도 됩니다)"></label>
+    <button class="go">카드 펼치기</button>
+    <datalist id="themes"></datalist>
+  </form>
+  <p id="say" aria-live="polite"></p>
+  <div id="fan"></div>
+  <div id="open" hidden></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>성도 명단 넣기</h2>
+  <p class="sub">한 줄에 한 분씩 적거나 엑셀에서 복사해 붙여넣으세요. 이름 뒤에 쉼표를 찍고 기도제목을 적으면 알맞은 주제를 찾아 줍니다.</p>
+  <div class="two">
+    <div>
+      <label>명단<textarea id="names" rows="10" placeholder="김은혜 권사, 허리 수술 회복&#10;박믿음 집사, 새 사업&#10;이소망"></textarea></label>
+      <div class="row" style="margin-top:12px"><button class="go" id="add">명단에 추가</button></div>
+    </div>
+    <div>
+      <div class="head"><b id="left"></b><button id="all">모두 한꺼번에 뽑기</button></div>
+      <ul id="wait"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="in">
+  <div class="head">
+    <h2 id="done"></h2>
+    <div class="row">
+      <label>이름 찾기<input id="find" type="search"></label>
+      <label class="pr">인쇄 크기<select id="size"><option value="9">A4에 9장</option><option value="4">A4에 4장</option></select></label>
+      <button class="go pr" id="print">카드 인쇄</button>
+    </div>
+  </div>
+  <div id="cards"></div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>카드 문구와 말씀 관리</h2>
+  <div class="row" style="margin-top:16px">
+    <label>카드에 넣을 교회 이름<input id="church" maxlength="30" placeholder="예: ○○교회"></label>
+    <label>카드에 넣을 문구<input id="phrase" maxlength="30"></label>
+  </div>
+  <details style="margin-top:18px"><summary>말씀 목록 고치기</summary>
+    <p class="sub">한 줄에 “주제 | 성경 장절 | 본문” 순서로 적습니다. 구절을 더하거나 빼고, 다른 번역본 본문으로 바꿀 수도 있습니다. 이미 확정된 카드는 바뀌지 않습니다.</p>
+    <label style="margin-top:12px">말씀 목록<textarea id="verses" spellcheck="false"></textarea></label>
+    <div class="row"><button class="go" id="vsave">목록 저장</button><button id="vreset">처음 목록으로</button></div>
+  </details>
+  <details><summary>보관과 옮기기</summary>
+    <p class="sub">명단과 카드는 인터넷으로 보내지 않고 이 기기의 브라우저에만 저장됩니다. 방문 기록을 지우면 함께 사라질 수 있으니 보관 파일을 받아 두세요. 다른 기기에서 불러올 수도 있습니다.</p>
+    <div class="row"><button id="out">보관 파일 저장</button><button id="inb">보관 파일 불러오기</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+    <div class="row"><button id="wipe">명단과 카드 모두 지우기</button></div>
+  </details>
+  <p class="meta" style="margin-top:22px">기본 성경 본문: 개역한글판(1961)</p>
+</div></section>
+<div id="toast" role="status" hidden></div>
+<div id="sheet"></div>
+
+<script type="text/plain" id="base">
+건강 | 요한삼서 1:2 | 사랑하는 자여 네 영혼이 잘 됨 같이 네가 범사에 잘 되고 강건하기를 내가 간구하노라
+건강 | 이사야 40:31 | 오직 여호와를 앙망하는 자는 새 힘을 얻으리니 독수리의 날개치며 올라감 같을 것이요 달음박질하여도 곤비치 아니하겠고 걸어가도 피곤치 아니하리로다
+건강 | 말라기 4:2 | 내 이름을 경외하는 너희에게는 의로운 해가 떠올라서 치료하는 광선을 발하리니 너희가 나가서 외양간에서 나온 송아지 같이 뛰리라
+건강 | 시편 103:3 | 저가 네 모든 죄악을 사하시며 네 모든 병을 고치시며
+건강 | 잠언 17:22 | 마음의 즐거움은 양약이라도 심령의 근심은 뼈로 마르게 하느니라
+건강 | 시편 107:20 | 저가 그 말씀을 보내어 저희를 고치사 위경에서 건지시는도다
+건강 | 시편 73:26 | 내 육체와 마음은 쇠잔하나 하나님은 내 마음의 반석이시요 영원한 분깃이시라
+건강 | 이사야 46:4 | 너희가 노년에 이르기까지 내가 그리하겠고 백발이 되기까지 내가 너희를 품을 것이라 내가 지었은즉 안을 것이요 품을 것이요 구하여 내리라
+평안 | 요한복음 14:27 | 평안을 너희에게 끼치노니 곧 나의 평안을 너희에게 주노라 내가 너희에게 주는 것은 세상이 주는 것 같지 아니하니라 너희는 마음에 근심도 말고 두려워하지도 말라
+평안 | 마태복음 11:28 | 수고하고 무거운 짐진 자들아 다 내게로 오라 내가 너희를 쉬게 하리라
+평안 | 빌립보서 4:6 | 아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로, 너희 구할 것을 감사함으로 하나님께 아뢰라
+평안 | 시편 23:4 | 내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않을 것은 주께서 나와 함께 하심이라 주의 지팡이와 막대기가 나를 안위하시나이다
+평안 | 베드로전서 5:7 | 너희 염려를 다 주께 맡겨 버리라 이는 저가 너희를 권고하심이니라
+평안 | 시편 34:18 | 여호와는 마음이 상한 자에게 가까이 하시고 중심에 통회하는 자를 구원하시는도다
+평안 | 시편 55:22 | 네 짐을 여호와께 맡겨 버리라 너를 붙드시고 의인의 요동함을 영영히 허락지 아니하시리로다
+평안 | 데살로니가후서 3:16 | 평강의 주께서 친히 때마다 일마다 너희에게 평강을 주시기를 원하노라 주는 너희 모든 사람과 함께 하실지어다
+가정 | 시편 127:3 | 자식은 여호와의 주신 기업이요 태의 열매는 그의 상급이로다
+가정 | 여호수아 24:15 하 | 오직 나와 내 집은 여호와를 섬기겠노라
+가정 | 사도행전 16:31 | 주 예수를 믿으라 그리하면 너와 네 집이 구원을 얻으리라
+가정 | 시편 128:1 | 여호와를 경외하며 그 도에 행하는 자마다 복이 있도다
+가정 | 잠언 22:6 | 마땅히 행할 길을 아이에게 가르치라 그리하면 늙어도 그것을 떠나지 아니하리라
+가정 | 이사야 54:13 | 네 모든 자녀는 여호와의 교훈을 받을 것이니 네 자녀는 크게 평강할 것이며
+가정 | 골로새서 3:14 | 이 모든 것 위에 사랑을 더하라 이는 온전하게 매는 띠니라
+가정 | 신명기 28:6 | 네가 들어와도 복을 받고 나가도 복을 받을 것이니라
+일터 | 시편 1:3 | 저는 시냇가에 심은 나무가 시절을 좇아 과실을 맺으며 그 잎사귀가 마르지 아니함 같으니 그 행사가 다 형통하리로다
+일터 | 잠언 16:3 | 너의 행사를 여호와께 맡기라 그리하면 너의 경영하는 것이 이루리라
+일터 | 빌립보서 4:19 | 나의 하나님이 그리스도 예수 안에서 영광 가운데 그 풍성한 대로 너희 모든 쓸 것을 채우시리라
+일터 | 시편 23:1 | 여호와는 나의 목자시니 내가 부족함이 없으리로다
+일터 | 갈라디아서 6:9 | 우리가 선을 행하되 낙심하지 말지니 피곤하지 아니하면 때가 이르매 거두리라
+일터 | 마태복음 6:33 | 너희는 먼저 그의 나라와 그의 의를 구하라 그리하면 이 모든 것을 너희에게 더하시리라
+일터 | 시편 126:5 | 눈물을 흘리며 씨를 뿌리는 자는 기쁨으로 거두리로다
+일터 | 골로새서 3:23 | 무슨 일을 하든지 마음을 다하여 주께 하듯 하고 사람에게 하듯 하지 말라
+인도 | 잠언 3:6 | 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라
+인도 | 시편 37:5 | 너의 길을 여호와께 맡기라 저를 의지하면 저가 이루시고
+인도 | 야고보서 1:5 | 너희 중에 누구든지 지혜가 부족하거든 모든 사람에게 후히 주시고 꾸짖지 아니하시는 하나님께 구하라 그리하면 주시리라
+인도 | 시편 119:105 | 주의 말씀은 내 발에 등이요 내 길에 빛이니이다
+인도 | 잠언 16:9 | 사람이 마음으로 자기의 길을 계획할지라도 그 걸음을 인도하는 자는 여호와시니라
+인도 | 시편 32:8 | 내가 너의 갈 길을 가르쳐 보이고 너를 주목하여 훈계하리로다
+인도 | 이사야 58:11 | 나 여호와가 너를 항상 인도하여 마른 곳에서도 네 영혼을 만족케 하며 네 뼈를 견고케 하리니 너는 물댄 동산 같겠고 물이 끊어지지 아니하는 샘 같을 것이라
+인도 | 예레미야 29:11 | 나 여호와가 말하노라 너희를 향한 나의 생각은 내가 아나니 재앙이 아니라 곧 평안이요 너희 장래에 소망을 주려 하는 생각이라
+용기 | 이사야 41:10 | 두려워 말라 내가 너와 함께 함이니라 놀라지 말라 나는 네 하나님이 됨이니라 내가 너를 굳세게 하리라 참으로 너를 도와 주리라 참으로 나의 의로운 오른손으로 너를 붙들리라
+용기 | 여호수아 1:9 | 내가 네게 명한 것이 아니냐 마음을 강하게 하고 담대히 하라 두려워 말며 놀라지 말라 네가 어디로 가든지 네 하나님 여호와가 너와 함께 하느니라 하시니라
+용기 | 빌립보서 4:13 | 내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라
+용기 | 시편 27:1 | 여호와는 나의 빛이요 나의 구원이시니 내가 누구를 두려워하리요 여호와는 내 생명의 능력이시니 내가 누구를 무서워하리요
+용기 | 디모데후서 1:7 | 하나님이 우리에게 주신 것은 두려워하는 마음이 아니요 오직 능력과 사랑과 근신하는 마음이니
+용기 | 로마서 8:31 하 | 만일 하나님이 우리를 위하시면 누가 우리를 대적하리요
+용기 | 시편 18:1 | 나의 힘이 되신 여호와여 내가 주를 사랑하나이다
+용기 | 시편 46:1 | 하나님은 우리의 피난처시요 힘이시니 환난 중에 만날 큰 도움이시라
+기도 | 예레미야 33:3 | 너는 내게 부르짖으라 내가 네게 응답하겠고 네가 알지 못하는 크고 비밀한 일을 네게 보이리라
+기도 | 마태복음 7:7 | 구하라 그러면 너희에게 주실 것이요 찾으라 그러면 찾을 것이요 문을 두드리라 그러면 너희에게 열릴 것이니
+기도 | 히브리서 11:1 | 믿음은 바라는 것들의 실상이요 보지 못하는 것들의 증거니
+기도 | 요한복음 15:7 | 너희가 내 안에 거하고 내 말이 너희 안에 거하면 무엇이든지 원하는 대로 구하라 그리하면 이루리라
+기도 | 마가복음 9:23 | 예수께서 이르시되 할 수 있거든이 무슨 말이냐 믿는 자에게는 능치 못할 일이 없느니라 하시니
+기도 | 시편 37:4 | 또 여호와를 기뻐하라 저가 네 마음의 소원을 이루어 주시리로다
+기도 | 로마서 10:17 | 그러므로 믿음은 들음에서 나며 들음은 그리스도의 말씀으로 말미암았느니라
+기도 | 시편 121:1-2 | 내가 산을 향하여 눈을 들리라 나의 도움이 어디서 올꼬 나의 도움이 천지를 지으신 여호와에게서로다
+감사 | 데살로니가전서 5:16-18 | 항상 기뻐하라 쉬지 말고 기도하라 범사에 감사하라 이는 그리스도 예수 안에서 너희를 향하신 하나님의 뜻이니라
+감사 | 하박국 3:18 | 나는 여호와를 인하여 즐거워하며 나의 구원의 하나님을 인하여 기뻐하리로다
+감사 | 시편 136:1 | 여호와께 감사하라 그는 선하시며 그 인자하심이 영원함이로다
+감사 | 시편 118:24 | 이 날은 여호와의 정하신 것이라 이 날에 우리가 즐거워하고 기뻐하리로다
+감사 | 빌립보서 4:4 | 주 안에서 항상 기뻐하라 내가 다시 말하노니 기뻐하라
+감사 | 시편 103:2 | 내 영혼아 여호와를 송축하며 그 모든 은택을 잊지 말지어다
+감사 | 스바냐 3:17 | 너의 하나님 여호와가 너의 가운데 계시니 그는 구원을 베푸실 전능자시라 그가 너로 인하여 기쁨을 이기지 못하여 하시며 너를 잠잠히 사랑하시며 너로 인하여 즐거이 부르며 기뻐하시리라 하리라
+감사 | 시편 100:4 | 감사함으로 그 문에 들어가며 찬송함으로 그 궁정에 들어가서 그에게 감사하며 그 이름을 송축할지어다
+새해 | 이사야 43:19 | 보라 내가 새 일을 행하리니 이제 나타낼 것이라 너희가 그것을 알지 못하겠느냐 정녕히 내가 광야에 길과 사막에 강을 내리니
+새해 | 고린도후서 5:17 | 그런즉 누구든지 그리스도 안에 있으면 새로운 피조물이라 이전 것은 지나갔으니 보라 새것이 되었도다
+새해 | 민수기 6:24-26 | 여호와는 네게 복을 주시고 너를 지키시기를 원하며 여호와는 그 얼굴로 네게 비취사 은혜 베푸시기를 원하며 여호와는 그 얼굴을 네게로 향하여 드사 평강 주시기를 원하노라
+새해 | 예레미야애가 3:22-23 | 여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다 이것이 아침마다 새로우니 주의 성실이 크도소이다
+새해 | 이사야 60:1 | 일어나라 빛을 발하라 이는 네 빛이 이르렀고 여호와의 영광이 네 위에 임하였음이니라
+새해 | 창세기 12:2 | 내가 너로 큰 민족을 이루고 네게 복을 주어 네 이름을 창대케 하리니 너는 복의 근원이 될지라
+새해 | 시편 121:8 | 여호와께서 너의 출입을 지금부터 영원까지 지키시리로다
+새해 | 시편 65:11 | 주의 은택으로 연사에 관 씌우시니 주의 길에는 기름이 떨어지며
+</script>
+<script>
+{
+const $=i=>document.getElementById(i), KEY='word-card-v1', framed=self!==top;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rnd=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
+const uid=()=>Date.now().toString(36)+rnd(1e9).toString(36);
+
+// 주제: 카드 바탕색, 글자색, 기도제목에서 찾을 낱말
+const T={
+ 건강:{bg:'#eef4e4',ink:'#24452f',k:'건강 치유 치료 회복 수술 병원 질병 투병 암 아프 아픈 통증 허리 무릎 몸 노년 어르신 임신 출산 요양 항암'},
+ 평안:{bg:'#e8edf8',ink:'#26356b',k:'평안 위로 쉼 안식 불안 염려 걱정 근심 외로 슬픔 상실 우울 잠 불면 마음 스트레스 사별'},
+ 가정:{bg:'#fdebe6',ink:'#7a2a35',k:'가정 가족 자녀 아들 딸 부부 남편 아내 결혼 부모 손주 구원 전도 화목 육아 배우자 태신자'},
+ 일터:{bg:'#fcf1d6',ink:'#6a4310',k:'일터 사업 직장 취업 물질 재정 장사 가게 농사 형통 승진 경제 생업 이직'},
+ 인도:{bg:'#e2f1f3',ink:'#124a58',k:'인도 진로 지혜 학업 공부 시험 수능 입시 결정 선택 비전 유학 이사 군대 길'},
+ 용기:{bg:'#e9eef2',ink:'#25384d',k:'용기 담대 두려 능력 힘 도전 고난 시련 지친 낙심 승리 보호'},
+ 기도:{bg:'#ece7f6',ink:'#3a2a6e',k:'기도 믿음 응답 소원 신앙 예배 성령 은혜 말씀'},
+ 감사:{bg:'#fde8ee',ink:'#84204a',k:'감사 기쁨 찬양 찬송 웃음 행복 기뻐'},
+ 새해:{bg:'#ffece0',ink:'#83281f',k:'새해 시작 새출발 출발 축복 복 소망 희망 새로운 신년'}
+};
+const NAMES=Object.keys(T);
+const BASE=$('base').textContent.trim();
+const year=(d=>d.getFullYear()+(d.getMonth()>=10?1:0))(new Date());
+let S={people:[],cards:[],church:'',phrase:year+' 올해의 말씀',verses:'',draft:'',cur:null}, canSave=true;
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){canSave=false}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){if(canSave)toast('이 브라우저에는 저장할 수 없습니다. 보관 파일을 받아 두세요.');canSave=false}}
+let tt;function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,4200)}
+// 되돌릴 수 없는 일은 한 번 더 눌러야 실행
+function arm(b,msg,fn){if(b.dataset.arm){clearTimeout(+b.dataset.arm);b.textContent=b.dataset.t;delete b.dataset.arm;fn();return}
+ b.dataset.t=b.textContent;b.textContent=msg;b.dataset.arm=setTimeout(()=>{b.textContent=b.dataset.t;delete b.dataset.arm},4000)}
+
+function parseV(t){const ok=[],bad=[];t.split('\n').forEach((l,i)=>{if(!l.trim())return;const p=l.split('|').map(s=>s.trim());
+ if(p.length>=3&&T[p[0]]&&p[1]&&p[2])ok.push({theme:p[0],ref:p[1],text:p.slice(2).join(' ')});else bad.push(i+1)});return{ok,bad}}
+let V=parseV(S.verses||BASE).ok;if(!V.length)V=parseV(BASE).ok;
+
+function themeOf(need){need=(need||'').trim();if(!need)return'';if(T[need])return need;
+ let best='',top=0;for(const n of NAMES){let s=0;for(const k of T[n].k.split(' '))if(k.length>1?need.includes(k):need.split(/[\s,]+/).some(w=>w===k))s+=k.length;if(s>top){top=s;best=n}}return best}
+const norm=n=>n.replace(/\s+/g,' ').trim();
+const key=n=>norm(n).replace(/ /g,'');
+const cardOf=n=>S.cards.find(c=>key(c.name)===key(n));
+const callName=n=>young(n)?n+'에게':/(목사|전도사|강도사|장로|권사|집사|사모|성도|교사|선교사|속장|구역장)$/.test(n)?n+'님께':/님$/.test(n)?n+'께':n+' 님께';
+
+// 아직 덜 나온 말씀부터 고르므로, 목록이 다 돌 때까지 같은 말씀이 겹치지 않음
+// 노년·자녀 양육 말씀은 어린이, 학생, 청년에게 가지 않게 함
+const ADULT=['이사야 46:4','시편 73:26','시편 127:3','잠언 22:6'], young=n=>/(어린이|학생|형제|자매|청년|아기)$/.test(n);
+function pick(theme,name){let pool=theme?V.filter(v=>v.theme===theme):V;if(!pool.length)pool=V;
+ if(young(name)){const y=pool.filter(v=>!ADULT.includes(v.ref));if(y.length)pool=y}
+ const cnt=v=>S.cards.filter(c=>c.ref===v.ref).length,m=Math.min(...pool.map(cnt));pool=pool.filter(v=>cnt(v)===m);return pool[rnd(pool.length)]}
+function confirmCard(p){const old=cardOf(p.name);if(old)return old;const v=pick(p.theme,p.name);
+ const c={id:uid(),name:p.name,need:p.need||'',want:p.theme||'',theme:v.theme,ref:v.ref,text:v.text,church:S.church,phrase:S.phrase,at:Date.now()};
+ S.cards.unshift(c);S.people=S.people.filter(x=>key(x.name)!==key(p.name));save();return c}
+
+/* ---------- 카드 그림 ---------- */
+const W=900,H=1260;
+function seeded(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function scene(g,k){ // 760 x 600 안에 그림
+ const r=seeded(NAMES.indexOf(k)*977+41),w=760,h=600;
+ const fill=(c,f)=>{g.fillStyle=c;g.beginPath();f();g.fill()};
+ const sky=(...c)=>{const a=g.createLinearGradient(0,0,0,h);c.forEach((x,i)=>a.addColorStop(i/(c.length-1),x));g.fillStyle=a;g.fillRect(0,0,w,h)};
+ const disc=(x,y,q,c)=>fill(c,()=>g.arc(x,y,q,0,7));
+ const poly=(c,...p)=>fill(c,()=>{for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1])});
+ const hill=(c,...p)=>fill(c,()=>{g.moveTo(0,h);g.lineTo(0,p[0]);const n=p.length-1;for(let i=0;i<n;i++){const x=i*w/n,X=(i+1)*w/n,m=(x+X)/2;g.bezierCurveTo(m,p[i],m,p[i+1],X,p[i+1])}g.lineTo(w,h)});
+ const leaf=(x,y,l,a,c)=>{g.save();g.translate(x,y);g.rotate(a);fill(c,()=>{g.moveTo(0,0);g.quadraticCurveTo(l/2,-l*.24,l,0);g.quadraticCurveTo(l/2,l*.24,0,0)});g.restore()};
+ const line=(c,lw,f)=>{g.strokeStyle=c;g.lineWidth=lw;g.lineCap='round';g.beginPath();f();g.stroke()};
+ const cloud=(x,y,s,c)=>{fill(c,()=>{g.ellipse(x,y,90*s,16*s,0,0,7)});fill(c,()=>g.ellipse(x+34*s,y-14*s,48*s,18*s,0,0,7))};
+ const tree=(x,y,s,c,d)=>{line(d,9*s,()=>{g.moveTo(x,y);g.lineTo(x,y-90*s)});disc(x,y-120*s,52*s,c);disc(x-34*s,y-92*s,36*s,c);disc(x+36*s,y-94*s,38*s,c)};
+ if(k==='새해'){sky('#f0837a','#f9b98c','#ffe3b0');disc(380,330,150,'#ffd38a');disc(380,330,108,'#fff3cf');cloud(150,170,1,'#ffd9c2');cloud(620,120,.8,'#fbc3ad');
+  hill('#d9808a',380,300,370,330,390,290,360);hill('#a94a68',430,390,440,400,450,380,430);g.fillStyle='#7d2c50';g.fillRect(0,455,w,145);
+  for(let i=0;i<9;i++){const q=130-i*11;fill(i%2?'#f9b98c':'#ffe3b0',()=>g.ellipse(380+(r()-.5)*24,470+i*15,q,3.6,0,0,7))}}
+ if(k==='건강'){sky('#cfe6d6','#f6f3cf');disc(565,190,105,'#fff9dc');hill('#b9d6ae',470,430,480,440,460);hill('#8fbb8c',540,510,530,490,520);
+  line('#6b5a35',9,()=>{g.moveTo(40,520);g.bezierCurveTo(220,470,330,260,650,130)});
+  const P=t=>{const u=1-t,b=(a,c,d,e)=>u*u*u*a+3*u*u*t*c+3*u*t*t*d+t*t*t*e;return[b(40,220,330,650),b(520,470,260,130)]};
+  for(let i=1;i<14;i++){const[x,y]=P(i/14),l=150-i*3;leaf(x,y,l,-1.75+i*.04,i%2?'#3f7a4e':'#5b9660');leaf(x,y,l,.5-i*.03,i%2?'#5b9660':'#2f6340')}
+  leaf(645,132,120,-.5,'#3f7a4e');[3,6,9,11].forEach(i=>{const[x,y]=P(i/14);disc(x+18,y+36,23,'#4b3a63');disc(x+11,y+28,7,'#8b7aa8')})}
+ if(k==='평안'){sky('#7f98d6','#c3cdef','#f4e3ea');disc(520,170,74,'#fffaf0');cloud(190,150,1,'#dfe4f6');hill('#94a5d9',330,270,340,290,330);hill('#5f76b8',390,350,385,360,340,380);
+  const a=g.createLinearGradient(0,380,0,600);a.addColorStop(0,'#b6c4ee');a.addColorStop(1,'#4c62a8');g.fillStyle=a;g.fillRect(0,378,w,222);
+  for(let i=0;i<10;i++)fill('#fffaf0',()=>g.ellipse(520+(r()-.5)*30,392+i*18,58-i*3,3,0,0,7));
+  poly('#fff',250,470,250,310,345,460);poly('#e3e7f7',240,470,240,335,175,460);fill('#2c3b7a',()=>{g.moveTo(150,478);g.lineTo(365,478);g.quadraticCurveTo(330,525,255,525);g.quadraticCurveTo(185,525,150,478)});
+  line('#dfe6fb',4,()=>{g.moveTo(110,540);g.lineTo(400,540);g.moveTo(170,556);g.lineTo(330,556)})}
+ if(k==='가정'){sky('#f4a69b','#fbd0bb','#ffeeda');cloud(170,130,1,'#ffe1d3');cloud(600,180,.8,'#ffe1d3');hill('#e59a92',400,340,390,330,380);hill('#c66f74',500,440,430,440,490);
+  tree(165,480,1.5,'#a3475a','#6d2838');tree(630,482,1.15,'#b85a66','#6d2838');
+  poly('#fff6ea',265,480,265,330,500,330,500,480);poly('#ecd5c7',430,480,430,330,500,330,500,480);poly('#7a2a35',235,340,300,225,470,225,535,340);poly('#5e1c28',455,225,470,225,535,340,455,340);
+  poly('#7a2a35',420,232,420,180,450,180,450,232);[290,370].forEach(x=>{g.fillStyle='#ffc65c';g.fillRect(x,365,46,50);line('#7a2a35',4,()=>{g.moveTo(x+23,365);g.lineTo(x+23,415);g.moveTo(x,390);g.lineTo(x+46,390)})});
+  fill('#a3475a',()=>{g.moveTo(443,480);g.lineTo(443,415);g.arc(465,415,22,Math.PI,0);g.lineTo(487,480)});hill('#8f3b4b',530,482,478,484,525);poly('#f3c3ae',443,482,487,482,560,600,400,600)}
+ if(k==='일터'){sky('#f7c873','#fde6ad','#fff5d8');disc(210,190,86,'#fffbe6');hill('#eec06a',370,330,360,310,350);hill('#d99a3a',430,410,440,400,430);hill('#c27f24',490,480,500,470,500);
+  for(let i=0;i<23;i++){const x=10+i*34+(r()-.5)*16,y=250+r()*130,b=(r()-.5)*50,c=i%3?'#e9ab35':'#a9661a';line(i%3?'#b97a20':'#8a5214',5,()=>{g.moveTo(x-b,610);g.quadraticCurveTo(x-b*.3,y+150,x,y)});
+   for(let j=0;j<6;j++){leaf(x-b*.05*j,y+j*17,34,-1.05,c);leaf(x-b*.05*j,y+j*17,34,-2.1,c)}leaf(x,y+6,36,-1.57,c)}}
+ if(k==='인도'){sky('#4f9fae','#a9d8d8','#fbeecb');cloud(180,120,1,'#d3ecea');hill('#7fbcc0',330,360,320,350,310);hill('#3f8894',420,390,420,360,340);
+  poly('#fff3b8',560,176,0,60,0,190);poly('#fff',532,350,543,190,577,190,588,350);poly('#e4574c',538,270,541,230,579,230,582,270);g.fillStyle='#fff3b8';g.fillRect(543,160,34,32);poly('#e4574c',534,162,560,128,586,162);g.fillStyle='#124a58';g.fillRect(536,190,48,7);
+  hill('#256e78',470,450,430,400,345,350,430);hill('#17535f',540,560,520,470,440,470);
+  fill('#fbeecb',()=>{g.moveTo(120,600);g.bezierCurveTo(260,500,620,520,470,440);g.bezierCurveTo(400,405,520,385,553,348);g.lineTo(568,348);g.bezierCurveTo(550,395,450,405,530,440);g.bezierCurveTo(720,520,420,520,330,600)})}
+ if(k==='용기'){sky('#6d9cc6','#bcd6e8','#f8ece2');cloud(130,230,1,'#e6f0f6');cloud(640,150,.9,'#e6f0f6');poly('#8aa9c3',0,480,150,250,280,400,420,230,600,430,700,300,760,370,760,600,0,600);
+  poly('#4c6b88',60,600,370,150,690,600);poly('#33506b',370,150,690,600,420,600,395,360);poly('#fff',370,150,287,270,325,252,350,292,376,246,410,290,430,250,455,270);poly('#d5e2ee',370,150,376,246,410,290,430,250,455,270);
+  hill('#2b4359',520,500,540,490,530);hill('#1d3042',570,540,565,550,575);
+  g.save();g.translate(560,130);g.scale(1.25,1.25);fill('#25384d',()=>{g.moveTo(0,12);g.bezierCurveTo(-30,-32,-80,-34,-118,-8);g.bezierCurveTo(-80,-10,-50,8,-22,28);g.lineTo(-10,52);g.lineTo(10,50);g.lineTo(20,26);g.bezierCurveTo(48,2,82,-18,116,-20);g.bezierCurveTo(80,-42,30,-34,8,6);g.lineTo(2,-6)});g.restore()}
+ if(k==='기도'){sky('#2b2360','#5d4a9c','#c79bc4');for(let i=0;i<70;i++)disc(r()*w,r()*330,1+r()*2.6,'#fff');[[380,95,1.2],[150,150,.6],[620,190,.7]].forEach(([x,y,s])=>fill('#fff4c9',()=>{for(let i=0;i<8;i++){const q=(i%2?6:30)*s,a=i*Math.PI/4;g.lineTo(x+Math.sin(a)*q,y-Math.cos(a)*q)}}));
+  hill('#6f5aa6',420,380,430,390,410);hill('#46367f',490,460,440,460,500);poly('#efe6f7',290,500,290,395,470,395,470,500);poly('#251c52',270,402,380,325,490,402);poly('#fff',350,500,350,300,410,300,410,500);poly('#251c52',340,304,380,232,420,304);
+  line('#fff4c9',6,()=>{g.moveTo(380,232);g.lineTo(380,186);g.moveTo(364,202);g.lineTo(396,202)});[[380,345],[314,445],[446,445]].forEach(([x,y])=>fill('#ffd36b',()=>{g.moveTo(x-11,y+28);g.lineTo(x-11,y);g.arc(x,y,11,Math.PI,0);g.lineTo(x+11,y+28)}));
+  fill('#6d4a9a',()=>{g.moveTo(364,500);g.lineTo(364,455);g.arc(380,455,16,Math.PI,0);g.lineTo(396,500)});hill('#2d225f',540,500,496,502,550);[90,170,600,690].forEach((x,i)=>{poly('#1f1748',x-34,540,x,400+i%2*36,x+34,540)});hill('#1f1748',560,535,540,530,560)}
+ if(k==='감사'){sky('#f9b9c6','#fde0dc','#fff6e6');disc(580,150,72,'#fffaf0');cloud(200,140,1,'#fff0ee');hill('#c9d9a6',400,360,410,370,390);hill('#94b878',470,450,480,440,460);
+  const fl=(x,y,s,c,d)=>{line('#4f7d4a',6*s,()=>{g.moveTo(x,y);g.quadraticCurveTo(x+8*s,y+90*s,x-4*s,y+230*s)});leaf(x,y+150*s,90*s,-1,'#5d8f55');leaf(x,y+160*s,90*s,-2.2,'#4f7d4a');
+   fill(d,()=>{g.moveTo(x-36*s,y-52*s);g.quadraticCurveTo(x,y-10*s,x+36*s,y-52*s);g.quadraticCurveTo(x+44*s,y+14*s,x,y+16*s);g.quadraticCurveTo(x-44*s,y+14*s,x-36*s,y-52*s)});fill(c,()=>{g.moveTo(x,y-66*s);g.quadraticCurveTo(x+34*s,y-16*s,x,y+16*s);g.quadraticCurveTo(x-34*s,y-16*s,x,y-66*s)})};
+  const C=[['#e8506f','#c42f56'],['#ff8f86','#e4695f'],['#fff','#f3c9d4'],['#ffc65c','#eda52f']];for(let i=0;i<9;i++)fl(40+i*86,410+r()*36,.6,...C[i%4]);for(let i=0;i<7;i++)fl(62+i*108,440+r()*50,1.05,...C[(i*3+1)%4])}
+}
+function wrap(g,t,max){const o=[];let l='';for(const w of t.split(/\s+/)){const n=l?l+' '+w:w;if(l&&g.measureText(n).width>max){o.push(l);l=w}else l=n}if(l)o.push(l);return o}
+async function paint(c,scale=1){
+ const F='"Gowun Batang",Batang,serif',t=T[c.theme]||T.새해,all=c.text+c.name+c.ref+c.church+c.phrase+'님께에게';
+ try{await Promise.race([Promise.all([document.fonts.load('700 40px "Gowun Batang"',all),document.fonts.load('400 40px "Gowun Batang"',all)]),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+ const v=document.createElement('canvas');v.width=W*scale;v.height=H*scale;const g=v.getContext('2d');g.scale(scale,scale);
+ g.fillStyle=t.bg;g.fillRect(0,0,W,H);
+ const arch=(x,y,w,h)=>{const q=w/2;g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+q*.62);g.bezierCurveTo(x,y+q*.2,x+q*.5,y,x+q,y);g.bezierCurveTo(x+w-q*.5,y,x+w,y+q*.2,x+w,y+q*.62);g.lineTo(x+w,y+h);g.closePath()};
+ g.save();arch(70,64,760,560);g.clip();g.translate(70,44);scene(g,c.theme);g.restore();
+ g.strokeStyle=t.ink;g.lineWidth=3;arch(56,50,788,588);g.stroke();
+ g.fillStyle=t.ink;g.textAlign='center';g.textBaseline='middle';
+ let s=46;const nm=callName(c.name);do{g.font='700 '+s+'px '+F}while(g.measureText(nm).width>740&&--s>20);g.fillText(nm,W/2,696);
+ let L,lh;for(s=44;s>=22;s--){g.font='400 '+s+'px '+F;L=wrap(g,c.text,744);lh=s*1.52;if(L.length*lh<=350)break}
+ let lo=300,hi=744;while(hi-lo>6){const m=(lo+hi)/2;wrap(g,c.text,m).length<=L.length&&c.text.split(/\s+/).every(w=>g.measureText(w).width<=m)?hi=m:lo=m}L=wrap(g,c.text,hi);
+ const y0=926-(L.length-1)*lh/2;L.forEach((l,i)=>g.fillText(l,W/2,y0+i*lh));
+ g.font='700 32px '+F;g.fillText(c.ref,W/2,1140);
+ const foot=[c.church,c.phrase].filter(Boolean).join('  ·  ');s=25;do{g.font='400 '+s+'px '+F}while(g.measureText(foot).width>760&&--s>14);g.fillText(foot,W/2,1208);
+ g.lineWidth=1.5;g.beginPath();g.moveTo(400,1174);g.lineTo(500,1174);g.stroke();
+ return v}
+const blob=(v,type='image/png')=>new Promise(r=>v.toBlob(r,type,.92));
+const cache=new Map();
+async function thumb(c){if(!cache.has(c.id)){const u=paint(c,.62).then(v=>blob(v,'image/jpeg')).then(b=>URL.createObjectURL(b));cache.set(c.id,u)}return cache.get(c.id)}
+const drop=id=>{const u=cache.get(id);if(u)u.then(URL.revokeObjectURL);cache.delete(id)};
+const alt=c=>esc(callName(c.name)+'. '+c.text+' '+c.ref);
+
+async function give(data,filename){
+ if(framed){const d=await(self.claude?.use?Promise.race([self.claude.use('downloads'),new Promise(r=>setTimeout(r,8000,null))]):null);if(!d){toast('이 화면에서는 저장할 수 없습니다.');return}try{await d.save({filename,data})}catch(e){toast('저장하지 않았습니다.')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+const saveCard=async c=>give(await blob(await paint(c)),'말씀카드_'+c.name.replace(/[\\/:*?"<>|]/g,'')+'.png');
+
+/* ---------- 화면 ---------- */
+const back=(()=>{const c=['#f3b7a6','#e4587a','#7d1f49','#f6dfd2','#8aa5d6','#ffd38a','#c2264f'],r=seeded(77);let o='';
+ for(let y=0;y<7;y++)for(let x=0;x<5;x++){const a=c[Math.floor(r()*7)],b=c[Math.floor(r()*7)],X=x*20,Y=y*20;o+=`<path fill="${a}" d="M${X} ${Y}h20v20h-20z"/>`+(r()>.45?`<path fill="${b}" d="M${X} ${Y}${r()>.5?'h20v20z':'v20h20z'}"/>`:'')}
+ return`<svg viewBox="0 0 100 140" aria-hidden="true">${o}<path d="M20 0v140M40 0v140M60 0v140M80 0v140M0 20h100M0 40h100M0 60h100M0 80h100M0 100h100M0 120h100" stroke="#fff" stroke-opacity=".55" stroke-width=".8" stroke-dasharray="2.5 1.8"/><circle cx="50" cy="70" r="21" fill="#5b1436"/><path d="M50 57v26M42 65h16" stroke="#ffd9cf" stroke-width="3.4" stroke-linecap="round"/></svg>`})();
+$('fan').innerHTML=[-3,-2,-1,0,1,2,3].map((d,i)=>`<button type="button" style="--d:${d}" aria-label="${i+1}번째 카드">${back}</button>`).join('');
+$('themes').innerHTML=NAMES.map(n=>`<option value="${n}">`).join('');
+const opts=s=>['',...NAMES].map(n=>`<option value="${n}"${n===s?' selected':''}>${n||'모든 말씀'}</option>`).join('');
+
+function showFan(){$('open').hidden=true;$('fan').hidden=false;$('say').hidden=false;
+ $('say').textContent=S.cur?`${callName(S.cur.name)} 드릴 ${S.cur.theme?S.cur.theme+' ':''}말씀, 한 장을 고르세요`.replace('에게 드릴','에게 줄'):'이름을 먼저 적어 주세요'}
+async function showCard(c,was){
+ const src=await thumb(c),n=S.people[0];$('fan').hidden=true;$('say').hidden=true;
+ $('open').innerHTML=`<img src="${src}" alt="${alt(c)}"><div><h2>${was?'이미 확정된 카드입니다':'말씀이 확정되었습니다'}</h2><p class="sub">${esc(c.name)} · ${esc(c.theme)} · ${esc(c.ref)}</p><div class="row"><button class="go" id="osave">그림으로 저장</button><button id="onext">${n?'다음: '+esc(n.name):'다른 이름 뽑기'}</button></div></div>`;
+ $('open').hidden=false;$('osave').onclick=()=>saveCard(c);
+ $('onext').onclick=()=>{S.cur=S.people[0]||null;save();showFan();if(!S.cur)$('name').focus()}}
+function begin(p){const old=cardOf(p.name);if(old){showCard(old,true);return}S.cur=p;save();showFan()}
+
+function list(){
+ $('left').textContent=`기다리는 분 ${S.people.length}명`;$('all').disabled=!S.people.length;
+ $('wait').innerHTML=S.people.map(p=>`<li data-id="${esc(p.id)}"><div><b>${esc(p.name)}</b>${p.need?`<small>${esc(p.need)}</small>`:''}</div><select aria-label="${esc(p.name)} 주제">${opts(p.theme)}</select><button data-a="draw">뽑기</button><button data-a="del" aria-label="${esc(p.name)} 명단에서 빼기">빼기</button></li>`).join('')||'<li class="empty" style="display:block">명단을 넣으면 여기에 차례대로 나타납니다.</li>'}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=S.cards.find(c=>c.id===e.target.dataset.id);if(c)thumb(c).then(u=>e.target.src=u)}),{rootMargin:'400px'});
+const shown=()=>S.cards.filter(c=>key(c.name).includes(key($('find').value)));
+function gallery(){io.disconnect();
+ const l=shown();$('done').textContent=`확정된 말씀카드 ${S.cards.length}장`;$('print').disabled=!l.length;
+ $('cards').innerHTML=l.map(c=>`<figure><img data-id="${esc(c.id)}" alt="${alt(c)}"><figcaption data-id="${esc(c.id)}"><button data-a="save" aria-label="그림으로 저장">저장</button><button data-a="redo">다시 뽑기</button><button data-a="del">삭제</button></figcaption></figure>`).join('')||`<p class="empty" style="grid-column:1/-1">${S.cards.length?'찾는 이름의 카드가 없습니다.':'카드를 뽑으면 여기에 모입니다.'}</p>`;
+ $('cards').querySelectorAll('img').forEach(i=>io.observe(i))}
+const draw=()=>{list();gallery()};
+
+$('one').onsubmit=e=>{e.preventDefault();const name=norm($('name').value),need=$('need').value.trim();if(!name){toast('이름을 적어 주세요.');$('name').focus();return}
+ const p=S.people.find(x=>key(x.name)===key(name)),theme=themeOf(need);if(need&&!theme)toast('맞는 주제를 찾지 못해 모든 말씀에서 뽑습니다.');
+ begin(need||!p?{id:p?.id||uid(),name,need,theme}:p);$('name').value=$('need').value='';document.activeElement.blur()};
+let busy=false;
+$('fan').onclick=async e=>{if(!e.target.closest('button')||busy)return;if(!S.cur){toast('이름을 먼저 적어 주세요.');$('name').focus();return}
+ busy=true;try{const c=confirmCard(S.cur);S.cur=null;save();await showCard(c);draw()}finally{busy=false}};
+$('names').value=S.draft;$('names').oninput=e=>{S.draft=e.target.value;save()};
+$('add').onclick=()=>{let n=0,skip=[];for(const l of $('names').value.split('\n')){const p=l.split(/[,，\t|]/).map(s=>s.trim()).filter(Boolean);if(p.length&&/^\d+$/.test(p[0]))p.shift();if(!p.length)continue;
+  const name=norm(p[0].replace(/^\d+[.)]\s*/,'')).slice(0,24),need=p.slice(1).join(', ').slice(0,60);if(!name)continue;
+  if(cardOf(name)||S.people.some(x=>key(x.name)===key(name))){skip.push(name);continue}S.people.push({id:uid(),name,need,theme:themeOf(need)});n++}
+ if(!n&&!skip.length){toast('명단을 적어 주세요.');return}$('names').value=S.draft='';if(!S.cur&&n&&$('open').hidden)S.cur=S.people[0];save();list();if($('open').hidden)showFan();
+ toast(`${n}명을 추가했습니다.`+(skip.length?` 이미 있는 이름 ${skip.length}명은 뺐습니다: ${skip.slice(0,3).join(', ')}${skip.length>3?' 등':''}. 동명이인은 “김영희B”처럼 구별해 주세요.`:''))};
+$('wait').onchange=e=>{const p=S.people.find(p=>p.id===e.target.closest('li').dataset.id);p.theme=e.target.value;if(S.cur?.id===p.id){S.cur=p;showFan()}save()};
+$('wait').onclick=e=>{const a=e.target.dataset.a,li=e.target.closest('li');if(!a)return;const p=S.people.find(p=>p.id===li.dataset.id);
+ if(a==='draw'){begin(p);$('one').scrollIntoView({behavior:'smooth'})}else{S.people=S.people.filter(x=>x!==p);if(S.cur?.id===p.id){S.cur=null;showFan()}save();list()}};
+$('all').onclick=e=>arm(e.target,`${S.people.length}명 확정하려면 한 번 더 누르세요`,()=>{const l=[...S.people];l.forEach(confirmCard);S.cur=null;save();showFan();draw();toast(`${l.length}명의 말씀이 확정되었습니다.`);$('done').scrollIntoView({behavior:'smooth'})});
+$('cards').onclick=e=>{const a=e.target.dataset.a;if(e.target.dataset.id&&e.target.tagName==='IMG'){showCard(S.cards.find(c=>c.id===e.target.dataset.id),true);$('open').scrollIntoView({behavior:'smooth',block:'center'});return}if(!a)return;const c=S.cards.find(c=>c.id===e.target.parentNode.dataset.id);
+ if(a==='save')saveCard(c);
+ else arm(e.target,'한 번 더 누르기',()=>{S.cards=S.cards.filter(x=>x!==c);drop(c.id);if(a==='redo'){$('open').hidden=true;const p={id:uid(),name:c.name,need:c.need,theme:c.want};S.people.unshift(p);list();begin(p);$('one').scrollIntoView({behavior:'smooth'})}else if(!$('open').hidden)showFan();save();gallery()})};
+$('find').oninput=gallery;
+document.querySelectorAll('.pr').forEach(x=>x.hidden=framed);
+$('print').onclick=async()=>{const l=shown(),n=+$('size').value,b=$('print');b.disabled=true;const urls=[];try{for(const c of l){b.textContent=`준비 중 ${urls.length+1}/${l.length}`;urls.push(URL.createObjectURL(await blob(await paint(c),'image/jpeg')))}
+ let h='';for(let i=0;i<l.length;i+=n)h+=`<div class="n${n}">${urls.slice(i,i+n).map(u=>`<img src="${u}" alt="">`).join('')}</div>`;$('sheet').innerHTML=h;await Promise.all([...$('sheet').querySelectorAll('img')].map(i=>i.decode()));window.print()}
+ finally{b.textContent='카드 인쇄';b.disabled=false;setTimeout(()=>urls.forEach(URL.revokeObjectURL),120000)}};
+for(const k of['church','phrase']){$(k).value=S[k];$(k).oninput=e=>{S[k]=e.target.value.trim();S.cards.forEach(c=>{c[k]=S[k]});save()};$(k).onchange=()=>{[...cache.keys()].forEach(drop);gallery()}}
+$('verses').value=S.verses||BASE;
+$('vsave').onclick=()=>{const{ok,bad}=parseV($('verses').value);if(bad.length||!ok.length){toast(`${bad.slice(0,5).join(', ')||1}번째 줄을 확인해 주세요. 주제는 ${NAMES.join(', ')} 가운데 하나입니다.`);return}V=ok;S.verses=$('verses').value;save();toast(`말씀 ${ok.length}개를 저장했습니다.`)};
+$('vreset').onclick=e=>arm(e.target,'한 번 더 누르면 되돌립니다',()=>{S.verses='';$('verses').value=BASE;V=parseV(BASE).ok;save();toast('처음 목록으로 되돌렸습니다.')});
+$('out').onclick=()=>give(new Blob([JSON.stringify({app:KEY,people:S.people,cards:S.cards,church:S.church,phrase:S.phrase,verses:S.verses})],{type:'application/json'}),'말씀카드_보관.json');
+$('inb').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{const d=JSON.parse(await e.target.files[0].text());if(d.app!==KEY||!Array.isArray(d.cards)||!Array.isArray(d.people))throw 0;let n=0;
+ const str=(o,k)=>Object.fromEntries(k.map(x=>[x,String(o[x]??'')]));
+ for(const c of d.cards)if(c.name&&c.text&&T[c.theme]&&!cardOf(c.name)){S.cards.push({...str(c,['name','need','want','theme','ref','text','church','phrase']),id:uid(),at:+c.at||0});n++}
+ S.people=S.people.filter(p=>!cardOf(p.name));for(const p of d.people)if(p.name&&!cardOf(p.name)&&!S.people.some(x=>key(x.name)===key(p.name)))S.people.push({id:uid(),name:String(p.name),need:String(p.need||''),theme:T[p.theme]?p.theme:''});
+ if(!S.church&&d.church)$('church').value=S.church=String(d.church);if(!S.verses&&d.verses&&parseV(String(d.verses)).ok.length){S.verses=$('verses').value=String(d.verses);V=parseV(S.verses).ok}
+ save();draw();toast(`카드 ${n}장을 불러왔습니다.`)}catch(x){toast('말씀카드 보관 파일이 아닙니다.')}e.target.value=''};
+$('wipe').onclick=e=>arm(e.target,'한 번 더 누르면 모두 지웁니다',()=>{[...cache.keys()].forEach(drop);S.people=[];S.cards=[];S.cur=null;save();showFan();draw();toast('모두 지웠습니다.')});
+// 명단을 미리 넣어 둔 판이면 첫 실행 때 불러옴
+if($('seed')&&!S.people.length&&!S.cards.length&&!S.seeded){S.people=$('seed').textContent.trim().split('\n').map(n=>({id:uid(),name:norm(n),need:'',theme:''}));S.cur=S.people[0];S.seeded=true;save()}
+if(S.cur&&cardOf(S.cur.name))S.cur=null;
+showFan();draw();
+}
+</script>
+</body>
+</html>
