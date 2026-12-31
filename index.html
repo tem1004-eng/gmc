@@ -4371,6 +4371,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       <div class="msg"></div>
     </form>
     <p class="muted" style="font-size:.85rem;margin:12px 0 0">관리자는 '관리자' 탭에서 이름과 비밀번호로 로그인합니다. 관리자 계정은 전체관리자가 만들어 드립니다.<br>처음 들어오시는 회원님은 이름과 숫자 4자리를 적으시면 그 번호로 등록됩니다.</p>
+    <button class="btn" type="button" id="login-chat" style="margin:12px 0 0;width:100%" hidden>💬 로그인이 안 되면 관리자에게 문자 보내기</button>
     <button class="back" type="button" data-close-modal style="margin:12px 0 0">닫기</button>
   </div>
 </div>
@@ -4709,6 +4710,174 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   api({ action: 'visit' }).catch(() => {});
 </script>
 <!-- 처음 오신 분 로그인 안내 (로그인하지 않은 방문자에게만, 새로고침하면 다시 나타남) -->
+<button type="button" id="chat-fab" hidden>💬 <span id="chat-fab-t">관리자에게 문자</span><b id="chat-badge" hidden></b></button>
+<div id="chat-panel" role="dialog" aria-label="관리자에게 문자" hidden>
+  <div class="ch-top"><button type="button" id="ch-back" hidden>← 목록</button><strong id="ch-title"></strong><button type="button" id="ch-del" hidden>삭제</button><button type="button" id="ch-x" aria-label="닫기">×</button></div>
+  <div id="ch-info"></div>
+  <div id="ch-body" aria-live="polite"></div>
+  <form id="ch-form">
+    <div id="ch-who"><input id="ch-name" maxlength="20" placeholder="이름 (꼭 적어 주세요)" aria-label="이름"><input id="ch-contact" maxlength="40" placeholder="연락처 (선택)" aria-label="연락처"></div>
+    <div class="ch-row"><textarea id="ch-text" rows="2" maxlength="1000" placeholder="보낼 내용을 적어 주세요" aria-label="보낼 내용"></textarea><button type="submit" id="ch-send">보내기</button></div>
+    <div id="ch-msg" role="status"></div>
+  </form>
+</div>
+<style>
+  #chat-fab{position:fixed;left:16px;bottom:18px;z-index:190;border:0;border-radius:999px;padding:13px 18px;background:#1e3a5f;color:#fff;font:700 .95rem/1 inherit;font-family:inherit;box-shadow:0 12px 24px -8px rgba(15,23,42,.6);cursor:pointer}
+  #chat-fab[hidden],#chat-panel[hidden],#chat-panel [hidden]{display:none!important}
+  #chat-badge{display:inline-block;min-width:20px;margin-left:6px;padding:4px 5px;border-radius:999px;background:#dc2626;color:#fff;font-size:.8rem;text-align:center}
+  #chat-badge[hidden]{display:none}
+  #chat-panel{position:fixed;left:16px;bottom:16px;z-index:1000;width:min(390px,calc(100vw - 32px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:#fff;color:#1c2433;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px -15px rgba(15,23,42,.6);border:1px solid #c7d2fe}
+  @media (max-width:600px){#chat-panel{left:0;right:0;bottom:0;width:100%;height:100dvh;border-radius:0;border:0}}
+  #chat-panel button{font-family:inherit;cursor:pointer}
+  .ch-top{display:flex;align-items:center;gap:8px;padding:12px 14px;background:#1e3a5f;color:#fff}
+  .ch-top strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ch-top button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 11px;font-size:.9rem;font-weight:700}
+  #ch-x{font-size:1.2rem!important;line-height:1}
+  #ch-info{padding:9px 14px;background:#eef2ff;color:#2d3748;font-size:.86rem;line-height:1.5}
+  #ch-info button{border:0;background:none;color:#4338ca;font-weight:700;text-decoration:underline;padding:0;font-size:inherit}
+  #ch-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;background:#f6f8fb}
+  .ch-m{max-width:82%;width:fit-content;margin:0 0 10px;padding:9px 13px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:.97rem}
+  .ch-m.me{margin-left:auto;background:#4f46e5;border-color:#4f46e5;color:#fff}
+  .ch-m small{display:block;margin-top:3px;font-size:.74rem;opacity:.75}
+  .ch-r{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;margin-bottom:8px;color:#1c2433;font-size:.95rem;line-height:1.5}
+  .ch-r.new{border:2px solid #dc2626}
+  .ch-r span{display:block;color:#4a5568;font-size:.88rem;overflow-wrap:anywhere}
+  .ch-r b.n{float:right;background:#dc2626;color:#fff;border-radius:999px;padding:1px 8px;font-size:.8rem}
+  #ch-form{margin:0;padding:10px 12px;border-top:1px solid #e2e8f0;background:#fff}
+  #ch-who{display:flex;gap:8px;margin-bottom:8px}
+  #ch-form input,#ch-form textarea{width:100%;min-width:0;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;font:inherit;font-size:16px;background:#fff;color:#1c2433}
+  #ch-form textarea{flex:1;resize:none}
+  .ch-row{display:flex;gap:8px}
+  #ch-send{border:0;border-radius:12px;background:#4f46e5;color:#fff;font-weight:700;padding:0 16px;white-space:nowrap}
+  #ch-send:disabled{opacity:.5}
+  #ch-msg{font-size:.86rem;color:#c0392b}
+  #ch-msg:not(:empty){margin-top:6px}
+</style>
+<script>
+// ===== 관리자에게 문자 (1:1 채팅) =====
+(function(){
+  function $(id){ return document.getElementById(id); }
+  var KEY = 'gmc_chat_key', open = false, room = null, known = false, timer = 0, lastSig = '', active = Date.now(), ready = false, gen = 0;
+  function key(){ try { return localStorage.getItem(KEY + (session ? ':' + session.name : '')) || ''; } catch (e) { return ''; } }
+  function saveKey(k){ try { localStorage.setItem(KEY + (session ? ':' + session.name : ''), k); } catch (e) {} }
+  function badge(n){ $('chat-badge').hidden = !n; $('chat-badge').textContent = n > 99 ? '99+' : n; }
+  function when(ms){ return new Date(ms).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+  function labels(){ $('chat-fab-t').textContent = isAdmin() ? '문자함' : '관리자에게 문자'; }
+  function drawMsgs(msgs, mine){
+    var sig = msgs.length + ':' + (msgs.length ? msgs[msgs.length - 1].id : '');
+    if (sig === lastSig) return;
+    if (lastSig) active = Date.now();
+    lastSig = sig;
+    var box = $('ch-body'), stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !box.querySelector('.ch-m');
+    box.textContent = '';
+    msgs.forEach(function(m){
+      var e = mk('div', 'ch-m' + (m.from === mine ? ' me' : ''), m.text);
+      e.appendChild(mk('small', '', (m.from === mine ? '' : (m.from === 'admin' ? '관리자 · ' : '')) + when(m.at)));
+      box.appendChild(e);
+    });
+    if (!msgs.length) box.appendChild(mk('p', 'muted', '관리자에게 하실 말씀을 아래에 적어 보내 주세요.'));
+    if (stick) box.scrollTop = box.scrollHeight;
+  }
+  function info(text, btnText, fn){
+    var i = $('ch-info'); i.textContent = text; i.hidden = !text;
+    if (btnText) { var b = mk('button', '', btnText); b.type = 'button'; b.addEventListener('click', fn); i.appendChild(document.createTextNode(' ')); i.appendChild(b); }
+  }
+  function userInfo(){
+    if (session) info(session.name + ' 님으로 보냅니다. 답장은 이 화면에 나타납니다.');
+    else info('답장은 이 휴대폰(컴퓨터)의 이 화면에서만 볼 수 있습니다. 이름과 연락처는 관리자만 봅니다.', '회원·관리자 로그인', function(){ close(); showModal(loginModal); });
+    $('ch-who').hidden = !!session || known;
+  }
+  function drawRooms(out){
+    badge(out.unread);
+    if (room) return;
+    var box = $('ch-body'), top = box.scrollTop; box.textContent = '';
+    if (!out.rooms.length) box.appendChild(mk('p', 'muted', '아직 받은 문자가 없습니다.'));
+    out.rooms.forEach(function(r){
+      var b = mk('button', 'ch-r' + (r.unread ? ' new' : '')); b.type = 'button';
+      if (r.unread) b.appendChild(mk('b', 'n', String(r.unread)));
+      b.appendChild(mk('strong', '', r.name)); b.appendChild(document.createTextNode(' · ' + r.kind));
+      b.appendChild(mk('span', '', r.last)); b.appendChild(mk('span', '', when(r.lastAt)));
+      b.addEventListener('click', function(){ room = r; lastSig = ''; view(); load(); });
+      box.appendChild(b);
+    });
+    box.scrollTop = top;
+  }
+  function view(){
+    var adm = isAdmin(), list = adm && !room;
+    $('ch-back').hidden = $('ch-del').hidden = !(adm && room);
+    $('ch-form').hidden = list; $('ch-msg').textContent = '';
+    $('ch-title').textContent = adm ? (room ? room.name : '문자함') : '관리자에게 문자';
+    $('ch-body').textContent = ''; $('ch-body').appendChild(mk('p', 'muted', '불러오는 중입니다...'));
+    if (!adm) userInfo();
+    else if (!room) info('회원과 비회원이 보낸 문자입니다.');
+    else { info(room.kind === '회원' ? '로그인해서 보낸 회원입니다.' : '비회원입니다. 이름이 본인인지 확인되지 않았으니, 로그인 번호나 다른 분의 연락처는 전화로 확인한 뒤 알려 주세요.' + (room.contact ? ' 연락처: ' + room.contact : '')); $('ch-who').hidden = true; }
+  }
+  async function load(){
+    var g = gen, r = room;
+    try {
+      if (isAdmin()) {
+        if (open && r) { var m = await api({ action: 'chat_read', room: r.room }); if (g !== gen || room !== r) return; if (!m.ok) throw new Error(m.error); drawMsgs(m.msgs, 'admin'); }
+        else { var o = await api({ action: 'chat_rooms' }); if (g !== gen) return; if (!o.ok) throw new Error(o.error); if (open) drawRooms(o); else badge(o.unread); }
+      } else {
+        var u = await api({ action: 'chat_get', key: key(), peek: !open }); if (g !== gen) return; if (!u.ok) throw new Error(u.error);
+        known = !!u.room; badge(open ? 0 : u.unread);
+        if (open) { userInfo(); drawMsgs(u.msgs, 'user'); }
+      }
+      ready = true;
+    } catch (err) {
+      if (err.message === 'unknown board') { ready = false; return; }   // 서버가 아직 새 버전이 아니면 버튼을 숨겨 둡니다
+      if (open && g === gen && !$('ch-body').querySelector('.ch-m,.ch-r')) { $('ch-body').textContent = ''; $('ch-body').appendChild(mk('p', 'muted', '불러오지 못했습니다. 잠시 후 다시 시도합니다.')); }
+    }
+    $('chat-fab').hidden = open || !ready; $('login-chat').hidden = !ready;
+  }
+  // 열려 있을 때는 자주, 닫혀 있을 때는 1분마다 새 문자를 확인합니다 (화면을 보고 있을 때만)
+  function plan(){
+    clearTimeout(timer);
+    var wait = open ? (Date.now() - active < 300000 ? 7000 : 20000) : 60000;
+    timer = setTimeout(async function(){
+      if (!document.hidden && ready && (open || known || isAdmin())) await load();
+      plan();
+    }, wait);
+  }
+  function show(){
+    hideModal(loginModal); open = true; room = null; lastSig = ''; active = Date.now(); gen++;
+    $('chat-panel').hidden = false; $('chat-fab').hidden = true; view(); load(); plan();
+  }
+  function close(){ open = false; room = null; gen++; $('chat-panel').hidden = true; $('chat-fab').hidden = !ready; if (location.hash === '#chat') history.replaceState(null, '', '#top'); load(); plan(); }
+  $('chat-fab').addEventListener('click', show);
+  $('login-chat').addEventListener('click', function(){ var n = $('lm-name').value.trim(); show(); if (!session && n) $('ch-name').value = n; });
+  $('ch-x').addEventListener('click', close);
+  $('ch-back').addEventListener('click', function(){ room = null; lastSig = ''; gen++; view(); load(); });
+  $('ch-del').addEventListener('click', async function(){
+    if (!room || !confirm(room.name + ' 님과 나눈 문자를 모두 지울까요?')) return;
+    try { var o = await api({ action: 'chat_delete', room: room.room }); if (!o.ok) throw new Error(o.error); room = null; lastSig = ''; gen++; view(); load(); }
+    catch (err) { $('ch-msg').textContent = err.message || '지우지 못했습니다'; }
+  });
+  $('ch-form').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var t = $('ch-text').value.trim(), adm = isAdmin(), r = room;
+    if (!t) return;
+    if (!adm && !$('ch-who').hidden && $('ch-name').value.trim().length < 2) { $('ch-msg').textContent = '이름을 2글자 이상 적어 주세요.'; $('ch-name').focus(); return; }
+    $('ch-send').disabled = true; $('ch-msg').textContent = '';
+    try {
+      var o = await api(adm ? { action: 'chat_reply', room: r.room, text: t } : { action: 'chat_send', key: key(), name: $('ch-name').value.trim(), contact: $('ch-contact').value.trim(), text: t });
+      if (!o.ok) throw new Error(o.error);
+      if (o.key) saveKey(o.key);
+      $('ch-text').value = ''; active = Date.now(); gen++;
+      if (!adm) { known = true; userInfo(); }
+      if (room === r) { drawMsgs(o.msgs, adm ? 'admin' : 'user'); $('ch-body').scrollTop = $('ch-body').scrollHeight; }
+      plan();
+    } catch (err) { $('ch-msg').textContent = err.message || '보내지 못했습니다'; }
+    $('ch-send').disabled = false;
+  });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && ready && (open || known || isAdmin())) load(); });
+  // 로그인·로그아웃하면 그 사람의 문자로 바꿉니다
+  var before = refreshAuth;
+  refreshAuth = function(){ before.apply(this, arguments); known = false; room = null; lastSig = ''; gen++; badge(0); labels(); if (open) view(); load(); };
+  labels(); load().then(function(){ if (location.hash === '#chat' && ready) show(); }); plan();
+  window.addEventListener('hashchange', function(){ if (location.hash === '#chat' && ready && !open) show(); });
+})();
+</script>
 <div id="welcome-pop" class="welcome-pop" hidden role="dialog" aria-label="로그인 안내">
   <button type="button" class="wp-x" aria-label="닫기">×</button>
   <p class="wp-t">처음 오신 분들은 로그인하세요</p>
@@ -4716,7 +4885,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   <button type="button" class="wp-go">로그인하기</button>
 </div>
 <style>
-  .welcome-pop{position:fixed;right:16px;bottom:16px;z-index:900;width:min(260px,calc(100vw - 24px));background:#fff;color:#1c2433;border:1px solid #c7d2fe;border-left:4px solid #4f46e5;border-radius:14px;padding:14px 16px 14px 16px;box-shadow:0 14px 30px -12px rgba(30,27,75,.35);animation:wpIn .4s ease both}
+  .welcome-pop{position:fixed;right:16px;bottom:16px;z-index:191;width:min(260px,calc(100vw - 24px));background:#fff;color:#1c2433;border:1px solid #c7d2fe;border-left:4px solid #4f46e5;border-radius:14px;padding:14px 16px 14px 16px;box-shadow:0 14px 30px -12px rgba(30,27,75,.35);animation:wpIn .4s ease both}
   .welcome-pop[hidden]{display:none}
   .welcome-pop::after{content:'';position:absolute;right:-7px;top:20px;width:12px;height:12px;background:#fff;border-top:1px solid #c7d2fe;border-right:1px solid #c7d2fe;transform:rotate(45deg)}
   .welcome-pop.below::after{right:auto;left:auto;right:22px;top:-7px;transform:rotate(-135deg)}
