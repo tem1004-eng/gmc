@@ -357,6 +357,10 @@
   .nb-photo img{width:100%;height:68px;object-fit:cover;border-radius:8px;border:1px solid #facc15;display:block}
   .hv .nb-photo img{position:static!important;inset:auto!important;width:100%!important;height:40px!important;transform:none!important;opacity:1!important;transition:none!important}
   .hv .nb-photo a{position:relative;display:block}
+  @media (max-width:700px){.hv-art.notice-art{padding:50px 10px 10px}.hv .notice-box{border-radius:16px}}
+  .hv .notice-box .nb-photo{flex-basis:36%;max-width:none;max-height:none;overflow:hidden}
+  .hv .notice-box .nb-photo a:not(:first-child){display:none}
+  .hv .notice-box .nb-photo img{height:auto!important;aspect-ratio:4/3}
   @media (max-width:700px){ .hvc-nav{display:none!important} #notice-list .notice-card{flex-basis:82%} #notice-slide-bar{display:none!important} .notice-arrow{display:none!important} .notice-all #notice-list .notice-card{flex-basis:100%} }
   body.pane-view .notice-board{display:none!important}
   body.music-view .notice-board{display:none!important}
@@ -3826,7 +3830,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       art.className = 'hv-art notice-art';
       art.style.flexDirection = 'column';
       art.style.gap = '8px';
-      const isPhone = window.matchMedia('(max-width:700px)').matches;
       const boxFor = function(n){
         const box = document.createElement('div');
         box.className = 'notice-box';
@@ -3835,13 +3838,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         box.style.minHeight = '0';
         const h4 = document.createElement('h4'); h4.textContent = '공지 · ' + n.title;
         h4.style.margin = '0 0 4px';
-        h4.style.fontSize = '1.05em';
+        h4.style.lineHeight = '1.3';
+        h4.style.fontSize = window.innerWidth <= 700 ? '1.1em' : '1.25em';
         const hp = window.noticePhotos ? window.noticePhotos(n, 'nb-photo') : null;
         const p = document.createElement('p'); p.textContent = n.body || '';
         p.style.margin = '0';
-        p.style.fontSize = isPhone ? '1em' : '.92em';
+        p.style.fontSize = '1em';
         p.style.lineHeight = '1.45';
-        if (isPhone) { h4.style.fontSize = '1.1em'; h4.style.marginBottom = '6px'; }
         p.style.overflow = 'hidden';
         if (hp) {
           const row = document.createElement('div'); row.className = 'nb-row';
@@ -3854,32 +3857,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         }
         return box;
       };
-      if (isPhone) {
-        // 스마트폰: 공지를 한 장씩 3초마다 넘겨 크게 보여 줍니다
-        const all = (window.NOTICE_SORTED && window.NOTICE_SORTED.length) ? window.NOTICE_SORTED : list;
-        let k = 0;
-        const first = boxFor(all[0]);
-        first.style.flex = '1 1 auto';
-        art.appendChild(first);
-        if (all.length > 1) {
-          const timer = setInterval(function(){
-            if (!art.isConnected) { clearInterval(timer); return; }
-            const cur = art.firstElementChild;
-            if (cur) { cur.style.transition = 'opacity .4s'; cur.style.opacity = '0'; }
-            setTimeout(function(){
-              k = (k + 1) % all.length;
-              const nb = boxFor(all[k]);
-              nb.style.flex = '1 1 auto';
-              nb.style.opacity = '0';
-              nb.style.transition = 'opacity .4s';
-              art.replaceChildren(nb);
-              requestAnimationFrame(function(){ nb.style.opacity = '1'; });
-            }, 400);
-          }, 3000);
-        }
-      } else {
-        list.forEach(function(n){ art.appendChild(boxFor(n)); });
-      }
+      list.forEach(function(n){ art.appendChild(boxFor(n)); });
       w.appendChild(art);
       return w;
     }
@@ -3985,8 +3963,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     // 메인 가운데 세 창: 사진 최근 글 · 구기총 행사 달력 · 공지 최근 글
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
     const sortedNotices = sortNoticesByDay(itemsOf('notice'), true);
-    window.NOTICE_SORTED = sortedNotices;
-    const notices = sortedNotices.slice(0, 3);
+    const notices = sortedNotices.slice(0, 1);   // 가장 임박한 행사 하나만 크게 보여 줍니다 (남은 행사가 없으면 날짜 없는 최근 공지)
     queue = [pick('photo'), { kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: 'none' }];
     if (qIdx >= queue.length) qIdx = 0;
   }
