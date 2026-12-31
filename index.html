@@ -1798,6 +1798,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   #org [style*="background:#1e3a5f"] b{color:#fff}
   #org .card{display:flow-root}
   #org .org-detail{clear:both}
+  #org p,#org li,#org h3{word-break:keep-all;overflow-wrap:break-word;text-align:left}
+  #org .wrap>p,#org .card p{max-width:none;margin-left:0;margin-right:0}
+  #org .wrap>p{margin-bottom:18px}
+  #org .card{margin-bottom:18px}
+  #org .card>h3{margin:0 0 12px;line-height:1.6}
+  #org .card>p{margin-top:0;margin-bottom:10px;line-height:1.7}
+  #org .card>ul{margin:0 0 6px;padding-left:22px}
+  #org .card>ul li{margin:4px 0;line-height:1.65}
   .org-slot{position:relative;z-index:2;float:right;width:min(42%,400px);margin:0 0 12px 18px}
   .org-pic{position:relative;display:block;width:100%;aspect-ratio:10/6;border:0;border-radius:14px;overflow:hidden;padding:0;cursor:zoom-in;background:#e2e8f0;box-shadow:0 10px 22px -14px rgba(15,23,42,.6)}
   .org-fit{position:absolute;inset:0;overflow:hidden;background:#1e3a5f}
@@ -1814,7 +1822,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   #org .org-warn{color:#b45309;font-size:.85rem;margin:6px 0 0}
   .hv-org{cursor:pointer}
   .hv.has-bar .hv-org{top:40px}
-  @media (max-width:700px){#org .card[data-org]{display:flex;flex-direction:column}#org .card[data-org]>h3{order:-2}.org-slot{order:-1;float:none;width:100%;margin:4px 0 12px}}
+  @media (max-width:700px){#org .card>h3{word-break:normal}#org .card[data-org]{display:flex;flex-direction:column}#org .card[data-org]>h3{order:-2}.org-slot{order:-1;float:none;width:100%;margin:4px 0 12px}}
 </style>
 <div class="pane" id="org">
 <div class="panel">
@@ -1825,31 +1833,31 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
     <div class="card reveal" data-org="org1">
       <h3>1. 구미시기독교총연합회 (본회)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>2027년 회장</strong> 강경구 목사 · <strong>직전회장</strong> 한인선 목사</p>
+      <p><strong>2027년 회장</strong> 강경구 목사 · <strong>직전회장</strong> 한인선 목사</p>
       <ul>
-        <li>연합회관: 구미시 형곡대로 242, 2층 · 전화 054-461-9191</li>
+        <li>연합회관: 구미시 형곡대로 242, 2층 · 전화 <span style="white-space:nowrap">054-461-9191</span></li>
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 강경구 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 강경구 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전회장 · 선임부회장</b><br><span style="font-size:.9em">한인선 목사 · 김경택 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김성호 · 정만익 · 서정필 · 배성국 · 최희돈 · 박상배 장로 · 김성희 권사 · 노정옥 권사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장</b><br><span style="font-size:.9em">백성현 목사 · 이연희 장로</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최형진 목사 (총무) · 김경현 목사 (서기) · 이일호 목사 (부서기)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계 · 부회계</b><br><span style="font-size:.9em">구병모 목사 · 한상봉 장로 (회계) · 김동환 장로 (부회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">조준환 · 조윤호 · 최요한 · 김도은 · 서동훈 · 최지웅 · 국광승 · 이동형 · 최일영 · 박명일 · 권순교</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">이상진 · 편재호 · 김완섭 · 정규진</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">손주식 · 윤형구 · 이상영 · 이병섭</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전회장 · 선임부회장</b><br><span style="font-size:.9em">한인선 목사 · 김경택 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김성호 · 정만익 · 서정필 · 배성국 · 최희돈 · 박상배 장로 · 김성희 권사 · 노정옥 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장</b><br><span style="font-size:.9em">백성현 목사 · 이연희 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최형진 목사 (총무) · 김경현 목사 (서기) · 이일호 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계 · 부회계</b><br><span style="font-size:.9em">구병모 목사 · 한상봉 장로 (회계) · 김동환 장로 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">조준환 · 조윤호 · 최요한 · 김도은 · 서동훈 · 최지웅 · 국광승 · 이동형 · 최일영 · 박명일 · 권순교</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">이상진 · 편재호 · 김완섭 · 정규진</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">손주식 · 윤형구 · 이상영 · 이병섭</span></div></div>
 </div>
 <p class="muted">2027 임원 명단은 &quot;조직과 임원&quot; 화면을 참고하세요.</p>
-<p class="muted">책자 보기: 2026 임원 23쪽 · 사업보고 8쪽 · 회칙 18쪽 · 정기총회 회순 3쪽</p>
+<p class="muted">책자 보기: 2026 임원 23쪽 · 사업보고 8쪽 · 회칙 18쪽 · 정기총회 회순 3쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org2">
       <h3>2. 구미시기독교교역자연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>제37회기 회장</strong> 김경택 목사 · <strong>직전회장</strong> 강경구 목사</p>
+      <p><strong>제37회기 회장</strong> 김경택 목사 · <strong>직전회장</strong> 강경구 목사</p>
       <ul>
         <li>제36회 정기총회: 2026.11.21(금), 구미푸른교회</li>
         <li>임원회 3회, 교역자 수련회(영덕·영주·포항, 4.27~28)</li>
@@ -1857,42 +1865,42 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김경택 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김경택 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>선임부회장 · 직전회장</b><br><span style="font-size:.9em">김성호 목사 · 강경구 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">정만익 · 배성국 · 박영구 · 최문선 · 서정필 · 조윤호 · 최희돈</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">백성현 목사 (총무) · 김경현 목사 (서기) · 최세헌 목사 (부서기)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계</b><br><span style="font-size:.9em">이상진 목사 (회계) · 박상길 목사 (부회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">김도은 · 최형진 · 편재호</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">구병모 · 하근석 · 황치오 · 조준환 · 최효진 · 전용남 · 김상로 · 김영규 · 이병도 · 박주하 · 서상훈 · 최요한 · 류은구 · 서기원 · 여동현</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">진상권 · 주용진 · 손권식 · 서기선 · 천석길 · 안재호 · 정희수 · 김경수 · 김영식 · 정기용</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>선임부회장 · 직전회장</b><br><span style="font-size:.9em">김성호 목사 · 강경구 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">정만익 · 배성국 · 박영구 · 최문선 · 서정필 · 조윤호 · 최희돈</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">백성현 목사 (총무) · 김경현 목사 (서기) · 최세헌 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계</b><br><span style="font-size:.9em">이상진 목사 (회계) · 박상길 목사 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">김도은 · 최형진 · 편재호</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">구병모 · 하근석 · 황치오 · 조준환 · 최효진 · 전용남 · 김상로 · 김영규 · 이병도 · 박주하 · 서상훈 · 최요한 · 류은구 · 서기원 · 여동현</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">진상권 · 주용진 · 손권식 · 서기선 · 천석길 · 안재호 · 정희수 · 김경수 · 김영식 · 정기용</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 25쪽 · 사업보고 9쪽</p>
+<p class="muted">책자 보기: 임원 25쪽 · 사업보고 9쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org3">
       <h3>3. 구미시장로총연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>제42회기(2027)</strong> 명예회장 최수길 · 회장 박상배 장로 · 총무 박명일 장로</p>
+      <p><strong>제42회기(2027)</strong> 명예회장 최수길 · 회장 박상배 장로 · 총무 박명일 장로</p>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 박상배 장로</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 박상배 장로</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">최수길 장로 · 김동환 장로</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">이연희 · 김완섭 · 형준호 · 이교수 · 이동형 · 최상곤 · 신동환</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기</b><br><span style="font-size:.9em">박명일 장로 (총무) · 최일영 장로 (서기) · 김성식 (부서기)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회의록서기 · 회계</b><br><span style="font-size:.9em">김창구 (회의록서기) · 박승환 (부회의록서기) · 권순교 장로 (회계) · 김선태 장로 (부회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">류병률 · 김동혁 · 지영목 · 김용현</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">이완형 · 이준 · 김상철 · 김기열 · 홍주현 · 전복녀 · 김병철 · 김복동 · 김성덕 · 김종동 · 강남규 · 권성중 · 김태직</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">최수길 장로 · 김동환 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">이연희 · 김완섭 · 형준호 · 이교수 · 이동형 · 최상곤 · 신동환</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기</b><br><span style="font-size:.9em">박명일 장로 (총무) · 최일영 장로 (서기) · 김성식 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회의록서기 · 회계</b><br><span style="font-size:.9em">김창구 (회의록서기) · 박승환 (부회의록서기) · 권순교 장로 (회계) · 김선태 장로 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">류병률 · 김동혁 · 지영목 · 김용현</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">이완형 · 이준 · 김상철 · 김기열 · 홍주현 · 전복녀 · 김병철 · 김복동 · 김성덕 · 김종동 · 강남규 · 권성중 · 김태직</span></div></div>
 </div>
 <p class="muted">사업 항목은 책자에서 소속이 명확하지 않아 본문에서 뺐습니다. 해당 쪽을 직접 확인해 주세요.</p>
-<p class="muted">책자 보기: 임원 27쪽 · 사업보고 9쪽</p>
+<p class="muted">책자 보기: 임원 27쪽 · 사업보고 9쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org4">
       <h3>4. 구미시기독교평신도연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>제35회기(2027)</strong> 명예회장 김선태 장로 · 회장 김성희 권사 · 총무 이정오 집사</p>
+      <p><strong>제35회기(2027)</strong> 명예회장 김선태 장로 · 회장 김성희 권사 · 총무 이정오 집사</p>
       <ul>
         <li>족구대회: 낙동강체육공원, 8개 교회 106명 참가</li>
         <li>체육대회 평가회, 월례회, 실무임원회</li>
@@ -1901,22 +1909,22 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김성희 권사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 김성희 권사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">김선태 장로 · 이완형 장로</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김진균 · 윤대성 · 최명식 · 최일영</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">이정오 (총무) · 김창구 (서기) · 박승식 (부서기)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계</b><br><span style="font-size:.9em">이교수 (회록서기) · 강철 (부회록서기) · 김미영 (회계) · 이희정 (부회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">여환걸 · 박명일 · 이준 · 이장원</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">배영식 · 권영삼 · 윤명숙 · 박승환 · 이성규 · 김우기 · 이동윤 · 김진만 · 유정운 · 김신기 · 오명화 · 강남규 · 임정희 · 서성동 · 임상조 · 김낙현 · 권용석 · 황태성 · 김동현 · 최낙주 · 김환철 · 박헤연 · 조철용 · 김유림 외</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>명예회장 · 수석부회장</b><br><span style="font-size:.9em">김선태 장로 · 이완형 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">김진균 · 윤대성 · 최명식 · 최일영</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">이정오 (총무) · 김창구 (서기) · 박승식 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회록서기 · 회계</b><br><span style="font-size:.9em">이교수 (회록서기) · 강철 (부회록서기) · 김미영 (회계) · 이희정 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">여환걸 · 박명일 · 이준 · 이장원</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">배영식 · 권영삼 · 윤명숙 · 박승환 · 이성규 · 김우기 · 이동윤 · 김진만 · 유정운 · 김신기 · 오명화 · 강남규 · 임정희 · 서성동 · 임상조 · 김낙현 · 권용석 · 황태성 · 김동현 · 최낙주 · 김환철 · 박헤연 · 조철용 · 김유림 외</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 28쪽 · 사업보고 10쪽</p>
+<p class="muted">책자 보기: 임원 28쪽 · 사업보고 10쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org5">
       <h3>5. 구미시기독교여성연합회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>2027</strong> 회장 노정옥 권사 · 총무 송정순 권사</p>
+      <p><strong>2027</strong> 회장 노정옥 권사 · 총무 송정순 권사</p>
       <ul>
         <li>12월 새터민 김장나눔, 1월 신년교례회, 3월 세계평화기도예배</li>
         <li>4월 구미성시화조찬기도회 및 부활절연합예배, 6월 구국기도회</li>
@@ -1924,35 +1932,35 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 노정옥 권사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 노정옥 권사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장 · 총무</b><br><span style="font-size:.9em">안지혜 권사 · 송정순 권사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">황은하 권사 (서기) · 김미영 권사 (회계) · 황영희 권사 (감사)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협동총무</b><br><span style="font-size:.9em">김경옥 · 백정애 · 장옥희 · 장경숙 · 윤영희 · 조미화 · 강경옥 · 장미정 · 김영실 · 한태성 · 김미경</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>증경회장</b><br><span style="font-size:.9em">양영희 장로 · 정춘자 권사 · 김성혜 권사 · 이명재 권사 · 강수경 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장 · 총무</b><br><span style="font-size:.9em">안지혜 권사 · 송정순 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">황은하 권사 (서기) · 김미영 권사 (회계) · 황영희 권사 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협동총무</b><br><span style="font-size:.9em">김경옥 · 백정애 · 장옥희 · 장경숙 · 윤영희 · 조미화 · 강경옥 · 장미정 · 김영실 · 한태성 · 김미경</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>증경회장</b><br><span style="font-size:.9em">양영희 장로 · 정춘자 권사 · 김성혜 권사 · 이명재 권사 · 강수경 권사</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 31쪽 · 월행사 11쪽</p>
+<p class="muted">책자 보기: 임원 31쪽 · 월행사 11쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org6">
       <h3>6. 구미시기독교연합회관 운영이사회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>이사장</strong> 한인선 목사 · <strong>부이사장</strong> 강경구 목사 · <strong>총무</strong> 이준욱 장로</p>
+      <p><strong>이사장</strong> 한인선 목사 · <strong>부이사장</strong> 강경구 목사 · <strong>총무</strong> 이준욱 장로</p>
       <ul>
         <li>2025.12.1~2026.11.30 결산: 총수입 13,756,272원, 총지출 13,755,640원, 현잔액 1,951,291원</li>
-        <li>간사 정남희 (054-461-9191)</li>
+        <li>간사 정남희 (<span style="white-space:nowrap">054-461-9191</span>)</li>
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>이사장</b> 한인선 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>이사장</b> 한인선 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부이사장</b><br><span style="font-size:.9em">강경구 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">이준욱 장로 (총무) · 최수길 장로 (서기) · 노정옥 권사 (회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">마영건 목사 · 안지혜 권사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>운영위원</b><br><span style="font-size:.9em">조민상 · 김경택 · 천석길 · 조준환 · 조윤호 · 박태경 · 최세헌 · 최효진 · 김영식 · 진상권 · 박훈 · 한상일 · 서정필 · 하재휘 · 문종수 · 서동훈 · 이재욱 · 서기원</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부이사장</b><br><span style="font-size:.9em">강경구 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">이준욱 장로 (총무) · 최수길 장로 (서기) · 노정옥 권사 (회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>감사</b><br><span style="font-size:.9em">마영건 목사 · 안지혜 권사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>운영위원</b><br><span style="font-size:.9em">조민상 · 김경택 · 천석길 · 조준환 · 조윤호 · 박태경 · 최세헌 · 최효진 · 김영식 · 진상권 · 박훈 · 한상일 · 서정필 · 하재휘 · 문종수 · 서동훈 · 이재욱 · 서기원</span></div></div>
 </div>
 <p class="muted">책자 31쪽에 이사회 고문·회장·부회장 구성이 따로 있습니다. 해당 쪽도 함께 확인해 주세요.</p>
-<p class="muted">책자 보기: 임원 30쪽 · 결산 14쪽</p>
+<p class="muted">책자 보기: 임원 30쪽 · 결산 14쪽</p>
 </div>
     </div>
 
@@ -1964,24 +1972,24 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>고문</b> 정만익 목사 (구미하은)</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>고문</b> 정만익 목사 (구미하은)</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 최요한 목사 (구미서현)</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>회장</b> 최요한 목사 (구미서현)</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">이명우 목사 (문성)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무</b><br><span style="font-size:.9em">백성현 목사 (구미은혜로)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기</b><br><span style="font-size:.9em">이상진 목사 (신평)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계</b><br><span style="font-size:.9em">노형욱 목사 (괴평)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부회장</b><br><span style="font-size:.9em">이명우 목사 (문성)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무</b><br><span style="font-size:.9em">백성현 목사 (구미은혜로)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기</b><br><span style="font-size:.9em">이상진 목사 (신평)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계</b><br><span style="font-size:.9em">노형욱 목사 (괴평)</span></div></div>
 </div>
 <p style="margin:10px 0 4px"><b>사역단체</b></p>
-<ul><li>십대지기영남지회 (백성현 목사)</li><li>R2C (김용성 목사)</li><li>로그인워십 (김미영 목사)</li><li>마마클럽 청소년사업부 (김미자 권사)</li><li>스티그마 (김선태 장로)</li></ul>
+<ul><li>십대지기영남지회 (백성현 목사)</li><li>R2C (김용성 목사)</li><li>로그인워십 (김미영 목사)</li><li>마마클럽 청소년사업부 (김미자 권사)</li><li>스티그마 (김선태 장로)</li></ul>
 <p class="muted">임원 연락처는 개인정보 보호를 위해 싣지 않았습니다.</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org8">
       <h3>8. 구미시기독복지위원회 (제13회기 2026~2027)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>위원장</strong> 김재호 목사 · <strong>부위원장</strong> 정기용 목사 · <strong>총무</strong> 김지문 목사</p>
+      <p><strong>위원장</strong> 김재호 목사 · <strong>부위원장</strong> 정기용 목사 · <strong>총무</strong> 김지문 목사</p>
       <ul>
         <li>원데이 기독역사탐방: 진해, 39명 (2026.10.9)</li>
         <li>사랑의 밥차: 매주 토요일 황상동 주공APT, 20회 운영, 연 4,200명 대상</li>
@@ -1989,13 +1997,13 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 김재호 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 김재호 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">정기용 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 감사</b><br><span style="font-size:.9em">김지문 목사 (총무) · 문종수 목사 · 한상일 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>분과장</b><br><span style="font-size:.9em">노인 남정희 · 청소년 김선태 · 장애인 윤용규 · 외국인 전희식 · 호스피스 이기우 · 의료봉사단장 최영곤 · 아동 조은수</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">정기용 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 감사</b><br><span style="font-size:.9em">김지문 목사 (총무) · 문종수 목사 · 한상일 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>분과장</b><br><span style="font-size:.9em">노인 남정희 · 청소년 김선태 · 장애인 윤용규 · 외국인 전희식 · 호스피스 이기우 · 의료봉사단장 최영곤 · 아동 조은수</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 32쪽 · 사업보고 11쪽 · 밥차 계획 13쪽</p>
+<p class="muted">책자 보기: 임원 32쪽 · 사업보고 11쪽 · 밥차 계획 13쪽</p>
 </div>
     </div>
 
@@ -2006,49 +2014,49 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       </ul>
 <div class="org-detail" hidden>
 <p class="muted">이 위원회의 임원 명단은 책자에 따로 없습니다.</p>
-<p class="muted">책자 보기: 정기총회 회의록 5쪽 · 회칙 21쪽</p>
+<p class="muted">책자 보기: 정기총회 회의록 5쪽 · 회칙 21쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org10">
       <h3>10. 구미시기독교 이단사이비대책위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>위원장</strong> 이병도 목사 · <strong>협력위원장</strong> 강경구 목사 · <strong>상임부위원장</strong> 최문선 목사</p>
+      <p><strong>위원장</strong> 이병도 목사 · <strong>협력위원장</strong> 강경구 목사 · <strong>상임부위원장</strong> 최문선 목사</p>
       <ul>
-        <li>이단사이비대책세미나: 2026.9.6(주일) 오후 3시, 구미송정교회 (강사 진용식 목사, 윤학렬 감독)</li>
-        <li>이단에 빠진 가족 상담 전화: 054-444-0140</li>
+        <li>이단사이비대책세미나: 2026.9.6(주일) 오후 3시, 구미송정교회 (강사 진용식 목사, 윤학렬 감독)</li>
+        <li>이단에 빠진 가족 상담 전화: <span style="white-space:nowrap">054-444-0140</span></li>
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 이병도 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 이병도 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협력위원장 · 상임부위원장</b><br><span style="font-size:.9em">강경구 목사 · 최문선 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">김희찬 목사 (총무) · 김도은 목사 (서기) · 장택상 장로 (회계) · 나윤만 집사 (부회계)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">최요한 · 하재휘 · 권순교 · 박명일</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">정희수 · 진상권 · 천석길 · 조민상 · 전희식 · 이근태</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>협력위원장 · 상임부위원장</b><br><span style="font-size:.9em">강경구 목사 · 최문선 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 회계</b><br><span style="font-size:.9em">김희찬 목사 (총무) · 김도은 목사 (서기) · 장택상 장로 (회계) · 나윤만 집사 (부회계)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">최요한 · 하재휘 · 권순교 · 박명일</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>자문위원</b><br><span style="font-size:.9em">정희수 · 진상권 · 천석길 · 조민상 · 전희식 · 이근태</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 33쪽 · 사업보고 14쪽</p>
+<p class="muted">책자 보기: 임원 33쪽 · 사업보고 14쪽</p>
 </div>
     </div>
 
     <div class="card reveal" data-org="org11">
       <h3>11. 구미시군선교위원회<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>위원장</strong> 박태경 목사 · <strong>상임위원장</strong> 김경택 목사 · <strong>총무</strong> 최효진 목사</p>
+      <p><strong>위원장</strong> 박태경 목사 · <strong>상임위원장</strong> 김경택 목사 · <strong>총무</strong> 최효진 목사</p>
       <ul>
         <li>군 방문: 1차 낙동강부대(3.28, 햄버거 180개, 지원금 100만 원), 2차(7.11)</li>
         <li>진격군인교회 지원: 교회 후원금 20,768,000원(22개 교회), 사례비 15,600,000원, 평균 주일 출석 26명</li>
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 박태경 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>위원장</b> 박태경 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전위원장 · 상임위원장</b><br><span style="font-size:.9em">조민상 목사 · 김경택 목사</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">조준환 · 전용남 · 최문선 · 김상로 · 박도식 장로 · 유인종 장로 · 김복준 장로 · 정규진 장로</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최효진 목사 (총무) · 하재휘 목사 (서기) · 김성희 목사 (부서기)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계 · 감사</b><br><span style="font-size:.9em">이동형 장로 (회계) · 김동혁 장로 (부회계) · 김인규 장로 · 서정경 장로 (감사)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">서기원 · 국광승 · 서동훈 · 박훈 · 최지웅 · 최세현 · 이재욱</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">천석길 · 정기용 · 박신득 · 김영식 · 박병윤 · 이준욱 · 이기우 · 소병삼</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>직전위원장 · 상임위원장</b><br><span style="font-size:.9em">조민상 목사 · 김경택 목사</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부위원장</b><br><span style="font-size:.9em">조준환 · 전용남 · 최문선 · 김상로 · 박도식 장로 · 유인종 장로 · 김복준 장로 · 정규진 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>총무 · 서기 · 부서기</b><br><span style="font-size:.9em">최효진 목사 (총무) · 하재휘 목사 (서기) · 김성희 목사 (부서기)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>회계 · 부회계 · 감사</b><br><span style="font-size:.9em">이동형 장로 (회계) · 김동혁 장로 (부회계) · 김인규 장로 · 서정경 장로 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>부총무</b><br><span style="font-size:.9em">서기원 · 국광승 · 서동훈 · 박훈 · 최지웅 · 최세현 · 이재욱</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>고문</b><br><span style="font-size:.9em">천석길 · 정기용 · 박신득 · 김영식 · 박병윤 · 이준욱 · 이기우 · 소병삼</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 34쪽 · 사업보고 15쪽 · 결산 16쪽</p>
+<p class="muted">책자 보기: 임원 34쪽 · 사업보고 15쪽 · 결산 16쪽</p>
 </div>
     </div>
 
@@ -2056,21 +2064,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
 
     <div class="card reveal" data-org="org12">
       <h3>구미시 성시화운동본부 (제13회기 2027~2029)<button class="btn ghost detail-btn" type="button" style="margin:0 0 0 10px;padding:6px 12px;font-size:.85rem;vertical-align:middle" onclick="var d=this.closest('.card').querySelector('.org-detail');d.hidden=!d.hidden;this.textContent=d.hidden?'자세히 보기':'접기';">자세히 보기</button></h3>
-      <p><strong>대표본부장</strong> 조민상 목사 · <strong>상임본부장</strong> 최문선 목사 · <strong>사무총장</strong> 최요한 목사</p>
+      <p><strong>대표본부장</strong> 조민상 목사 · <strong>상임본부장</strong> 최문선 목사 · <strong>사무총장</strong> 최요한 목사</p>
       <ul>
         <li>3대 중점 추진 방향: 기도, 전도, 직장선교</li>
         <li>2026년 구국기도회(6.21, 구미시민교회), 6.25 참전용사 위로회, 구미 마마클럽 연합기도회(매월 화요일)</li>
       </ul>
 <div class="org-detail" hidden>
 <div class="orgchart" style="margin:8px 0">
-<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>대표본부장</b> 조민상 목사</div></div>
+<div style="text-align:center"><div style="display:inline-block;border:2px solid #1e3a5f;border-radius:10px;padding:6px 14px;background:#1e3a5f;color:#fff"><b>대표본부장</b> 조민상 목사</div></div>
 <div style="text-align:center;color:#5b6578">▼</div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>상임본부장 · 실무본부장</b><br><span style="font-size:.9em">최문선 목사 · 국광승 목사 · 박상배 장로</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장 · 총무</b><br><span style="font-size:.9em">최요한 목사 (사무총장) · 하재휘 목사 (진행총무) · 김동환 장로 (행정총무) · 김선태 장로 (섭외총무)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">구병모 목사 (서기) · 나윤만 집사 (회계) · 김경택 목사 (감사) · 소병삼 장로 (감사) · 장택상 장로 (감사)</span></div></div>
-<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>공동본부장</b><br><span style="font-size:.9em">한상일 · 조은수 · 정기용 · 정순봉 · 문종수 · 김성호 · 조준환 · 이기우 · 박병윤 · 정규진</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>상임본부장 · 실무본부장</b><br><span style="font-size:.9em">최문선 목사 · 국광승 목사 · 박상배 장로</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>사무총장 · 총무</b><br><span style="font-size:.9em">최요한 목사 (사무총장) · 하재휘 목사 (진행총무) · 김동환 장로 (행정총무) · 김선태 장로 (섭외총무)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>서기 · 회계 · 감사</b><br><span style="font-size:.9em">구병모 목사 (서기) · 나윤만 집사 (회계) · 김경택 목사 (감사) · 소병삼 장로 (감사) · 장택상 장로 (감사)</span></div></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0"><div style="border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;background:#fff;max-width:100%"><b>공동본부장</b><br><span style="font-size:.9em">한상일 · 조은수 · 정기용 · 정순봉 · 문종수 · 김성호 · 조준환 · 이기우 · 박병윤 · 정규진</span></div></div>
 </div>
-<p class="muted">책자 보기: 임원 35쪽 · 사업보고 17쪽</p>
+<p class="muted">책자 보기: 임원 35쪽 · 사업보고 17쪽</p>
 </div>
     </div>
 
@@ -2111,11 +2119,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
           slot.appendChild(none);
         }
         if (o.text) slot.appendChild(mk('p', 'org-txt', o.text));
-        if (o.mine) {
+        if (o.mine && (o.image || o.text)) {
           const ed = mk('button', 'org-edit', '이미지·글 고치기'); ed.type = 'button';
           ed.addEventListener('click', () => form(slot, o)); slot.appendChild(ed);
-          if (o.noLogin && o.noLogin.length) slot.appendChild(mk('p', 'org-warn', '회원명단에 없어 로그인할 수 없습니다: ' + o.noLogin.join(', ')));
         }
+        if (o.noLogin && o.noLogin.length) slot.appendChild(mk('p', 'org-warn', '회원명단에 없어 로그인할 수 없습니다: ' + o.noLogin.join(', ')));
         card.prepend(slot);
       });
     }
@@ -3914,11 +3922,12 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     });
     return w;
   }
-  // 이미지가 있는 단체를 한 바퀴에 하나씩 차례로 고릅니다 (다시 들어와도 다음 단체부터 이어집니다)
+  // 최근에 올린 단체 이미지 5개를 한 바퀴에 하나씩, 새것부터 차례로 고릅니다 (다시 들어와도 다음 단체부터 이어집니다)
   let orgTurn = 0;
   try { orgTurn = Number(localStorage.getItem('gmc_org_turn')) || 0; } catch (e) {}
   function nextOrg() {
-    const list = (window.ORG_ROWS || []).filter(o => o.image);
+    let list = (window.ORG_ROWS || []).filter(o => o.image);
+    if (list.some(o => o.at)) list = list.slice().sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
     if (!list.length) return null;
     const o = list[orgTurn % list.length];
     orgTurn = (orgTurn + 1) % list.length;
