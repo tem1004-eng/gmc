@@ -315,12 +315,14 @@
   #pv-bar{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:#1e3a5f;color:#fff}
   #pv-bar strong{flex:1 1 220px;font-size:1rem;line-height:1.4}
   #pv-bar button{padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1e3a5f;font-family:inherit;font-size:.92rem;font-weight:700;cursor:pointer}
+  #pv-bar label{display:flex;align-items:center;gap:6px;font-size:.92rem;font-weight:700;white-space:nowrap}
+  #pv-bar select{width:auto;margin:0;padding:8px 10px;border-radius:10px;border:1px solid #cbd5e1;background:#fff;color:#1e3a5f;font-family:inherit;font-size:1rem;font-weight:700}
   #pv-bar button.pv-primary{background:#4f46e5;border-color:#a5b4fc;color:#fff}
   #pv-pages{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px}
-  .pv-page{width:210mm;min-height:297mm;box-sizing:border-box;margin:0 auto 16px;padding:15mm;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;flex-direction:column}
-  .pv-title{margin:0 0 5mm;text-align:center;font-size:17pt;line-height:1.3;color:#111}
+  .pv-page{width:var(--pw,210mm);min-height:var(--ph,297mm);box-sizing:border-box;margin:0 auto 16px;padding:var(--pm,15mm);background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;flex-direction:column}
+  .pv-title{margin:0 0 calc(var(--pm,15mm) / 3);text-align:center;font-size:var(--pt,17pt);line-height:1.3;color:#111}
   .pv-tbl{width:100%;table-layout:fixed;border-collapse:collapse;border-radius:0;box-shadow:none;background:#fff;overflow:visible}
-  .pv-tbl th,.pv-tbl td{border:1px solid #111;padding:calc(1.2mm * var(--fit,1)) 1mm;font-size:calc(9.5pt * var(--fit,1));line-height:1.3;text-align:center;vertical-align:middle;color:#111;background:#fff;overflow-wrap:anywhere}
+  .pv-tbl th,.pv-tbl td{border:1px solid #111;padding:calc(var(--pp,1.2mm) * var(--fit,1)) 1mm;font-size:calc(var(--pf,9.5pt) * var(--fit,1));line-height:1.3;text-align:center;vertical-align:middle;color:#111;background:#fff;overflow-wrap:anywhere}
   .pv-tbl th{font-weight:700;background:#eef2f7}
   .pv-tbl td.l{text-align:left}
   .pv-num{margin-top:auto;padding-top:4mm;text-align:center;font-size:9pt;color:#111}
@@ -331,7 +333,7 @@
     #pv-root{position:static;display:block;background:#fff}
     #pv-bar{display:none}
     #pv-pages{overflow:visible;padding:0}
-    .pv-page{margin:0;box-shadow:none;min-height:296mm;break-after:page}
+    .pv-page{margin:0;box-shadow:none;min-height:calc(var(--ph,297mm) - 1mm);break-after:page}
     .pv-page:last-child{break-after:auto}
     .pv-tbl th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   }
@@ -2147,7 +2149,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     </div>
     <div id="church-print" class="card reveal" style="display:none;margin-top:14px">
       <h3 style="margin-top:0">주소록 출력 <span class="muted">(간사·관리자)</span></h3>
-      <p class="muted" style="margin-top:0">교단별 또는 지역별로 책자와 같은 양식을 미리 본 뒤, 워드(DOCX) 파일로 받거나 PDF로 저장합니다. PDF는 인쇄 창에서 대상을 'PDF로 저장'으로 고르시면 됩니다.</p>
+      <p class="muted" style="margin-top:0">교단별 또는 지역별로 책자와 같은 양식을 미리 본 뒤, 워드(DOCX) 파일로 받거나 PDF로 저장합니다. 미리보기 위쪽에서 용지(A4·B5·A5)를 고르면 글자 크기와 간격이 맞춰집니다. PDF는 인쇄 창에서 대상을 'PDF로 저장'으로 고르시면 됩니다.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="pr-denom" type="button" style="margin:0">교단별 미리보기</button>
         <button class="btn ghost" id="pr-region" type="button" style="margin:0">지역별 미리보기</button>
@@ -2406,7 +2408,16 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
       var DENOM_ORDER = ['대한예수교장로회(합동)', '대한예수교장로회(통합)', '대한예수교장로회(고신)', '한국기독교장로회', '기독교대한하나님의성회', '기독교대한성결교회', '기독교대한감리회', '대한예수교장로회(백석)'];
       var PR_HEAD = ['교회명', '주소', '담임교역자', '전화', '휴대폰'];
       var PR_W = [1630, 3470, 1430, 1735, 1941];
-      var ROWS_PER_PAGE = 26;
+      // 용지별 크기(mm) · 여백 · 글자 크기(pt) · 줄 간격(mm) · 한 쪽에 넣는 교회 수
+      var PAPERS = {
+        A4: { w: 210, h: 297, margin: 15, title: 17, font: 9.5, pad: 1.2, rows: 26 },
+        B5: { w: 182, h: 257, margin: 12, title: 15, font: 8.8, pad: 1.0, rows: 23 },
+        A5: { w: 148, h: 210, margin: 9, title: 13, font: 7.8, pad: 0.8, rows: 20 }
+      };
+      var paperKey = 'A4';
+      try { if (PAPERS[localStorage.getItem('gmc_paper')]) paperKey = localStorage.getItem('gmc_paper'); } catch (e) {}
+      function paper(){ return PAPERS[paperKey]; }
+      function twip(mm){ return Math.round(mm / 25.4 * 1440); }
       function groupRows(kind){
         var map = {}, keys = [];
         DATA.forEach(function(c){
@@ -2427,11 +2438,11 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         });
       }
       function makePages(kind){
-        var pages = [];
+        var pages = [], per = paper().rows;
         groupRows(kind).forEach(function(g){
-          var n = Math.max(1, Math.ceil(g.rows.length / ROWS_PER_PAGE));
+          var n = Math.max(1, Math.ceil(g.rows.length / per));
           for (var i = 0; i < n; i++) {
-            pages.push({ title: g.title, cont: i > 0, rows: g.rows.slice(i * ROWS_PER_PAGE, (i + 1) * ROWS_PER_PAGE) });
+            pages.push({ title: g.title, cont: i > 0, rows: g.rows.slice(i * per, (i + 1) * per) });
           }
         });
         return pages;
@@ -2441,7 +2452,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         return '<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:hAnsi="맑은 고딕" w:eastAsia="맑은 고딕"/>' + (bold ? '<w:b/>' : '') + '<w:sz w:val="' + sz + '"/><w:szCs w:val="' + sz + '"/></w:rPr><w:t xml:space="preserve">' + xesc(text) + '</w:t></w:r>';
       }
       function wCell(text, w, opts){
-        return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="20" w:after="20"/><w:jc w:val="' + (opts.left ? 'left' : 'center') + '"/></w:pPr>' + (text ? wRun(text, 19, opts.bold) : '') + '</w:p></w:tc>';
+        return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="' + opts.gap + '" w:after="' + opts.gap + '"/><w:jc w:val="' + (opts.left ? 'left' : 'center') + '"/></w:pPr>' + (text ? wRun(text, opts.sz, opts.bold) : '') + '</w:p></w:tc>';
       }
       function crc32(bytes){
         if (!crc32.t) {
@@ -2472,18 +2483,21 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         return new Blob(parts.concat(central, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       }
       function buildDocx(pages){
-        var body = '';
+        var body = '', pp = paper(), mg = twip(pp.margin), tw = twip(pp.w - pp.margin * 2);
+        var sum = PR_W.reduce(function(a, b){ return a + b; }, 0);
+        var W = PR_W.map(function(w){ return Math.round(w * tw / sum); });
         pages.forEach(function(p, i){
-          body += '<w:p><w:pPr>' + (i ? '<w:pageBreakBefore/>' : '') + '<w:spacing w:before="0" w:after="240"/><w:jc w:val="center"/></w:pPr>' + wRun(p.title + (p.cont ? ' (계속)' : ''), p.cont ? 26 : 34, true) + '</w:p>';
-          var b = '<w:tbl><w:tblPr><w:tblW w:w="10206" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function(s){ return '<w:' + s + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>' + PR_W.map(function(w){ return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
-          b += '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' + PR_HEAD.map(function(h, j){ return wCell(h, PR_W[j], { bold: true }); }).join('') + '</w:tr>';
+          var fit = p.fit || 1, sz = Math.floor(pp.font * 2 * fit), gap = Math.round(20 * pp.pad / 1.2 * fit);
+          body += '<w:p><w:pPr>' + (i ? '<w:pageBreakBefore/>' : '') + '<w:spacing w:before="0" w:after="240"/><w:jc w:val="center"/></w:pPr>' + wRun(p.title + (p.cont ? ' (계속)' : ''), Math.round(pp.title * (p.cont ? 1.53 : 2)), true) + '</w:p>';
+          var b = '<w:tbl><w:tblPr><w:tblW w:w="' + tw + '" w:type="dxa"/><w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function(s){ return '<w:' + s + ' w:val="single" w:sz="6" w:space="0" w:color="000000"/>'; }).join('') + '</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="50" w:type="dxa"/><w:right w:w="50" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + W.map(function(w){ return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>';
+          b += '<w:tr><w:trPr><w:cantSplit/><w:tblHeader/></w:trPr>' + PR_HEAD.map(function(h, j){ return wCell(h, W[j], { bold: true, sz: sz, gap: gap }); }).join('') + '</w:tr>';
           p.rows.forEach(function(c){
-            b += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + [c.name, c.addr, c.pastor, c.tel, c.mobile].map(function(v, j){ return wCell(v, PR_W[j], { left: j === 1 }); }).join('') + '</w:tr>';
+            b += '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + [c.name, c.addr, c.pastor, c.tel, c.mobile].map(function(v, j){ return wCell(v, W[j], { left: j === 1, sz: sz, gap: gap }); }).join('') + '</w:tr>';
           });
           body += b + '</w:tbl>';
         });
         body += '<w:p/>';
-        var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
+        var doc = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body + '<w:sectPr><w:pgSz w:w="' + twip(pp.w) + '" w:h="' + twip(pp.h) + '"/><w:pgMar w:top="' + mg + '" w:right="' + mg + '" w:bottom="' + mg + '" w:left="' + mg + '" w:header="340" w:footer="340" w:gutter="0"/></w:sectPr></w:body></w:document>';
         var hd = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
         return zipFiles([
           { name: '[Content_Types].xml', text: hd + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
@@ -2528,22 +2542,42 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
         var label = kind === 'denom' ? '교단별' : '지역별';
         var root = el('div'); root.id = 'pv-root';
         var bar = el('div'); bar.id = 'pv-bar';
-        bar.appendChild(el('strong', '', '미리보기 · ' + label + ' 주소록 (' + pages.length + '쪽)'));
-        bar.appendChild(pvBtn('워드(DOCX) 저장', function(){ download(buildDocx(pages), '구미시교회주소록_' + label + '.docx'); }, true));
+        var head = el('strong'); bar.appendChild(head);
+        var lab = el('label', '', '용지'), pick = document.createElement('select'); pick.id = 'pv-paper';
+        Object.keys(PAPERS).forEach(function(k){ var o = el('option', '', k); o.value = k; pick.appendChild(o); });
+        pick.value = paperKey;
+        lab.appendChild(pick); bar.appendChild(lab);
+        bar.appendChild(pvBtn('워드(DOCX) 저장', function(){ download(buildDocx(pages), '구미시교회주소록_' + label + '_' + paperKey + '.docx'); }, true));
         bar.appendChild(pvBtn('PDF 저장 · 인쇄', function(){ window.print(); }, true));
         bar.appendChild(pvBtn('닫기', closePreview, false));
         root.appendChild(bar);
-        var wrap = el('div'); wrap.id = 'pv-pages';
-        pages.forEach(function(p, i){ wrap.appendChild(renderPage(p, i + 1)); });
-        root.appendChild(wrap);
+        var pageCss = document.createElement('style'); root.appendChild(pageCss);
+        var wrap = el('div'); wrap.id = 'pv-pages'; root.appendChild(wrap);
+        function drawPages(){
+          var pp = paper();
+          pages = makePages(kind);
+          head.textContent = '미리보기 · ' + label + ' 주소록 (' + paperKey + ' ' + pages.length + '쪽)';
+          pageCss.textContent = '@page{size:' + pp.w + 'mm ' + pp.h + 'mm;margin:0}';
+          [['--pw', pp.w + 'mm'], ['--ph', pp.h + 'mm'], ['--pm', pp.margin + 'mm'], ['--pt', pp.title + 'pt'], ['--pf', pp.font + 'pt'], ['--pp', pp.pad + 'mm']]
+            .forEach(function(v){ root.style.setProperty(v[0], v[1]); });
+          wrap.textContent = '';
+          pages.forEach(function(p, i){ wrap.appendChild(renderPage(p, i + 1)); });
+          wrap.scrollTop = 0; wrap.scrollLeft = 0;
+          // 주소가 길어 한 장을 넘는 쪽은 글자와 간격을 조금씩 줄여 한 장에 맞춥니다
+          var limit = pp.h / 25.4 * 96 + 1;
+          wrap.querySelectorAll('.pv-page').forEach(function(pg, i){
+            for (var f = 0.95; pg.offsetHeight > limit && f > 0.65; f -= 0.05) { pg.style.setProperty('--fit', f.toFixed(2)); pages[i].fit = f; }
+          });
+        }
+        pick.addEventListener('change', function(){
+          paperKey = pick.value;
+          try { localStorage.setItem('gmc_paper', paperKey); } catch (e) {}
+          drawPages();
+        });
         document.body.appendChild(root);
         document.body.classList.add('pv-open');
         document.body.style.overflow = 'hidden';
-        // 주소가 길어 A4 한 장을 넘는 쪽은 글자를 조금씩 줄여 한 장에 맞춥니다
-        var a4 = 297 / 25.4 * 96 + 1;
-        wrap.querySelectorAll('.pv-page').forEach(function(pg){
-          for (var f = 0.95; pg.offsetHeight > a4 && f > 0.65; f -= 0.05) pg.style.setProperty('--fit', f.toFixed(2));
-        });
+        drawPages();
       }
 
       window.openChurchPage = function(){ sel = null; showAdmin(); loadChurches(); };
