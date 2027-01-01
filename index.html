@@ -4195,7 +4195,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   try { noticeSaved = JSON.parse(localStorage.getItem('gmc_notice') || '[]'); if (!Array.isArray(noticeSaved)) noticeSaved = []; } catch (e) {}
   // 같은 내용인지 견주는 값 (내용이 바뀐 창만 그 자리에서 바꿔 끼웁니다)
   function entryKey(e) {
-    if (e.kind === 'notice') return JSON.stringify(e.r.map(n => [n.title, n.body || '', n.photos || '', noticeDay(n)]));
+    if (e.kind === 'notice') return JSON.stringify(e.r.map(n => [e.slot, queue.length, n.title, n.body || '', n.photos || '', noticeDay(n)]));
     return e.kind + (e.r ? e.r.fileUrl || '' : '');
   }
   function buildQueue() {
@@ -4203,24 +4203,26 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     const pick = (k) => itemsOf(k).slice(0, 1).map(r => ({ kind: k, r }))[0] || { kind: 'none' };
     // 공지를 받아 오는 동안(또는 연결이 안 될 때)은 지난번에 본 공지를 보여 줍니다
     const got = window.NOTICE_ROWS && !window.NOTICE_FAIL;
-    const notices = sortNoticesByDay(got ? window.NOTICE_ROWS : noticeSaved, true).slice(0, 1);   // 가장 임박한 행사 하나만 크게 보여 줍니다 (남은 행사가 없으면 날짜 없는 최근 공지)
+    const notices = sortNoticesByDay(got ? window.NOTICE_ROWS : noticeSaved, true).slice(0, 2);   // 가장 임박한 행사가 1번, 그다음이 2번 공지입니다 (남은 행사가 없으면 날짜 없는 최근 공지)
     if (got) try { localStorage.setItem('gmc_notice', JSON.stringify(notices.map(n => ({ id: n.id, title: n.title, body: n.body, photos: n.photos, createdAt: n.createdAt, eventDate: noticeDay(n) })))); } catch (e) {}
-    // 처음 세 자리는 왼쪽 산하단체 · 가운데 공지 · 오른쪽 사진입니다
-    queue = [{ kind: 'cal' }, notices.length ? { kind: 'notice', r: notices } : { kind: window.NOTICE_ROWS ? 'none' : 'nwait' }, pick('photo')];
-    queue[1].slot = 'notice'; queue[2].slot = 'photo';
-    if (qIdx >= queue.length) qIdx = 0;
+    // 순서: 산하단체(왼쪽) · 1번 공지(가운데) · 2번 공지 · 사진. 공지가 하나뿐이면 2번은 건너뜁니다
+    queue = [{ kind: 'cal', slot: 'org' }, notices.length ? { kind: 'notice', r: [notices[0]], slot: 'notice' } : { kind: window.NOTICE_ROWS ? 'none' : 'nwait', slot: 'notice' }];
+    if (notices[1]) queue.push({ kind: 'notice', r: [notices[1]], slot: 'notice2' });
+    queue.push(Object.assign(pick('photo'), { slot: 'photo' }));
   }
 
   function makeEl(entry) {
     const el = document.createElement('div');
     el.className = 'hv';
-    el._slot = entry.slot; el._key = entry.slot ? entryKey(entry) : '';
+    el._slot = entry.slot || 'org'; el._key = entryKey(entry);
     el.appendChild(buildItem(entry.kind, entry.r));
-    if (entry.kind === 'notice' && [].concat(entry.r).some(n => { const d = daysUntil(noticeDay(n)); return d >= 0 && d <= 31; })) el.classList.add('hv-soon');
+    // 번쩍임은 1번 공지에만 넣습니다
+    if (entry.slot === 'notice' && entry.kind === 'notice' && [].concat(entry.r).some(n => { const d = daysUntil(noticeDay(n)); return d >= 0 && d <= 31; })) el.classList.add('hv-soon');
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
     var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', nwait: '공지', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
     if (entry.kind === 'org') BARS.org = entry.r.name;
+    if (queue.some(q => q.slot === 'notice2')) BARS.notice = entry.slot === 'notice2' ? '공지 2' : '공지 1';
     if (BARS[entry.kind]) {
       el.classList.add('has-bar');
       const bar = document.createElement('div');
@@ -4239,7 +4241,7 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
   }
 
   function nextEntry() {
-    const e = queue[qIdx % queue.length];
+    const e = queue[(qIdx % queue.length + queue.length) % queue.length];
     qIdx++;
     return orgOr(e);
   }
@@ -4269,13 +4271,17 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     if (!items.length) return initHero();
     buildQueue();
     items.forEach(it => {
-      const e = it.el._slot && queue.find(q => q.slot === it.el._slot);
-      if (!e || it.el._key === entryKey(e)) return;
+      // 아직 움직이기 전이면 자리 순서대로, 움직인 뒤에는 같은 종류의 창끼리 맞춥니다
+      const e = heroFirst ? queue[it.pos] : queue.find(q => q.slot === it.el._slot);
+      if (!e || e.slot === 'org' || (it.el._slot === e.slot && it.el._key === entryKey(e))) return;
       const el = makeEl(e);
       el.style.transition = 'none'; place(el, it.pos); void el.offsetWidth; el.style.transition = '';
       it.el.remove(); it.el = el;
       if (heroFirst && e.slot === 'notice') heroSchedule(firstWait());
     });
+    // 창 개수가 달라져도, 맨 오른쪽 창의 다음 순서부터 이어 갑니다
+    const last = items.reduce((a, b) => (b.pos > a.pos ? b : a)), at = queue.findIndex(q => q.slot === last.el._slot);
+    if (at >= 0) qIdx = at + 1;
   }
   // 처음 들어오면 가운데 공지가 보인 때부터 5초 머문 뒤 움직입니다 (공지를 받는 중이면 기다리고, 공지가 없으면 3초 뒤 넘어갑니다)
   let heroFirst = true;
