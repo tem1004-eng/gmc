@@ -279,6 +279,8 @@
   @keyframes boxSoon{0%,100%{background:#fff}50%{background:#fde047}}
   .notice-box h4{margin:0 0 8px;font-size:1.02rem;color:#713f12}
   .notice-box p{margin:0;color:#1c2433;font-size:.92rem;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;white-space:pre-wrap}
+  /* 단체 이름이 길면 글자를 조금 줄여 한 줄에 담습니다 */
+  .hv .hv-bar-org{display:block;line-height:40px;font-size:clamp(.68rem,3.7cqi,.98rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.03em}
   .hv-bar{position:absolute;top:0;left:0;right:0;height:40px;z-index:5;display:flex;align-items:center;padding:0 14px;color:#fff;font-weight:800;font-size:.98rem;letter-spacing:-.01em;background:linear-gradient(90deg,#1e3a5f,#4f46e5);box-shadow:0 4px 12px -6px rgba(0,0,0,.45);pointer-events:none}
   .hv.has-bar .hv-calpage{padding-top:54px!important}
   .hv.has-bar .hv-art{padding-top:58px}
@@ -4221,13 +4223,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbz_k4mKbc7YnPlDi4vENWjO
     // 세 가운데 창은 위쪽에 타이틀 바를, 나머지 창은 왼쪽 위에 동그란 표시를 달아 줍니다
     var BARS = { photo: '사진', cal: '구기총 행사달력', wait: '산하단체 소개', nwait: '공지', notice: '공지', service: '주요사업 행사' };
     var TAG = { music: ['찬양', '#dc2626'], article: ['자료', '#15803d'] };
-    if (entry.kind === 'org') BARS.org = entry.r.name;
+    if (entry.kind === 'org') BARS.org = '[산하단체소개] ' + entry.r.name;
     if (queue.some(q => q.slot === 'notice2')) BARS.notice = entry.slot === 'notice2' ? '공지 2' : '공지 1';
     if (BARS[entry.kind]) {
       el.classList.add('has-bar');
       const bar = document.createElement('div');
       bar.className = 'hv-bar';
       bar.textContent = BARS[entry.kind];
+      if (entry.kind === 'org') { bar.classList.add('hv-bar-org'); bar.title = bar.textContent; }
       el.appendChild(bar);
     } else if (TAG[entry.kind]) {
       const tg = document.createElement('div');
